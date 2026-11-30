@@ -209,8 +209,9 @@ fn the_words_pair_up_and_cover_exactly_the_labels() {
     let mut labels = BTreeSet::from([d.label.clone()]);
     for c in commands() {
         labels.extend(c["label"].as_str().map(str::to_owned));
+        labels.extend(c["question"].as_str().map(str::to_owned));
         for p in c["params"].as_array().unwrap() {
-            for key in ["group", "hint"] {
+            for key in ["group", "hint", "label"] {
                 labels.extend(p[key].as_str().map(str::to_owned));
             }
         }
@@ -245,5 +246,46 @@ fn every_word_has_text_in_both_languages() {
             .map(|(id, _)| id)
             .collect();
         assert!(empty.is_empty(), "{language}: empty text for {empty:?}");
+    }
+}
+
+/// The text of a word id in a `.mf2` file.
+fn word<'a>(text: &'a str, id: &str) -> Option<&'a str> {
+    text.lines()
+        .find_map(|l| l.strip_prefix(id)?.strip_prefix(" = "))
+}
+
+#[test]
+fn every_parameter_has_a_label_word_in_both_languages() {
+    for c in read_commands(COMMANDS, |_| CommandKind::Record).unwrap() {
+        for p in &c.params {
+            let w = p
+                .label
+                .as_deref()
+                .unwrap_or_else(|| panic!("{}: {}: no label", c.key, p.name));
+            for text in [EN, DE] {
+                let said = word(text, w).unwrap_or_else(|| panic!("{}: no word {w}", p.name));
+                assert!(!said.trim().is_empty(), "{w}: empty");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_delete_without_revert_asks_with_the_name_in_both_languages() {
+    for c in read_commands(COMMANDS, |_| CommandKind::Record).unwrap() {
+        let asks = c.access == Some(Access::Delete) && c.revert.is_none();
+        assert_eq!(
+            c.question.is_some(),
+            asks,
+            "{}: question only where it asks",
+            c.key
+        );
+        if let Some(w) = c.question.as_deref() {
+            for text in [EN, DE] {
+                let said = word(text, w).unwrap_or_else(|| panic!("{}: no word {w}", c.key));
+                assert!(said.contains("{$name}"), "{w}: no {{$name}} in {said}");
+            }
+        }
     }
 }

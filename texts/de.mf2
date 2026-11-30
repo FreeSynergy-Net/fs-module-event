@@ -31,3 +31,7 @@ event.hint.update-all-day = true oder false
 event.hint.update-location = Neuer Ort (leer entfernt ihn)
 event.hint.update-note = Neue Notiz (leer entfernt sie)
 event.hint.delete-id = Id des zu löschenden Termins (urn:uuid:...)
+
+# Wörter der Parameter (Beschriftung eines Feldes im Dialog; die Wörter des Termintyps werden wiederverwendet) und die Frage vor dem Löschen
+event.param.id = Termin-ID
+event.ask.delete = Termin „{$name}“ wirklich löschen?

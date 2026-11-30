@@ -31,3 +31,7 @@ event.hint.update-all-day = true or false
 event.hint.update-location = New place (empty removes it)
 event.hint.update-note = New note (empty removes it)
 event.hint.delete-id = Id of the appointment to delete (urn:uuid:...)
+
+# Words of the parameters (label of a field in the dialog; the words of the appointment type are reused) and the question before a delete
+event.param.id = Appointment ID
+event.ask.delete = Delete the appointment “{$name}”?
