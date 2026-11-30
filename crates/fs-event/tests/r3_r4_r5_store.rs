@@ -1,14 +1,12 @@
 //! R3 (one transaction), R4 (foreign keys, cascade, trash instead of delete), R5 (CHECK and partial unique indexes).
 
 #![allow(clippy::many_single_char_names, clippy::assert_is_empty)]
-
 mod common;
 
 use common::{Fx, fx, ms, utc};
-use fs_events::draft::Restorable;
 use fs_events::draft::{
-    Alert, AlertAction, AppointmentPatch, Appointments, Attendee, Error, Participant,
-    ParticipationStatus, RelativeTo, Revision, Roles, SeriesScope, Trigger,
+    Alert, AlertAction, AppointmentPatch, Appointments, Attendee, Error, Location, Participant,
+    ParticipationStatus, RelativeTo, Restorable, Revision, Roles, SeriesScope, Trigger,
 };
 use fs_events::ids::person;
 use turso::Value;
@@ -57,11 +55,11 @@ async fn full(f: &Fx) -> fs_events::draft::Appointment {
     d.rest = AppointmentPatch {
         participants: Some(vec![participant("a", 2), participant("b", 3)]),
         alerts: Some(vec![alert("x")]),
-        locations: Some(vec![fs_events::draft::Location {
+        locations: Some(vec![Location {
             key: "1".into(),
             name: "Raum 4".into(),
             description: None,
-            types: Vec::new(),
+            types: vec![],
             coordinates: None,
             zone: None,
             relative_to: None,
