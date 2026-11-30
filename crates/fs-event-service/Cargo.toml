@@ -25,7 +25,7 @@ fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "6a7964faa66
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "c566bf1d0376d8e10f59ca11cf8789dc46a07e03", version = "0.0.11", features = ["v5"] }
 fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as planning does).
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "7d251427395255706f9bcf477b4b75c82a012b16", version = "0.0.3", features = ["client"] }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "a4a1db0eff2208528df5bfdd0318f757ee5ba4c9", version = "0.0.3", features = ["client"] }
 capnp = "0.27"
 capnp-rpc = "0.27"
 async-trait = "0.1"
