@@ -1,0 +1,111 @@
+//! Wall-clock time in a zone: a point as text, the gap of a spring change, the offset of a moment.
+//!
+//! Pattern: Adapter over chrono-tz (the tz database) – never guesses: a zone the database does not know, or a local time that does
+//! not exist, is a refusal with the field.
+
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
+
+use chrono::{LocalResult, NaiveDate, NaiveDateTime, TimeZone as _};
+use chrono_tz::Tz;
+use fs_events::draft::{BasicValue as _, Date, LocalDateTime, Zone, ZoneKind};
+use fs_interfaces::module::Refusal;
+
+use crate::forms::refuse;
+
+fn bad(field: &str, why: &str) -> Refusal {
+    refuse("bad-arguments", 400, format!("{field}: {why}"))
+}
+
+/// The IANA zone of `zone`; a custom zone or an unknown name is refused.
+fn tz_of(zone: &Zone) -> Result<Tz, Refusal> {
+    if zone.kind() != ZoneKind::Iana {
+        return Err(bad("zone", "only a zone of the tz database is taken here"));
+    }
+    zone.id()
+        .parse::<Tz>()
+        .map_err(|_| bad("zone", "is not a zone of the tz database"))
+}
+
+/// A date-time as text: RFC 3339 with an offset (moved to the wall time of `zone`) or a local `YYYY-MM-DDTHH:MM[:00]`. Seconds must be 0.
+///
+/// # Errors
+/// Not a date-time, or the zone is not known; the field is `field`.
+pub fn local_of(field: &str, text: &str, zone: &Zone) -> Result<NaiveDateTime, Refusal> {
+    let text = text.trim();
+    let n = if let Ok(with) = chrono::DateTime::parse_from_rfc3339(text) {
+        with.with_timezone(&tz_of(zone)?).naive_local()
+    } else {
+        ["%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M"]
+            .iter()
+            .find_map(|f| NaiveDateTime::parse_from_str(text, f).ok())
+            .ok_or_else(|| {
+                bad(
+                    field,
+                    "is a date-time as 2026-12-01T09:00:00 (with an offset or local)",
+                )
+            })?
+    };
+    if chrono::Timelike::second(&n) != 0 {
+        return Err(bad(field, "has seconds: only whole minutes are taken"));
+    }
+    Ok(n)
+}
+
+/// A day as text: `YYYY-MM-DD`, or the day of a date-time.
+///
+/// # Errors
+/// Not a day, with `field`.
+pub fn day_of(field: &str, text: &str) -> Result<NaiveDate, Refusal> {
+    let t = text.trim();
+    NaiveDate::parse_from_str(t.get(..10).unwrap_or(t), "%Y-%m-%d")
+        .map_err(|_| bad(field, "is a day as YYYY-MM-DD"))
+}
+
+/// The fs-types date of a day.
+///
+/// # Errors
+/// Out of the range of the type.
+pub fn date_of(d: NaiveDate) -> Result<Date, Refusal> {
+    Date::parse(&d.format("%Y-%m-%d").to_string()).map_err(|_| bad("date", "is out of range"))
+}
+
+/// The fs-types wall time of a local date-time.
+///
+/// # Errors
+/// Out of the range of the type.
+pub fn wall_of(n: NaiveDateTime) -> Result<LocalDateTime, Refusal> {
+    let t = chrono::Timelike::hour(&n);
+    let m = chrono::Timelike::minute(&n);
+    LocalDateTime::new(
+        date_of(n.date())?,
+        u8::try_from(t).unwrap_or(0),
+        u8::try_from(m).unwrap_or(0),
+        0,
+    )
+    .map_err(|_| bad("start", "no such date or time"))
+}
+
+/// Whether the wall time exists in `zone` (not in the gap of a spring change); the autumn double time is the first one.
+///
+/// # Errors
+/// The time falls into a gap (never shifted silently), or the zone is not known; the field is `field`.
+pub fn exists(field: &str, zone: &Zone, n: NaiveDateTime) -> Result<(), Refusal> {
+    match tz_of(zone)?.from_local_datetime(&n) {
+        LocalResult::None => Err(bad(
+            field,
+            "this time does not exist in the zone (the clock jumps over it)",
+        )),
+        _ => Ok(()),
+    }
+}
+
+/// RFC 3339 `date-time` with the offset the zone has at that wall time (the first one at an autumn double time), `plus_minutes` later.
+#[must_use]
+pub fn rfc3339(zone: &Zone, date: Date, at: (u8, u8), plus_minutes: u32) -> Option<String> {
+    let tz = tz_of(zone).ok()?;
+    let n = NaiveDate::from_ymd_opt(date.year(), date.month().into(), date.day().into())?
+        .and_hms_opt(at.0.into(), at.1.into(), 0)?;
+    let start = tz.from_local_datetime(&n).earliest()?;
+    let end = start + chrono::Duration::minutes(i64::from(plus_minutes));
+    Some(end.to_rfc3339_opts(chrono::SecondsFormat::Secs, false))
+}

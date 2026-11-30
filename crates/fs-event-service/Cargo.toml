@@ -1,0 +1,43 @@
+[package]
+name = "fs-event-service"
+description = "The event module as a service of FreeSynergy: one process per person, serving the form source of the module event (calendar appointments)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "fs_event_service"
+
+[[bin]]
+name = "fs-event-service"
+path = "src/main.rs"
+
+[dependencies]
+fs-event = { path = "../fs-event", version = "0.0.1" }
+# The port and the sample (FakeAppointments) of fs-interfaces; one source per library, the same rev as in fs-event.
+fs-events = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029" }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "e57e6071c5f7b7b7644e63c080f1a31c86ebaf92", version = "0.1.4" }
+fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "e38093f1ec61b7c9faaa6f6046f65addb11dcf46", version = "0.0.11", features = ["v5"] }
+fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "722d3ce0156711d40cb278f2e835e865d9448290", version = "0.0.7" }
+# The owner is the person "me" of the module person, asked from its service and never made up (as planning does).
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "33d2a38a694d0e597c261181603809c301ab13e6", version = "0.0.3", features = ["client"] }
+capnp = "0.27"
+capnp-rpc = "0.27"
+async-trait = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+chrono-tz = "0.10"
+tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
+
+[dev-dependencies]
+# The reader of `catalog/commands.json` the host uses and the suite of the contract (same rev as every other crate of fs-interfaces).
+fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
+fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0", features = ["fake"] }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b760029fece346f6b10e1191c17665b519eee66b", version = "0.1.0", features = ["compile"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

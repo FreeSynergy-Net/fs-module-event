@@ -1,0 +1,45 @@
+[
+  {
+    "name": "bars-in-time",
+    "version": "1.1.0",
+    "type": "Event",
+    "map": {
+      "items": "Event",
+      "start": "start",
+      "end": "end",
+      "label": "title",
+      "lane": "calendar",
+      "all-day": "allDay",
+      "create": "event.create",
+      "remove": "event.delete",
+      "open": "event.update"
+    },
+    "fields": {
+      "start": "date-time",
+      "end": "date-time",
+      "title": "text",
+      "calendar": "text",
+      "allDay": "bool"
+    }
+  },
+  {
+    "name": "single-record",
+    "version": "1.2.0",
+    "type": "Event",
+    "map": {
+      "item": "Event",
+      "label": "title",
+      "fields": ["start", "end", "allDay", "zone", "location", "note", "calendar"]
+    },
+    "fields": {
+      "title": "text",
+      "start": "text",
+      "end": "text",
+      "allDay": "text",
+      "zone": "text",
+      "location": "text",
+      "note": "text",
+      "calendar": "text"
+    }
+  }
+]

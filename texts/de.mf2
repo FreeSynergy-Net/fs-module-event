@@ -1,0 +1,33 @@
+# Wörter des Termin-Moduls (Unicode MessageFormat 2). Ein Eintrag je Kennung des Typkatalogs (catalog/types.bin) und je Wort von catalog/commands.json.
+# Quelle der Wahrheit; `fs-release pack-texts` packt sie. Bedeutung nach RFC 8984 (JSCalendar), kurz: eine Beschriftung.
+event = Termin
+event.title = Titel
+event.start = Beginn
+event.end = Ende
+event.all-day = Ganztägig
+event.zone = Zeitzone
+event.location = Ort
+event.note = Notiz
+event.calendar = Kalender
+# Wörter der Befehle (catalog/commands.json): Titel, Gruppen und Hinweise des Dialogs
+event.cmd.create = Neuer Termin
+event.cmd.update = Termin bearbeiten
+event.cmd.delete = Termin löschen
+event.group.basic = Termin
+event.group.when = Wann
+event.group.where = Wo
+event.group.note = Notiz
+event.hint.title = Worum geht es
+event.hint.start = Beginn, 2026-12-01T09:00:00 (ganztägig: der Tag)
+event.hint.end = Ende, nach dem Beginn (ganztägig: der letzte Tag)
+event.hint.all-day = true für einen ganztägigen Termin
+event.hint.location = Wo es stattfindet (frei)
+event.hint.note = Mehr zu wissen (frei)
+event.hint.id = Id des Termins (urn:uuid:...)
+event.hint.update-title = Neuer Titel (nicht leer)
+event.hint.update-start = Neuer Beginn (ganztägig: der Tag)
+event.hint.update-end = Neues Ende (ganztägig: der letzte Tag)
+event.hint.update-all-day = true oder false
+event.hint.update-location = Neuer Ort (leer entfernt ihn)
+event.hint.update-note = Neue Notiz (leer entfernt sie)
+event.hint.delete-id = Id des zu löschenden Termins (urn:uuid:...)

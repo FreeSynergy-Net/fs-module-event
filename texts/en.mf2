@@ -1,0 +1,33 @@
+# Words of the event module (Unicode MessageFormat 2). One entry per label of the type catalog (catalog/types.bin) and per word of catalog/commands.json.
+# Source of truth; `fs-release pack-texts` packs it. Meaning after RFC 8984 (JSCalendar), short: a label.
+event = Appointment
+event.title = Title
+event.start = Start
+event.end = End
+event.all-day = All day
+event.zone = Time zone
+event.location = Place
+event.note = Note
+event.calendar = Calendar
+# Words of the commands (catalog/commands.json): titles, groups and hints of the dialog
+event.cmd.create = New appointment
+event.cmd.update = Edit appointment
+event.cmd.delete = Delete appointment
+event.group.basic = Appointment
+event.group.when = When
+event.group.where = Where
+event.group.note = Note
+event.hint.title = What is it about
+event.hint.start = Start, 2026-12-01T09:00:00 (with all-day: the day)
+event.hint.end = End, after the start (with all-day: the last day)
+event.hint.all-day = true for a whole-day appointment
+event.hint.location = Where it takes place (optional)
+event.hint.note = More to know (optional)
+event.hint.id = Id of the appointment (urn:uuid:...)
+event.hint.update-title = New title (not empty)
+event.hint.update-start = New start (with all-day: the day)
+event.hint.update-end = New end (with all-day: the last day)
+event.hint.update-all-day = true or false
+event.hint.update-location = New place (empty removes it)
+event.hint.update-note = New note (empty removes it)
+event.hint.delete-id = Id of the appointment to delete (urn:uuid:...)

@@ -1,0 +1,43 @@
+{
+  "module": "event",
+  "version": "0.0.1",
+  "contract": "event",
+  "scope": "own-contract",
+  "form_source_level": 2,
+  "provides": ["events"],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.0.3" } ],
+  "commands": [
+    {
+      "capability": "event.create", "call": "FormSource.invoke", "label": "event.cmd.create", "access": "write",
+      "params": [
+        { "path": "title", "type": "text", "required": true, "group": "event.group.basic", "hint": "event.hint.title", "order": 1 },
+        { "path": "start", "type": "time", "required": true, "group": "event.group.when", "hint": "event.hint.start", "order": 2 },
+        { "path": "end", "type": "time", "required": true, "group": "event.group.when", "hint": "event.hint.end", "order": 3 },
+        { "path": "all-day", "type": "flag", "group": "event.group.when", "hint": "event.hint.all-day", "order": 4 },
+        { "path": "location", "type": "text", "group": "event.group.where", "hint": "event.hint.location", "order": 5 },
+        { "path": "note", "type": "multiline", "group": "event.group.note", "hint": "event.hint.note", "order": 6 }
+      ],
+      "help": { "topic": "event-create", "text": { "en": "Create an appointment in your own calendar: title, start and end as date-times (2026-12-01T09:00:00, with an offset or local in your time zone), all-day (then start and end are days, the end is the LAST day), an optional place and note. The end must be after the start (an all-day end not before the start); a time the clock skips at the change to summer time is refused, never shifted. The answer is the id of the new appointment (urn:uuid:...).", "de": "Legt einen Termin in deinem eigenen Kalender an: Titel, Beginn und Ende als Zeitpunkte (2026-12-01T09:00:00, mit Versatz oder lokal in deiner Zeitzone), ganztägig (dann sind Beginn und Ende Tage, das Ende ist der LETZTE Tag), dazu optional ein Ort und eine Notiz. Das Ende muss nach dem Beginn liegen (ganztägig nicht davor); eine Uhrzeit, die die Uhr bei der Umstellung auf Sommerzeit überspringt, wird abgelehnt und nie verschoben. Die Antwort ist die Id des neuen Termins (urn:uuid:...)." } }
+    },
+    {
+      "capability": "event.update", "call": "FormSource.invoke", "label": "event.cmd.update", "access": "write", "one_of": [["id", "record"]],
+      "params": [
+        { "path": "id", "type": "text", "hint": "event.hint.id", "order": 1 },
+        { "path": "title", "type": "text", "group": "event.group.basic", "hint": "event.hint.update-title", "order": 2 },
+        { "path": "start", "type": "time", "group": "event.group.when", "hint": "event.hint.update-start", "order": 3 },
+        { "path": "end", "type": "time", "group": "event.group.when", "hint": "event.hint.update-end", "order": 4 },
+        { "path": "all-day", "type": "flag", "group": "event.group.when", "hint": "event.hint.update-all-day", "order": 5 },
+        { "path": "location", "type": "text", "group": "event.group.where", "hint": "event.hint.update-location", "order": 6 },
+        { "path": "note", "type": "multiline", "group": "event.group.note", "hint": "event.hint.update-note", "order": 7 }
+      ],
+      "help": { "topic": "event-update", "text": { "en": "Change an appointment: the fields that are given are set, the others stay (send only what changed). An empty place or note removes it; a title cannot be empty. The same rules for the time as when creating. At least one field is needed.", "de": "Ändert einen Termin: die genannten Felder werden gesetzt, die anderen bleiben (sende nur, was sich geändert hat). Ein leerer Ort oder eine leere Notiz entfernt sie; ein Titel darf nicht leer sein. Für die Zeit gelten dieselben Regeln wie beim Anlegen. Mindestens ein Feld ist nötig." } }
+    },
+    {
+      "capability": "event.delete", "call": "FormSource.invoke", "label": "event.cmd.delete", "access": "delete", "one_of": [["id", "record"]],
+      "params": [
+        { "path": "id", "type": "text", "hint": "event.hint.delete-id", "order": 1 }
+      ],
+      "help": { "topic": "event-delete", "text": { "en": "Delete an appointment (it goes into the trash). It cannot be taken back from here yet, so you are asked every time.", "de": "Löscht einen Termin (er kommt in den Papierkorb). Von hier aus lässt er sich noch nicht zurückholen, du wirst deshalb jedes Mal gefragt." } }
+    }
+  ]
+}

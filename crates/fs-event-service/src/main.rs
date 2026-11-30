@@ -1,0 +1,13 @@
+//! The program `fs-event-service`: the service of the event module. All of it is in the library.
+//!
+//! Pattern: Facade – one call, with the source of the local owner (`LocalOwner`, Strategy): the person "me" of the module `person`,
+//! asked from its service. Without that person the service does not start and says why on stderr; no owner is made up.
+
+fn main() {
+    let running = std::env::current_exe().unwrap_or_default();
+    let owner = fs_event_service::person_owner(&running);
+    std::process::exit(fs_event_service::serve_command(
+        std::env::args_os().skip(1),
+        &*owner,
+    ));
+}
