@@ -113,10 +113,10 @@ async fn an_all_day_appointment_counts_the_last_day_and_is_never_converted() {
         let made = invoke(s, "event.create", "", &a).await;
         assert!(!made.failed, "{made:?}");
         let r = &bars(s).await[0];
-        // the bars say the half-open interval [start, end): the day after the last day
+        // the bars say the LAST day (inclusive), as calendar-grid reads it: three days, not four
         assert_eq!(
             (field(r, "start"), field(r, "end"), field(r, "allDay")),
-            ("2026-12-01", "2026-12-04", "true")
+            ("2026-12-01", "2026-12-03", "true")
         );
         let rec = &page_with(s, ONE, &made.record, "", 10).await.unwrap().rows[0];
         assert_eq!(
@@ -231,4 +231,32 @@ async fn the_reason_names_the_field_in_the_detail() {
         .build_draft(fs_events::ids::object_id(1), None)
         .unwrap_err();
     assert!(none.detail.starts_with("zone:"), "{}", none.detail);
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_duration_over_a_change_of_the_clock_is_exact() {
+    connected!(s, {
+        // spring: 2026-03-29 01:00 -> 04:00 wall time is two real hours; the end is read back as 04:00 (+02:00)
+        let spring = [
+            ("title", "Night"),
+            ("start", "2026-03-29T01:00:00"),
+            ("end", "2026-03-29T04:00:00"),
+        ];
+        let made = invoke(s, "event.create", "", &spring).await;
+        assert!(!made.failed, "{made:?}");
+        let r = &bars(s).await[0];
+        assert_eq!(field(r, "start"), "2026-03-29T01:00:00+01:00");
+        assert_eq!(field(r, "end"), "2026-03-29T04:00:00+02:00");
+        // autumn: 2026-10-25 01:00 -> 04:00 wall time is four real hours
+        let autumn = [
+            ("title", "Long"),
+            ("start", "2026-10-25T01:00:00"),
+            ("end", "2026-10-25T04:00:00"),
+        ];
+        let made = invoke(s, "event.create", "", &autumn).await;
+        assert!(!made.failed, "{made:?}");
+        let rows = bars(s).await;
+        let r = rows.iter().find(|r| field(r, "title") == "Long").unwrap();
+        assert_eq!(field(r, "end"), "2026-10-25T04:00:00+01:00");
+    });
 }

@@ -25,7 +25,7 @@ fn value(path: &str, text: impl AsRef<str>) -> Value {
     Value::new(path, text.as_ref())
 }
 
-/// `start` and `end` of a time (`all_day` = the days as `full-date`), in `view` for a floating one.
+/// `start` and `end` of a time (`all_day` = the first and the LAST day as `full-date`, inclusive), in `view` for a floating one.
 fn span(when: &When, view: Option<&Zone>) -> Option<(String, String, bool)> {
     match when {
         When::Timed {
@@ -52,7 +52,7 @@ fn span(when: &When, view: Option<&Zone>) -> Option<(String, String, bool)> {
             ))
         }
         When::AllDay { first, days } => {
-            let last = first.plus_days(i64::from(*days))?;
+            let last = first.plus_days(i64::from(*days) - 1)?; // the LAST day (inclusive), as calendar-grid reads it
             Some((first.canonical(), last.canonical(), true))
         }
     }
@@ -84,16 +84,6 @@ pub fn whole(a: &Appointment, calendars: &CalendarNames, view: Option<&Zone>) ->
     record.id = record_id(a.id);
     let mut values = vec![value("title", &a.title)];
     if let Some((start, end, all_day)) = span(&a.when, view) {
-        let end = if all_day {
-            match &a.when {
-                When::AllDay { first, days } => first
-                    .plus_days(i64::from(*days) - 1)
-                    .map_or(end, |d| d.canonical()),
-                _ => end,
-            }
-        } else {
-            end
-        };
         values.push(value("start", start));
         values.push(value("end", end));
         values.push(value("allDay", all_day.to_string()));

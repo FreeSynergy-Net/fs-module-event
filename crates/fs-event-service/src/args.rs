@@ -19,7 +19,7 @@ use fs_interfaces::module::{Invocation, Refusal, Value};
 
 use crate::args_parts::{old_span, place};
 use crate::forms::refuse;
-use crate::wall::{date_of, day_of, exists, local_of, wall_of};
+use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of};
 
 /// The arguments `event.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
 pub const CREATE_ARGS: [&str; 6] = ["title", "start", "end", "all-day", "location", "note"];
@@ -190,8 +190,9 @@ impl EventArgs {
         }
         exists("start", zone, start)?;
         exists("end", zone, end)?;
-        let seconds = u32::try_from((end - start).num_seconds())
-            .map_err(|_| bad("end", "is too far from start"))?;
+        let seconds = seconds_between(zone, start, end)
+            .and_then(|s| u32::try_from(s).ok())
+            .ok_or_else(|| bad("end", "is too far from start"))?;
         Ok(Some(When::Timed {
             start: wall_of(start)?,
             zone: zone.clone(),

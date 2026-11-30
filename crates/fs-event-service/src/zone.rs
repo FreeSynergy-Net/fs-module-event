@@ -9,7 +9,7 @@ use std::path::Path;
 
 use fs_events::draft::Zone;
 
-/// Says the zone for a new appointment.
+/// Pattern: Strategy – says the zone for a new appointment; never guessed.
 pub trait DefaultZone: Send + Sync {
     /// The zone, or why there is none (then nothing is created: no guessing).
     ///

@@ -3,6 +3,8 @@
 //! Pattern: Adapter – the typed `When` and `Location` of the port as plain wall times and back.
 
 use chrono::{Duration, NaiveDateTime};
+
+use crate::wall::wall_after;
 use fs_events::draft::{Location, When};
 
 /// The start and the end of an appointment as wall times (an all-day one: midnight of the first day and of the day after the last).
@@ -19,13 +21,15 @@ pub(crate) fn old_span(when: &When) -> Option<Span2> {
         .and_hms_opt(l.hour().into(), l.minute().into(), 0)
     };
     match when {
-        When::Timed { start, length, .. } => {
+        When::Timed {
+            start,
+            length,
+            zone,
+            ..
+        } => {
             let s = naive(*start)?;
-            Some((
-                s,
-                s + Duration::days(i64::from(length.days))
-                    + Duration::seconds(i64::from(length.seconds)),
-            ))
+            let e = wall_after(zone, s, i64::from(length.days), i64::from(length.seconds))?;
+            Some((s, e))
         }
         When::AllDay { first, days } => {
             let s = chrono::NaiveDate::from_ymd_opt(

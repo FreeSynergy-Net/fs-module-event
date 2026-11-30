@@ -109,3 +109,29 @@ pub fn rfc3339(zone: &Zone, date: Date, at: (u8, u8), plus_minutes: u32) -> Opti
     let end = start + chrono::Duration::minutes(i64::from(plus_minutes));
     Some(end.to_rfc3339_opts(chrono::SecondsFormat::Secs, false))
 }
+
+/// The exact seconds from the wall time `start` to the wall time `end` in `zone`, over the instants (a spring or autumn change
+/// inside counts); `None` if a time does not exist or `end` is not after `start`.
+#[must_use]
+pub fn seconds_between(zone: &Zone, start: NaiveDateTime, end: NaiveDateTime) -> Option<i64> {
+    let tz = tz_of(zone).ok()?;
+    let a = tz.from_local_datetime(&start).earliest()?;
+    let b = tz.from_local_datetime(&end).earliest()?;
+    let s = (b - a).num_seconds();
+    (s > 0).then_some(s)
+}
+
+/// The wall time in `zone` that is `days` calendar days and `seconds` exact seconds after the wall time `start`.
+#[must_use]
+pub fn wall_after(
+    zone: &Zone,
+    start: NaiveDateTime,
+    days: i64,
+    seconds: i64,
+) -> Option<NaiveDateTime> {
+    let tz = tz_of(zone).ok()?;
+    let from = tz
+        .from_local_datetime(&(start + chrono::Duration::days(days)))
+        .earliest()?;
+    Some((from + chrono::Duration::seconds(seconds)).naive_local())
+}
