@@ -1,0 +1,24 @@
+# Release of the module `event` on a version tag (fs-release caller, pinned): ONE arch RPM `fs-module-event` (kind module).
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  packages: write
+jobs:
+  release:
+    uses: FreeSynergy-Net/fs-release/.github/workflows/release.yml@1ff2e85094271fb0d5859c7f1fd6ae109fc678e6
+    with:
+      kind: module
+      # `name` is the HOST module name (RPM = fs-module-event), not the repo name; `binaries` is exactly the one service.
+      name: event
+      binaries: fs-event-service
+      cargo-package: fs-event-service
+      # One binary only (the sample data is the flag `--sample` of the one service). Linux only for now (see README).
+      macos: false
+      windows-targets: ""
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

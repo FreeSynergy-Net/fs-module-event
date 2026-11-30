@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>net.freesynergy.modules.Event</id>
+  <extends>net.freesynergy.Starter</extends>
+  <name>Event</name>
+  <summary>FreeSynergy module event: appointments and calendars (JSCalendar, RFC 8984) as a service</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-event</url>
+  <custom>
+    <value key="fs:provides">event@0.0.1</value>
+    <value key="fs:needs">person@~0.0.3</value>
+  </custom>
+  <releases>
+    <release version="0.0.1"/>
+  </releases>
+</component>
