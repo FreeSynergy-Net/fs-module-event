@@ -215,7 +215,10 @@ fn the_words_pair_up_and_cover_exactly_the_labels() {
             }
         }
     }
-    labels.extend(d.fields.into_iter().map(|f| f.label));
+    for f in d.fields {
+        labels.extend(f.choices.iter().map(|c| format!("{}.{c}", f.label)));
+        labels.insert(f.label);
+    }
     for (language, text) in [("en", EN), ("de", DE)] {
         let words = ids(text);
         assert_eq!(
@@ -228,5 +231,19 @@ fn the_words_pair_up_and_cover_exactly_the_labels() {
             Vec::<&String>::new(),
             "{language}: left over"
         );
+    }
+}
+
+#[test]
+fn every_word_has_text_in_both_languages() {
+    for (language, text) in [("en", EN), ("de", DE)] {
+        let empty: Vec<_> = text
+            .lines()
+            .filter(|l| !l.starts_with(['#', ' ', '\t']) && !l.trim().is_empty())
+            .filter_map(|l| l.split_once(" = "))
+            .filter(|(_, word)| word.trim().is_empty())
+            .map(|(id, _)| id)
+            .collect();
+        assert!(empty.is_empty(), "{language}: empty text for {empty:?}");
     }
 }

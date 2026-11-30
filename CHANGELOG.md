@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Test only (worker C3): `tests/catalog.rs` now also covers the choices of a field (`<label>.<choice>`) and asserts that every word has non-empty text in both languages (the pairing of the ids and the cover of the labels, group and hint words of `commands.json` was already there). Proven red by removing one word (`de`) and by emptying one (`en`). No product code, no pin change. Written with the help of Claude (Anthropic).
+- Auf Deutsch: Nur Test (worker C3): `tests/catalog.rs` deckt jetzt auch die Auswahlwerte eines Feldes ab (`<label>.<choice>`) und prüft, dass jedes Wort in beiden Sprachen nicht leeren Text hat (Paarung der Ids und Abdeckung der Labels, Gruppen- und Hinweis-Wörter von `commands.json` gab es schon). Rot bewiesen durch Entfernen eines Wortes (`de`) und Leeren eines Wortes (`en`). Kein Produktcode, keine Pin-Änderung. Geschrieben mit Hilfe von Claude (Anthropic).
+
 - Pin wave 21 (pins and lock, test catalog.rs now expects no unknown capability keys, no version change; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components` crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI pin fs-release `7659dcc1`. `cargo tree -d` shows no fs-* twice. Written by a worker with the help of Claude (Anthropic).
 - Auf Deutsch: Pin-Welle 21 (Pins und Lock, der Test catalog.rs erwartet jetzt keine unbekannten Capability-Schlüssel, keine Versionsänderung; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components`-Crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI-Pin fs-release `7659dcc1`. `cargo tree -d` zeigt kein fs-* doppelt. Geschrieben von einem worker mit Hilfe von Claude (Anthropic).
 
