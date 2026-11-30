@@ -130,9 +130,13 @@ async fn an_all_day_appointment_counts_the_last_day_and_is_never_converted() {
             ("end", "2026-12-05"),
             ("all-day", "true"),
         ];
-        assert!(
-            !invoke(s, "event.create", "", &same).await.failed,
-            "end equal to start is one day"
+        let one = invoke(s, "event.create", "", &same).await;
+        assert!(!one.failed, "end equal to start is one day");
+        let rows = bars(s).await;
+        let r = rows.iter().find(|r| r.0 == one.record).unwrap();
+        assert_eq!(
+            (field(r, "start"), field(r, "end")),
+            ("2026-12-05", "2026-12-05")
         );
         let back = [
             ("title", "Back"),

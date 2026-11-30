@@ -120,3 +120,95 @@ async fn unknown_forms_and_scopes_are_told() {
         );
     });
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn switching_a_timed_appointment_to_all_day_keeps_its_days() {
+    connected!(s, {
+        let one = [
+            ("title", "Short"),
+            ("start", "2026-12-01T09:00:00"),
+            ("end", "2026-12-01T10:00:00"),
+        ];
+        let made = invoke(s, "event.create", "", &one).await;
+        let id = made.record.as_str();
+        let done = invoke(s, "event.update", id, &[("all-day", "true")]).await;
+        assert!(!done.failed, "{done:?}");
+        let r = bars(s).await.remove(0);
+        assert_eq!(
+            (field(&r, "start"), field(&r, "end"), field(&r, "allDay")),
+            ("2026-12-01", "2026-12-01", "true")
+        );
+        // over two days: the second day must not be lost
+        let long = [
+            ("title", "Long"),
+            ("start", "2026-12-10T09:00:00"),
+            ("end", "2026-12-11T10:00:00"),
+        ];
+        let made = invoke(s, "event.create", "", &long).await;
+        let done = invoke(s, "event.update", &made.record, &[("all-day", "true")]).await;
+        assert!(!done.failed, "{done:?}");
+        let rows = bars(s).await;
+        let r = rows.iter().find(|r| r.0 == made.record).unwrap();
+        assert_eq!(
+            (field(r, "start"), field(r, "end")),
+            ("2026-12-10", "2026-12-11")
+        );
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn switching_an_all_day_appointment_to_a_time_uses_the_default_zone() {
+    connected!(s, {
+        let days = [
+            ("title", "Trip"),
+            ("start", "2026-12-01"),
+            ("end", "2026-12-03"),
+            ("all-day", "true"),
+        ];
+        let made = invoke(s, "event.create", "", &days).await;
+        let timed = [
+            ("all-day", "false"),
+            ("start", "2026-12-01T09:00:00"),
+            ("end", "2026-12-01T10:00:00"),
+        ];
+        let done = invoke(s, "event.update", &made.record, &timed).await;
+        assert!(!done.failed, "{done:?}");
+        let r = bars(s).await.remove(0);
+        assert_eq!(
+            (field(&r, "start"), field(&r, "end"), field(&r, "allDay")),
+            (
+                "2026-12-01T09:00:00+01:00",
+                "2026-12-01T10:00:00+01:00",
+                "false"
+            )
+        );
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn changing_only_the_end_over_a_change_of_the_clock_is_exact() {
+    connected!(s, {
+        let spring = [
+            ("title", "Night"),
+            ("start", "2026-03-29T00:00:00"),
+            ("end", "2026-03-29T01:00:00"),
+        ];
+        let made = invoke(s, "event.create", "", &spring).await;
+        assert!(!made.failed, "{made:?}");
+        let done = invoke(
+            s,
+            "event.update",
+            &made.record,
+            &[("end", "2026-03-29T04:00:00")],
+        )
+        .await;
+        assert!(!done.failed, "{done:?}");
+        let r = bars(s).await.remove(0);
+        assert_eq!(field(&r, "end"), "2026-03-29T04:00:00+02:00");
+        // a change of the title keeps the exact length (three real hours), end stays 04:00
+        let t = invoke(s, "event.update", &made.record, &[("title", "Night 2")]).await;
+        assert!(!t.failed, "{t:?}");
+        let r = bars(s).await.remove(0);
+        assert_eq!(field(&r, "end"), "2026-03-29T04:00:00+02:00");
+    });
+}

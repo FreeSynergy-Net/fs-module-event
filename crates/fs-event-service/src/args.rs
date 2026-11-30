@@ -162,8 +162,10 @@ impl EventArgs {
                     Some(t) => day_of(f, t),
                     None => old
                         .map(|(a, b)| {
-                            [a, b][i].date()
-                                - Duration::days(i64::from(i32::try_from(i).unwrap_or(0)))
+                            // only an old all-day appointment ends at the midnight AFTER its last day
+                            let cut =
+                                i64::from(i == 1 && matches!(base, Some(When::AllDay { .. })));
+                            [a, b][i].date() - Duration::days(cut)
                         })
                         .ok_or_else(|| need(f)),
                 }
