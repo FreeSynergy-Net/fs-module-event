@@ -54,6 +54,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -693,7 +694,7 @@ dependencies = [
 [[package]]
 name = "fs-events"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
 dependencies = [
  "async-trait",
  "chrono",
@@ -707,7 +708,7 @@ dependencies = [
 [[package]]
 name = "fs-interfaces"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
 dependencies = [
  "capnp",
  "fs-types",
@@ -717,7 +718,7 @@ dependencies = [
 [[package]]
 name = "fs-jscalendar"
 version = "0.0.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=c29609b193ab268927d506bd12481589757f6472#c29609b193ab268927d506bd12481589757f6472"
+source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=99432936d6b1f546311cdb9438df3d9814f5e680#99432936d6b1f546311cdb9438df3d9814f5e680"
 dependencies = [
  "calcard-next",
  "chrono",
@@ -743,7 +744,7 @@ dependencies = [
 [[package]]
 name = "fs-module"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -757,7 +758,7 @@ dependencies = [
 [[package]]
 name = "fs-objects"
 version = "0.0.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-objects?rev=c566bf1d0376d8e10f59ca11cf8789dc46a07e03#c566bf1d0376d8e10f59ca11cf8789dc46a07e03"
+source = "git+https://github.com/FreeSynergy-Net/fs-objects?rev=5da30d77614e2a0b189858e461874ec68b2ee560#5da30d77614e2a0b189858e461874ec68b2ee560"
 dependencies = [
  "async-trait",
  "base64",
@@ -778,7 +779,7 @@ dependencies = [
 [[package]]
 name = "fs-person"
 version = "0.0.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=15d081c7a9a072ae837ae5d58575419904d3454c#15d081c7a9a072ae837ae5d58575419904d3454c"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=f18f96398fa63a7633d5f42b01183aaeda677478#f18f96398fa63a7633d5f42b01183aaeda677478"
 dependencies = [
  "async-trait",
  "capnp",
@@ -794,7 +795,7 @@ dependencies = [
 [[package]]
 name = "fs-person-directory"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -803,7 +804,7 @@ dependencies = [
 [[package]]
 name = "fs-person-service"
 version = "0.0.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=15d081c7a9a072ae837ae5d58575419904d3454c#15d081c7a9a072ae837ae5d58575419904d3454c"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=f18f96398fa63a7633d5f42b01183aaeda677478#f18f96398fa63a7633d5f42b01183aaeda677478"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -819,7 +820,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=ec5a384d66d9ceb68ef13b7071e3a7010fa45e47#ec5a384d66d9ceb68ef13b7071e3a7010fa45e47"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=a3869afb131584d5077d105e5bc83c71c1ff6b78#a3869afb131584d5077d105e5bc83c71c1ff6b78"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -839,7 +840,7 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=ec5a384d66d9ceb68ef13b7071e3a7010fa45e47#ec5a384d66d9ceb68ef13b7071e3a7010fa45e47"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=a3869afb131584d5077d105e5bc83c71c1ff6b78#a3869afb131584d5077d105e5bc83c71c1ff6b78"
 dependencies = [
  "windows-sys 0.61.2",
 ]
@@ -847,7 +848,7 @@ dependencies = [
 [[package]]
 name = "fs-types"
 version = "0.0.8"
-source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=cf1b18d76ea6271cc54f5c0bb6f0520806df27cb#cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"
+source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=ddd9e136b316d79dd2f8d0de7964fcbc24f195e0#ddd9e136b316d79dd2f8d0de7964fcbc24f195e0"
 dependencies = [
  "capnp",
  "chrono",
@@ -2427,7 +2428,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
