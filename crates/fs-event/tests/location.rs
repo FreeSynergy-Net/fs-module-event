@@ -143,3 +143,34 @@ async fn jscalendar_locations_are_read_and_written() {
     assert_eq!(v["locations"]["1"]["name"], "Raum 4", "{text}");
     assert_eq!(v["locations"]["1"]["@type"], "Location");
 }
+
+#[tokio::test]
+async fn a_location_without_a_name_is_named_as_lost_when_the_event_is_written_anew() {
+    let e = ex().await;
+    let ev = r#"{"@type":"Event","version":"2.0","uid":"loc-2@example.org","title":"T","start":"2026-12-01T10:00:00","timeZone":"Europe/Berlin","duration":"PT30M",
+      "locations":{"1":{"@type":"Location","name":"Raum 4"},"2":{"@type":"Location"}}}"#;
+    let r = import_text(&e, ev, JSCAL_TYPE).await;
+    assert_eq!((r.created.len(), r.failed.len()), (1, 0), "{r:?}");
+    let a = e.local.get(r.created[0]).await.unwrap().unwrap();
+    let patch = AppointmentPatch {
+        title: Some("T2".into()),
+        ..AppointmentPatch::default()
+    };
+    let a = e
+        .local
+        .update(a.id, a.revision, patch, SeriesScope::Whole)
+        .await
+        .unwrap();
+    let out =
+        e.ex.export(
+            &[a.id],
+            &ExportTarget {
+                media_type: media(JSCAL_TYPE),
+                destination: None,
+            },
+        )
+        .await
+        .unwrap();
+    let fields: Vec<&str> = out.lost.iter().map(|l| l.field.as_str()).collect();
+    assert!(fields.contains(&"locations"), "{fields:?}");
+}

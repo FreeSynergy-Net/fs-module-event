@@ -57,6 +57,16 @@ async fn full(f: &Fx) -> fs_events::draft::Appointment {
     d.rest = AppointmentPatch {
         participants: Some(vec![participant("a", 2), participant("b", 3)]),
         alerts: Some(vec![alert("x")]),
+        locations: Some(vec![fs_events::draft::Location {
+            key: "1".into(),
+            name: "Raum 4".into(),
+            description: None,
+            types: Vec::new(),
+            coordinates: None,
+            zone: None,
+            relative_to: None,
+            place: None,
+        }]),
         keywords: Some(vec!["k".into()]),
         categories: Some(vec!["c".into()]),
         ..AppointmentPatch::default()
@@ -183,6 +193,7 @@ async fn r4_final_delete_cascades_through_every_table_and_log_purge_keeps_the_ob
         "calendar_alert",
         "calendar_keyword",
         "calendar_category",
+        "calendar_location",
     ] {
         let n = f
             .rows(&format!(

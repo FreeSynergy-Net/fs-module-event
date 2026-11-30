@@ -64,13 +64,18 @@ pub fn locations_json(list: &[Location]) -> Option<Value> {
     ))
 }
 
-/// Whether an event says more about its locations than their names (so a rewrite without the original loses something).
+/// Whether an event says more about its locations than their names (or has a location without a name) (so a rewrite without the original loses something).
 #[must_use]
 pub fn has_extras(v: &Value) -> bool {
     v.get("locations")
         .and_then(Value::as_object)
         .into_iter()
         .flat_map(Map::values)
-        .flat_map(|l| l.as_object().into_iter().flat_map(Map::keys))
-        .any(|k| !READ.contains(&k.as_str()))
+        .any(|l| {
+            text(l, "name").is_none()
+                || l.as_object()
+                    .into_iter()
+                    .flat_map(Map::keys)
+                    .any(|k| !READ.contains(&k.as_str()))
+        })
 }
