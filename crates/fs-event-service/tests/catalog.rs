@@ -85,10 +85,9 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
         "the topic `events` is the capability of this module"
     );
     assert_eq!(json(COMMANDS)["provides"][0], "events");
-    // KNOWN GAP (fs-interfaces schema/capabilities.txt has the topic `events` but no command keys): the host would refuse these keys until
-    // `event.create`, `event.update`, `event.delete` are appended there. This test turns red the day they are, so the gap is not forgotten.
+    // The capability keys `event.create`, `event.update`, `event.delete` are on the list of fs-interfaces (schema/capabilities.txt): the host knows them all.
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
-    assert_eq!(unknown, ["event.create", "event.update", "event.delete"]);
+    assert!(unknown.is_empty(), "keys unknown to the host: {unknown:?}");
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
         Some(u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL))

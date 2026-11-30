@@ -693,7 +693,7 @@ dependencies = [
 [[package]]
 name = "fs-events"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a249f1748c2be9cf9b7d736852c8d0c0ffc62029#a249f1748c2be9cf9b7d736852c8d0c0ffc62029"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d#360cbd94bf4ec4d768e63d555346e86b566bc41d"
 dependencies = [
  "async-trait",
  "chrono",
@@ -707,7 +707,7 @@ dependencies = [
 [[package]]
 name = "fs-interfaces"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a249f1748c2be9cf9b7d736852c8d0c0ffc62029#a249f1748c2be9cf9b7d736852c8d0c0ffc62029"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d#360cbd94bf4ec4d768e63d555346e86b566bc41d"
 dependencies = [
  "capnp",
  "fs-types",
@@ -717,7 +717,7 @@ dependencies = [
 [[package]]
 name = "fs-jscalendar"
 version = "0.0.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=0a3add97339c92be0ab8b524a294ca44ee8dca25#0a3add97339c92be0ab8b524a294ca44ee8dca25"
+source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=c29609b193ab268927d506bd12481589757f6472#c29609b193ab268927d506bd12481589757f6472"
 dependencies = [
  "calcard-next",
  "chrono",
@@ -743,7 +743,7 @@ dependencies = [
 [[package]]
 name = "fs-module"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a249f1748c2be9cf9b7d736852c8d0c0ffc62029#a249f1748c2be9cf9b7d736852c8d0c0ffc62029"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d#360cbd94bf4ec4d768e63d555346e86b566bc41d"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -757,7 +757,7 @@ dependencies = [
 [[package]]
 name = "fs-objects"
 version = "0.0.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-objects?rev=e38093f1ec61b7c9faaa6f6046f65addb11dcf46#e38093f1ec61b7c9faaa6f6046f65addb11dcf46"
+source = "git+https://github.com/FreeSynergy-Net/fs-objects?rev=c566bf1d0376d8e10f59ca11cf8789dc46a07e03#c566bf1d0376d8e10f59ca11cf8789dc46a07e03"
 dependencies = [
  "async-trait",
  "base64",
@@ -778,7 +778,7 @@ dependencies = [
 [[package]]
 name = "fs-person"
 version = "0.0.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=33d2a38a694d0e597c261181603809c301ab13e6#33d2a38a694d0e597c261181603809c301ab13e6"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=7d251427395255706f9bcf477b4b75c82a012b16#7d251427395255706f9bcf477b4b75c82a012b16"
 dependencies = [
  "async-trait",
  "capnp",
@@ -794,7 +794,7 @@ dependencies = [
 [[package]]
 name = "fs-person-directory"
 version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a249f1748c2be9cf9b7d736852c8d0c0ffc62029#a249f1748c2be9cf9b7d736852c8d0c0ffc62029"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=360cbd94bf4ec4d768e63d555346e86b566bc41d#360cbd94bf4ec4d768e63d555346e86b566bc41d"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -803,7 +803,7 @@ dependencies = [
 [[package]]
 name = "fs-person-service"
 version = "0.0.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=33d2a38a694d0e597c261181603809c301ab13e6#33d2a38a694d0e597c261181603809c301ab13e6"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=7d251427395255706f9bcf477b4b75c82a012b16#7d251427395255706f9bcf477b4b75c82a012b16"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -819,7 +819,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=e57e6071c5f7b7b7644e63c080f1a31c86ebaf92#e57e6071c5f7b7b7644e63c080f1a31c86ebaf92"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=92168675fe3a945fe2e37a4ef6aeb3e3084f8f96#92168675fe3a945fe2e37a4ef6aeb3e3084f8f96"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -839,21 +839,22 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=e57e6071c5f7b7b7644e63c080f1a31c86ebaf92#e57e6071c5f7b7b7644e63c080f1a31c86ebaf92"
+source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=92168675fe3a945fe2e37a4ef6aeb3e3084f8f96#92168675fe3a945fe2e37a4ef6aeb3e3084f8f96"
 dependencies = [
  "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "fs-types"
-version = "0.0.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=722d3ce0156711d40cb278f2e835e865d9448290#722d3ce0156711d40cb278f2e835e865d9448290"
+version = "0.0.8"
+source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=cf1b18d76ea6271cc54f5c0bb6f0520806df27cb#cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"
 dependencies = [
  "capnp",
  "chrono",
  "geo-uri",
  "idna",
  "iri-string",
+ "jiff-tzdb",
  "oxilangtag",
  "semver",
  "strum 0.28.0",

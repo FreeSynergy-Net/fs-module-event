@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Pin wave 21 (pins and lock, test catalog.rs now expects no unknown capability keys, no version change; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components` crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI pin fs-release `7659dcc1`. `cargo tree -d` shows no fs-* twice. Written by a worker with the help of Claude (Anthropic).
+- Auf Deutsch: Pin-Welle 21 (Pins und Lock, der Test catalog.rs erwartet jetzt keine unbekannten Capability-Schlüssel, keine Versionsänderung; worker C3): `fs-types` `rev cf1b18d7` (0.0.8), `fs-interfaces` `rev 360cbd94`, `fs-objects` `rev c566bf1d`, `fs-jscalendar` `rev c29609b1`, `fs-components`-Crates `rev ca9e0b20`, `fs-rpc` `rev 92168675`, CI-Pin fs-release `7659dcc1`. `cargo tree -d` zeigt kein fs-* doppelt. Geschrieben von einem worker mit Hilfe von Claude (Anthropic).
+
 - E3: package (workflow modul-neu, worker C3). New `metainfo.xml` (`fs:provides` `event@0.0.1`, `fs:needs` `person@~0.0.3`) and `.github/workflows/release.yml` (fs-release caller, same pin as person: kind module, RPM `fs-module-event`, binary `fs-event-service`, Linux only). README: section package and start. No client crate (person's client is a feature only because other modules need its owner), no tag, no pin change, no code change. Written with the help of Claude (Anthropic).
 - Auf Deutsch: E3: Paket (Workflow modul-neu, worker C3). Neu `metainfo.xml` (`fs:provides` `event@0.0.1`, `fs:needs` `person@~0.0.3`) und `.github/workflows/release.yml` (fs-release-Aufrufer, gleicher Pin wie person: Art module, RPM `fs-module-event`, Binary `fs-event-service`, nur Linux). README: Abschnitt Paket und Start. Kein Client-Crate, kein Tag, keine Pin-Änderung, keine Code-Änderung. Geschrieben mit Hilfe von Claude (Anthropic).
 
