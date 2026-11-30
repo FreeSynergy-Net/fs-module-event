@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 
 use fs_events::draft::{
-    Alert, Appointment, AppointmentPatch, Attendee, FieldChange, OverrideChange, Participant,
-    Recurrence, Trigger, Value as Val, When,
+    Alert, Appointment, AppointmentPatch, Attendee, FieldChange, Location, OverrideChange,
+    Participant, Recurrence, Trigger, Value as Val, When,
 };
 
 use crate::words::{
@@ -66,6 +66,9 @@ pub fn flatten(a: &Appointment) -> Flat {
     }
     for k in &a.categories {
         put(&mut f, "category", Some(k), text(k));
+    }
+    for l in &a.locations {
+        put(&mut f, "location.name", Some(&l.key), text(&l.name));
     }
     a.participants.iter().for_each(|p| participant(&mut f, p));
     a.alerts.iter().for_each(|x| alert(&mut f, x));
@@ -217,7 +220,19 @@ pub fn diff(old: &Flat, new: &Flat) -> Vec<FieldChange> {
         .collect()
 }
 
-/// Whether the slice stores everything of this appointment; the first thing it cannot is named.
+/// Whether a location says more than its key and name (the slice stores only those two).
+#[must_use]
+pub fn has_details(l: &Location) -> bool {
+    l.description.is_some()
+        || !l.types.is_empty()
+        || l.coordinates.is_some()
+        || l.zone.is_some()
+        || l.relative_to.is_some()
+        || l.place.is_some()
+}
+
+/// Whether the slice stores everything of this appointment; the first thing it cannot is named (of the locations only
+/// the details beyond key and name, and any location in an exception).
 #[must_use]
 pub fn unsupported(a: &Appointment) -> Option<&'static str> {
     let moved = |f: &dyn Fn(&AppointmentPatch) -> bool| {
@@ -228,7 +243,7 @@ pub fn unsupported(a: &Appointment) -> Option<&'static str> {
     let rest: [(&'static str, bool); 8] = [
         (
             "locations",
-            !a.locations.is_empty()
+            a.locations.iter().any(has_details)
                 || moved(&|p| p.locations.as_ref().is_some_and(|l| !l.is_empty())),
         ),
         (

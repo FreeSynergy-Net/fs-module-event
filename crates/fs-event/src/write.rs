@@ -10,7 +10,9 @@ use fs_events::draft::{
     Appointment, Error, ObjectId, OverrideChange, PersonRef, Result, When, Zone, ZoneKind,
 };
 
-use crate::calendar_tables::{ALERT, APPOINTMENT, CATEGORY, COLLECTION, KEYWORD, PARTICIPANT};
+use crate::calendar_tables::{
+    ALERT, APPOINTMENT, CATEGORY, COLLECTION, KEYWORD, LOCATION, PARTICIPANT,
+};
 use crate::codec::{id_value, opt_text, person_values, text};
 use crate::fields::unsupported;
 use crate::row_values::{Link, alert_values, appointment_values, participant_values};
@@ -74,6 +76,7 @@ pub async fn write_row(c: &Conn<'_>, a: &Appointment, link: Option<Link>) -> Res
         "calendar_alert",
         "calendar_keyword",
         "calendar_category",
+        "calendar_location",
     ] {
         c.exec(
             &format!("DELETE FROM {t} WHERE appointment = ?"),
@@ -83,6 +86,10 @@ pub async fn write_row(c: &Conn<'_>, a: &Appointment, link: Option<Link>) -> Res
     }
     for p in &a.participants {
         c.insert(&PARTICIPANT, participant_values(a.id, p)?).await?;
+    }
+    for l in &a.locations {
+        c.insert(&LOCATION, vec![id.clone(), text(&l.key), text(&l.name)])
+            .await?;
     }
     for x in &a.alerts {
         c.insert(&ALERT, alert_values(a.id, x)).await?;

@@ -104,7 +104,7 @@ async fn every_sample_appointment_is_stored_equal_or_refused_by_name() {
     let names: Vec<&str> = refused.iter().map(|(s, _)| *s).collect();
     assert_eq!(
         names,
-        ["custom-zone", "invitation", "original-series"],
+        ["custom-zone", "original-series"],
         "exactly these are refused"
     );
     for (slug, e) in &refused {
@@ -116,6 +116,6 @@ async fn every_sample_appointment_is_stored_equal_or_refused_by_name() {
             other => panic!("{slug}: expected Unsupported, got {other:?}"),
         }
     }
-    assert_eq!(stored.len(), 47);
-    assert!(f.count("calendar_appointment").await >= 47);
+    assert_eq!(stored.len(), 48);
+    assert!(f.count("calendar_appointment").await >= 48);
 }

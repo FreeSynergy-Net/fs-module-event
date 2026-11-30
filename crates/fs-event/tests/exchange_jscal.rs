@@ -31,18 +31,20 @@ async fn every_loss_names_the_object_the_field_and_the_reason() {
         a.when
     );
     assert_eq!(
+        a.locations
+            .iter()
+            .map(|l| (l.key.as_str(), l.name.as_str()))
+            .collect::<Vec<_>>(),
+        [("l1", "Buero")],
+        "the name of a location is stored"
+    );
+    assert_eq!(
         a.participants.len(),
         1,
         "a person without an address is not a free name"
     );
     let fields: Vec<&str> = r.lost.iter().map(|l| l.field.as_str()).collect();
-    for want in [
-        "timeZone",
-        "participants/p2",
-        "locations",
-        "links",
-        "vendor:extra",
-    ] {
+    for want in ["timeZone", "participants/p2", "links", "vendor:extra"] {
         assert!(fields.contains(&want), "{want} in {fields:?}");
     }
     assert!(
@@ -88,5 +90,5 @@ async fn the_formats_say_what_is_missing() {
             .collect::<Vec<_>>(),
         [ICS_TYPE, JSCAL_TYPE]
     );
-    assert!(f.iter().all(|x| matches!(&x.import, Level::Partial { missing } if missing.contains(&"locations".to_owned()))));
+    assert!(f.iter().all(|x| matches!(&x.import, Level::Partial { missing } if missing.contains(&"location details".to_owned()))));
 }

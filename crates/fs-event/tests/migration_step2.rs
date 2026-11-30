@@ -22,7 +22,7 @@ fn remove(path: &std::path::Path) {
 }
 
 #[tokio::test]
-async fn a_store_of_stand_1_is_migrated_to_stand_2_and_keeps_its_calendar() {
+async fn a_store_of_stand_1_is_migrated_to_stand_3_and_keeps_its_calendar() {
     let path = std::env::temp_dir().join(format!("fs-cal-local-mig2-{}.db", std::process::id()));
     let p = path.to_str().unwrap();
     let old = object_id(77);
@@ -69,8 +69,12 @@ async fn a_store_of_stand_1_is_migrated_to_stand_2_and_keeps_its_calendar() {
         )
         .await
         .unwrap();
-    assert_eq!(rows[0][0], Value::Integer(2), "step 2 applied");
-    for t in ["calendar_rule_original", "calendar_cascade"] {
+    assert_eq!(rows[0][0], Value::Integer(3), "steps 2 and 3 applied");
+    for t in [
+        "calendar_rule_original",
+        "calendar_cascade",
+        "calendar_location",
+    ] {
         let n = v
             .query(&format!("SELECT count(*) FROM {t}"), Vec::new())
             .await;

@@ -14,6 +14,7 @@ use fs_events::recur::check;
 use serde_json::Value;
 
 use crate::codec::invalid;
+use crate::jscal_locations::locations_of;
 use crate::jscal_parts::{alerts_of, patch_of, people_of};
 use crate::jscal_rule::rule_from_json;
 use crate::jscal_time::when_of;
@@ -69,8 +70,7 @@ const IGNORED: [&str; 12] = [
     "freesynergy.net:floating",
     "timeZones",
 ];
-const NOT_STORED: [&str; 6] = [
-    "locations",
+const NOT_STORED: [&str; 5] = [
     "virtualLocations",
     "links",
     "relatedTo",
@@ -123,6 +123,7 @@ pub fn read_event(v: &Value, ctx: &ImportContext) -> Result<Read> {
     rest.categories = Some(flag_keys(v.get("categories")));
     rest.use_default_alerts = v.get("useDefaultAlerts").and_then(Value::as_bool);
     rest.alerts = Some(alerts_of(v, &uid, &mut losses));
+    rest.locations = locations_of(v, &uid, &mut losses);
     let mut rules: Vec<&Value> = v.get("recurrenceRule").into_iter().collect();
     rules.extend(
         v.get("recurrenceRules")
@@ -219,6 +220,7 @@ pub fn read_event(v: &Value, ctx: &ImportContext) -> Result<Read> {
                 "categories",
                 "useDefaultAlerts",
                 "alerts",
+                "locations",
                 "participants",
                 "recurrenceRule",
                 "recurrenceRules",

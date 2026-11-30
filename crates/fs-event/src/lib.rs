@@ -28,6 +28,7 @@ pub mod files;
 pub mod history;
 pub mod import_ops;
 pub mod jscal_in;
+pub mod jscal_locations;
 pub mod jscal_out;
 pub mod jscal_parts;
 pub mod jscal_rrule;

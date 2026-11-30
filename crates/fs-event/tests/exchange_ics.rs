@@ -44,10 +44,13 @@ async fn google_file_is_read_with_its_series_people_and_alert() {
         o.original.is_some() && o.rev_at_import == a.revision,
         "unchanged since import is computed"
     );
-    assert!(
-        r.lost.iter().any(|l| l.field == "locations"),
-        "the location is not stored yet: reported, not lost quietly: {:?}",
-        r.lost
+    assert_eq!(
+        a.locations
+            .iter()
+            .map(|l| l.name.as_str())
+            .collect::<Vec<_>>(),
+        ["Gemeindehaus, Hauptstr. 1"],
+        "the LOCATION of the file is stored (its name)"
     );
     assert!(
         r.lost

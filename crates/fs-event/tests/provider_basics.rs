@@ -117,7 +117,7 @@ async fn parts_that_are_not_stored_yet_are_refused_never_dropped() {
     place.rest.locations = Some(vec![Location {
         key: "l".into(),
         name: "Büro".into(),
-        description: None,
+        description: Some("details".into()),
         types: vec![],
         coordinates: None,
         zone: None,

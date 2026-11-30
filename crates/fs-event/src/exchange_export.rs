@@ -13,10 +13,9 @@ use crate::jscal_out::RECURRENCE_KEYS;
 use crate::provider_admin::ExportSource;
 
 /// The members of the received event that this program does not store.
-const ONLY_IN_ORIGINAL: [&str; 7] = [
+const ONLY_IN_ORIGINAL: [&str; 6] = [
     "relatedTo",
     "organizerCalendarAddress",
-    "locations",
     "virtualLocations",
     "links",
     "localizations",
@@ -74,6 +73,11 @@ pub fn only_in_original(src: &ExportSource) -> Vec<Loss> {
             field: (*k).to_owned(),
             reason: "only in the received original, not stored: not written".into(),
         })
+        .chain(crate::jscal_locations::has_extras(&ev).then(|| Loss {
+            uid: Some(src.appointment.uid.clone()),
+            field: "locations".into(),
+            reason: "only the name of a location is stored: the rest is not written".into(),
+        }))
         .chain(
             ev.get("sequence")
                 .and_then(Value::as_u64)

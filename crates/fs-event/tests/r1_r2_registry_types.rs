@@ -39,8 +39,8 @@ async fn r1_the_calendar_domain_is_registered_and_the_hull_is_derived() {
     assert_eq!(doms[0][0], Value::Text("calendar".into()));
     assert_eq!(
         doms[0][1],
-        Value::Integer(2),
-        "two steps: Create, then the original rules and the cascade"
+        Value::Integer(3),
+        "three steps: Create, the original rules and the cascade, the locations"
     );
     let cols = c.query("SELECT logical, derived FROM fs_column WHERE domain = 'calendar' AND col = 'when_utc_min'", Vec::new()).await.unwrap();
     assert_eq!(

@@ -2,15 +2,31 @@
 //!
 //! Pattern: Adapter (rows to the trait's types); a row that does not read back is `Unavailable("damaged row")`.
 
-use fs_events::draft::{Alert, Appointment, Attendee, Participant, Result, Roles, Trigger, Utc};
+use fs_events::draft::{
+    Alert, Appointment, Attendee, Location, Participant, Result, Roles, Trigger, Utc,
+};
 use turso::Value;
 
-use crate::calendar_tables::{ALERT, PARTICIPANT};
+use crate::calendar_tables::{ALERT, LOCATION, PARTICIPANT};
 use crate::codec::{Row, damaged, get_text, id_value, person_of, reference_of};
 use crate::read::Rd;
 use crate::store::Conn;
 use crate::words::{ALERT_ACTION, PARTICIPATION, RELATIVE_TO, from_word};
 use fs_objects::v5::spec::Table;
+
+fn location(row: &Row) -> Result<Location> {
+    let r = Rd { t: &LOCATION, row };
+    Ok(Location {
+        key: r.text("key")?,
+        name: r.text("name")?,
+        description: None,
+        types: Vec::new(),
+        coordinates: None,
+        zone: None,
+        relative_to: None,
+        place: None,
+    })
+}
 
 async fn child_rows(c: &Conn<'_>, t: &Table, id: &Value) -> Result<Vec<Row>> {
     let cols: Vec<&str> = t.cols.iter().map(|c| c.name).collect();
@@ -108,6 +124,11 @@ pub async fn fill(c: &Conn<'_>, a: &mut Appointment) -> Result<()> {
         .await?
         .iter()
         .map(alert)
+        .collect::<Result<_>>()?;
+    a.locations = child_rows(c, &LOCATION, &id)
+        .await?
+        .iter()
+        .map(location)
         .collect::<Result<_>>()?;
     for (table, out) in [
         ("calendar_keyword", &mut a.keywords),

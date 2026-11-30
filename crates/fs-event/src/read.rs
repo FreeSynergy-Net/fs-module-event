@@ -138,7 +138,7 @@ pub fn head(row: &Row) -> Result<Loaded> {
         color: r.opt_text("color")?,
         keywords: Vec::new(),
         categories: Vec::new(),
-        locations: Vec::new(),
+        locations: Vec::new(), // child rows: read by `read_children::fill` (`calendar_location`)
         virtual_locations: Vec::new(),
         links: Vec::new(),
         participants: Vec::new(),

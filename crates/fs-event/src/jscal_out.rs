@@ -14,6 +14,7 @@ use fs_events::draft::{
 use serde_json::{Map, Value, json};
 
 use crate::codec::unknown_attendee;
+use crate::jscal_locations::locations_json;
 use crate::jscal_rule::rule_to_json;
 use crate::jscal_util::{format_duration, format_utc};
 use crate::words::{FREE_BUSY, PARTICIPATION, PRIVACY, STATUS, word};
@@ -271,11 +272,13 @@ pub fn event_json(
     if !overrides.is_empty() {
         o.insert("recurrenceOverrides".into(), Value::Object(overrides));
     }
+    if let Some(l) = locations_json(&a.locations) {
+        o.insert("locations".into(), l);
+    }
     o.insert("created".into(), json!(format_utc(a.created)));
     o.insert("updated".into(), json!(format_utc(a.updated)));
     o.insert("sequence".into(), json!(a.sequence));
     for (k, n) in [
-        ("locations", a.locations.len()),
         ("virtualLocations", a.virtual_locations.len()),
         ("links", a.links.len()),
     ] {

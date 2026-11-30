@@ -1,7 +1,7 @@
 //! The domain tables `calendar_*` of this slice (plan section 2.1 with the draft's `WHEN` composite, section 2.3).
 //!
-//! Pattern: Value Object (const table specifications). Not stored yet: channels, delegations, `reply_to`, locations,
-//! virtual locations, links, localizations, custom zones, alert fire times.
+//! Pattern: Value Object (const table specifications). Not stored yet: channels, delegations, `reply_to`, the details of a location
+//! (only key and name are stored), virtual locations, links, localizations, custom zones, alert fire times.
 
 use fs_objects::v5::spec::{
     Col,
@@ -158,6 +158,21 @@ pub const ALERT: Table = Table {
     indexes: &[],
 };
 
+/// The places of an appointment (step 3, the module `event`): key and name; the details of a JSCalendar `Location` are not stored yet.
+pub const LOCATION: Table = Table {
+    name: "calendar_location",
+    cols: &[
+        Col::req("appointment", Ref),
+        Col::req("key", Text),
+        Col::req("name", Text),
+    ],
+    constraints: &[
+        "PRIMARY KEY (appointment, key)",
+        "FOREIGN KEY (appointment) REFERENCES calendar_appointment(id) ON DELETE CASCADE",
+    ],
+    indexes: &[],
+};
+
 pub const KEYWORD: Table = value_table("calendar_keyword");
 pub const CATEGORY: Table = value_table("calendar_category");
 
@@ -200,9 +215,12 @@ pub const STEP1: [Table; 13] = [
 /// The tables of step 2: the original rules and the cascade of a deleted calendar.
 pub const STEP2: [Table; 2] = [RULE_ORIGINAL, CASCADE];
 
+/// The tables of step 3: the locations (key, name).
+pub const STEP3: [Table; 1] = [LOCATION];
+
 /// The tables after the last step: those of step 1 and of step 2.
-pub const ALL: [Table; 15] = {
-    let mut t = [UNREAD; 15];
+pub const ALL: [Table; 16] = {
+    let mut t = [UNREAD; 16];
     let mut i = 0;
     while i < STEP1.len() {
         t[i] = STEP1[i];
@@ -210,5 +228,6 @@ pub const ALL: [Table; 15] = {
     }
     t[STEP1.len()] = RULE_ORIGINAL;
     t[STEP1.len() + 1] = CASCADE;
+    t[STEP1.len() + 2] = LOCATION;
     t
 };

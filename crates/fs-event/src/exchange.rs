@@ -97,7 +97,7 @@ impl Exchange for LocalExchange {
             missing: m.iter().map(|s| (*s).to_owned()).collect(),
         };
         let miss = [
-            "locations",
+            "location details",
             "virtualLocations",
             "links",
             "localizations",
