@@ -21,11 +21,11 @@ fs-event = { path = "../fs-event", version = "0.0.1" }
 # The port and the sample (FakeAppointments) of fs-interfaces; one source per library, the same rev as in fs-event.
 fs-events = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b" }
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b", version = "0.3.0" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "6a7964faa66f8c79678f3bc2a5c969106fb33d7b", version = "0.1.4" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
 fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "c566bf1d0376d8e10f59ca11cf8789dc46a07e03", version = "0.0.11", features = ["v5"] }
 fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as planning does).
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "a4a1db0eff2208528df5bfdd0318f757ee5ba4c9", version = "0.0.3", features = ["client"] }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "15d081c7a9a072ae837ae5d58575419904d3454c", version = "0.0.3", features = ["client"] }
 capnp = "0.27"
 capnp-rpc = "0.27"
 async-trait = "0.1"
