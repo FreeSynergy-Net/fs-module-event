@@ -231,3 +231,21 @@ pub fn all<'a>(row: &'a Row, name: &str) -> Vec<&'a str> {
         .map(|(_, t)| t.as_str())
         .collect()
 }
+
+#[macro_export]
+macro_rules! connected {
+    ($s:ident, $body:block) => {{
+        let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
+        LocalSet::new()
+            .run_until(async {
+                let (a, cal) = local().await;
+                let (socket, _stop) = serve(dir.path(), a, cal).await;
+                let c = fs_rpc::connect::<form_source::Client>(&socket)
+                    .await
+                    .unwrap();
+                let $s = &c.client;
+                $body
+            })
+            .await;
+    }};
+}

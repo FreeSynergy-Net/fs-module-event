@@ -10,13 +10,14 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{Duration, NaiveDateTime};
+use chrono::Duration;
 use fs_event::codec::parse_id;
 use fs_events::draft::{
-    Appointment, AppointmentDraft, AppointmentPatch, Location, ObjectId, Span, TextType, When, Zone,
+    Appointment, AppointmentDraft, AppointmentPatch, ObjectId, Span, TextType, When, Zone,
 };
 use fs_interfaces::module::{Invocation, Refusal, Value};
 
+use crate::args_parts::{old_span, place};
 use crate::forms::refuse;
 use crate::wall::{date_of, day_of, exists, local_of, wall_of};
 
@@ -84,9 +85,6 @@ pub struct EventArgs {
     location: Option<String>,
     note: Option<String>,
 }
-
-/// The start and the end of an appointment as wall times (an all-day one: midnight of the first day and of the day after the last).
-type Span2 = (NaiveDateTime, NaiveDateTime);
 
 impl EventArgs {
     /// The arguments of `c` for a command that takes `allowed`.
@@ -270,51 +268,5 @@ impl EventArgs {
         if let Some(note) = &self.note {
             patch.description = Some((note.clone(), TextType::Plain));
         }
-    }
-}
-
-/// The wall times of an old appointment (a floating one has no zone of its own and is not edited by time).
-fn old_span(when: &When) -> Option<Span2> {
-    let naive = |l: fs_events::draft::LocalDateTime| {
-        chrono::NaiveDate::from_ymd_opt(
-            l.date().year(),
-            l.date().month().into(),
-            l.date().day().into(),
-        )?
-        .and_hms_opt(l.hour().into(), l.minute().into(), 0)
-    };
-    match when {
-        When::Timed { start, length, .. } => {
-            let s = naive(*start)?;
-            Some((
-                s,
-                s + Duration::days(i64::from(length.days))
-                    + Duration::seconds(i64::from(length.seconds)),
-            ))
-        }
-        When::AllDay { first, days } => {
-            let s = chrono::NaiveDate::from_ymd_opt(
-                first.year(),
-                first.month().into(),
-                first.day().into(),
-            )?
-            .and_hms_opt(0, 0, 0)?;
-            Some((s, s + Duration::days(i64::from(*days))))
-        }
-        When::Floating { .. } => None,
-    }
-}
-
-/// The one place of an appointment: key `1`, only its name (JSCalendar `locations`, RFC 8984 section 4.2.5).
-fn place(name: &str) -> Location {
-    Location {
-        key: "1".into(),
-        name: name.into(),
-        description: None,
-        types: Vec::new(),
-        coordinates: None,
-        zone: None,
-        relative_to: None,
-        place: None,
     }
 }

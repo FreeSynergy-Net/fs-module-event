@@ -37,7 +37,6 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 # The reader of `catalog/commands.json` the host uses and the suite of the contract (same rev as every other crate of fs-interfaces).
 fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0" }
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "a249f1748c2be9cf9b7d736852c8d0c0ffc62029", version = "0.3.0", features = ["fake"] }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b760029fece346f6b10e1191c17665b519eee66b", version = "0.1.0", features = ["compile"] }
 serde_json = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

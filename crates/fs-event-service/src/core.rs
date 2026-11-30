@@ -12,16 +12,13 @@
 
 use std::sync::Arc;
 
-use fs_events::draft::{
-    Appointment, AppointmentQuery, Appointments, ObjectId, Place, SeriesScope, Trash, Zone,
-};
+use fs_events::draft::{Appointment, AppointmentQuery, Appointments, ObjectId, Place, Trash, Zone};
 use fs_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Page,
     PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
 
-use crate::args::{CREATE_ARGS, DELETE_ARGS, EventArgs, UPDATE_ARGS};
-use crate::errors::{no_expect, refusal_of};
+use crate::errors::refusal_of;
 use crate::forms::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_UPDATE, LEVEL, PAGE_MAX, PROVIDER, SCOPE_ALL, Served,
     refuse, served,
@@ -31,8 +28,8 @@ use crate::zone::DefaultZone;
 
 /// The event module over one provider of appointments, the own calendar of its owner and the source of the default zone.
 pub struct EventCore<A> {
-    appointments: Arc<A>,
-    calendar: ObjectId,
+    pub(crate) appointments: Arc<A>,
+    pub(crate) calendar: ObjectId,
     zone: Box<dyn DefaultZone>,
     rules: Box<dyn RightsRules>,
     sample: bool,
@@ -63,7 +60,7 @@ impl<A: Appointments + 'static> EventCore<A> {
         self
     }
 
-    fn writable(&self) -> Result<(), Refusal> {
+    pub(crate) fn writable(&self) -> Result<(), Refusal> {
         if self.sample {
             return Err(refuse(
                 "forbidden",
@@ -75,7 +72,7 @@ impl<A: Appointments + 'static> EventCore<A> {
     }
 
     /// The zone of a new time, if there is one (an update of a timed appointment needs none).
-    fn zone(&self) -> Option<Zone> {
+    pub(crate) fn zone(&self) -> Option<Zone> {
         self.zone.zone().ok()
     }
 
@@ -88,7 +85,7 @@ impl<A: Appointments + 'static> EventCore<A> {
         Ok(all.into_iter().map(|c| (c.id, c.name)).collect())
     }
 
-    async fn one(&self, id: ObjectId) -> Result<Appointment, Refusal> {
+    pub(crate) async fn one(&self, id: ObjectId) -> Result<Appointment, Refusal> {
         let found = self
             .appointments
             .get(id)
@@ -170,67 +167,6 @@ impl<A: Appointments + 'static> EventCore<A> {
         page.may.clear(); // the set of one record has no new one
         Ok(page)
     }
-
-    async fn create(&self, c: &Invocation) -> Result<Applied, Refusal> {
-        let args = EventArgs::collect(c, &CREATE_ARGS)?;
-        if c.record.as_deref().is_some_and(|r| !r.is_empty()) {
-            return Err(refuse(
-                "bad-arguments",
-                400,
-                format!("{COMMAND_CREATE} is about the set: `record` must be empty"),
-            ));
-        }
-        no_expect(c)?;
-        self.writable()?;
-        let draft = args.build_draft(self.calendar, self.zone().as_ref())?;
-        let made = self
-            .appointments
-            .create(draft)
-            .await
-            .map_err(|e| refusal_of(&e))?;
-        Ok(done(made.id, "event-created"))
-    }
-
-    async fn update(&self, c: &Invocation) -> Result<Applied, Refusal> {
-        let args = EventArgs::collect(c, &UPDATE_ARGS)?;
-        no_expect(c)?;
-        self.writable()?;
-        let id = args
-            .id
-            .ok_or_else(|| refuse("bad-arguments", 400, "id: is missing (or the record)"))?;
-        let old = self.one(id).await?;
-        let patch = args.build_patch(&old, self.zone().as_ref())?;
-        let made = self
-            .appointments
-            .update(id, old.revision, patch, SeriesScope::Whole)
-            .await
-            .map_err(|e| refusal_of(&e))?;
-        Ok(done(made.id, "event-updated"))
-    }
-
-    async fn delete(&self, c: &Invocation) -> Result<Applied, Refusal> {
-        let args = EventArgs::collect(c, &DELETE_ARGS)?;
-        no_expect(c)?;
-        self.writable()?;
-        let id = args
-            .id
-            .ok_or_else(|| refuse("bad-arguments", 400, "id: is missing (or the record)"))?;
-        let old = self.one(id).await?;
-        self.appointments
-            .delete(id, old.revision, SeriesScope::Whole)
-            .await
-            .map_err(|e| refusal_of(&e))?;
-        let mut gone = Applied::default();
-        "event-deleted".clone_into(&mut gone.text);
-        Ok(gone)
-    }
-}
-
-fn done(id: ObjectId, text: &str) -> Applied {
-    let mut done = Applied::default();
-    done.record = record_id(id);
-    text.clone_into(&mut done.text);
-    done
 }
 
 impl<A: Appointments + 'static> ModuleCore for EventCore<A> {

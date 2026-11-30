@@ -15,9 +15,11 @@
 #![allow(clippy::unused_async_trait_impl)]
 
 mod args;
+mod args_parts;
 mod beat;
 mod calendar;
 mod catalog_file;
+mod commands;
 mod core;
 mod describe;
 mod errors;
