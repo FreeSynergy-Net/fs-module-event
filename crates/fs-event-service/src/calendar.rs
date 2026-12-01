@@ -8,7 +8,9 @@ use fs_events::draft::{Appointments, CalendarInfo, CalendarSource, Error, Person
 /// The name of the calendar made at the first start.
 pub const OWN_CALENDAR: &str = "Calendar";
 
-/// The own calendar of `me` (the first one that is `Own`, owned by `me`, not in the trash), or a new one with `zone` (if known) as its default
+/// The own calendar of `me`: among the calendars that are `Own`, owned by `me` and not in the trash, the OLDEST, i.e. the one with the
+/// smallest id (an id is a `UUIDv7`, its first bits are the time of the making). The choice does not depend on the name or the order of
+/// the list, so `calendar.rename` and a calendar made later (`calendar.create`) never move it. Or a new one with `zone` (if known) as its default
 /// zone. Returns it and whether it was made now.
 ///
 /// # Errors
@@ -23,7 +25,8 @@ pub async fn ensure_own_calendar<A: Appointments + ?Sized>(
         .calendars(Trash::Exclude)
         .await?
         .into_iter()
-        .find(|c| c.source == CalendarSource::Own && &c.owner == me);
+        .filter(|c| c.source == CalendarSource::Own && &c.owner == me)
+        .min_by_key(|c| c.id);
     if let Some(c) = found {
         log(&format!("own calendar {:?} found, nothing written", c.name));
         return Ok((c, false));

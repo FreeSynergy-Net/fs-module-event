@@ -3,6 +3,7 @@
 FreeSynergy module `event`: the one source of truth for appointments (JSCalendar, RFC 8984) and calendars. Crate `fs-event` holds
 `LocalAppointments`, the provider of the port `Appointments` (crate `fs-events` of fs-interfaces) over typed fs-objects v5 tables;
 exchange as iCalendar and JSCalendar (through `fs-jscalendar`).
+The own calendar (where a new appointment goes without `calendar`; it cannot be deleted) is the oldest calendar of the person that is `Own` and not in the trash (smallest id, a UUIDv7); never chosen by name or position.
 
 **Status: working version, not for end users.** The core is lifted from the pilot repository `fs-calendars` (crate `fs-calendars-local`,
 with its tests); the test providers and sample data now come from `fs-events`. The service (`fs-event-service`) with its form source,
@@ -32,6 +33,7 @@ Licence: MIT OR Apache-2.0.
 FreeSynergy-Modul `event`: die eine Quelle der Wahrheit für Termine (JSCalendar, RFC 8984) und Kalender. Das Crate `fs-event` enthält
 `LocalAppointments`, den Anbieter des Ports `Appointments` (Crate `fs-events` aus fs-interfaces) über typisierte fs-objects-v5-Tabellen;
 Austausch als iCalendar und JSCalendar (über `fs-jscalendar`).
+Der eigene Kalender (dorthin geht ein neuer Termin ohne `calendar`; er lässt sich nicht löschen) ist der älteste Kalender der Person mit `Own` und nicht im Papierkorb (kleinste Id, eine UUIDv7); nie nach Name oder Stelle gewählt.
 
 Arbeitsversion, nicht für Endnutzer. Der Kern stammt aus dem Pilot-Repo `fs-calendars` (mit seinen Tests); Testanbieter und
 Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befehle stehen (E2). Befehle: `event.create`, `event.update`, `event.delete` und (0.1.0) die Lese-Befehle `event.get`, `event.list`, `event.search` und die Kalender-Befehle `calendar.create`, `calendar.list`, `calendar.rename`, `calendar.delete` (und der Parameter `calendar` bei `event.create`).
