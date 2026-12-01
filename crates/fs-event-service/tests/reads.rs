@@ -197,3 +197,26 @@ async fn an_unknown_scope_of_the_bars_is_refused() {
         }
     });
 }
+
+#[test]
+fn the_read_argument_lists_are_the_parameters_of_the_file() {
+    use fs_event_service::{GET_ARGS, LIST_ARGS, SEARCH_ARGS};
+    let file: serde_json::Value =
+        serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
+    let names = |k: &str| -> Vec<String> {
+        let c = file["commands"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["capability"] == k);
+        c.unwrap()["params"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["path"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(names("event.get"), GET_ARGS);
+    assert_eq!(names("event.list"), LIST_ARGS);
+    assert_eq!(names("event.search"), SEARCH_ARGS);
+}

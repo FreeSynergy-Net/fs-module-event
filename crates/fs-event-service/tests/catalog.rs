@@ -8,8 +8,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use fs_event_service::{
-    CREATE_ARGS, DELETE_ARGS, EventType, GET_ARGS, LIST_ARGS, SEARCH_ARGS, UPDATE_ARGS,
-    read_type_catalog, type_catalog_bytes,
+    CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
 };
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
@@ -179,9 +178,6 @@ fn the_argument_lists_are_the_parameters_of_the_file() {
     assert_eq!(names("event.create"), CREATE_ARGS);
     assert_eq!(names("event.update"), UPDATE_ARGS);
     assert_eq!(names("event.delete"), DELETE_ARGS);
-    assert_eq!(names("event.get"), GET_ARGS);
-    assert_eq!(names("event.list"), LIST_ARGS);
-    assert_eq!(names("event.search"), SEARCH_ARGS);
 }
 
 fn file() -> PathBuf {
