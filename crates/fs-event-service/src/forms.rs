@@ -18,7 +18,7 @@ pub const LEVEL: u32 = 1;
 pub const FORM_BARS: &str = "bars-in-time@1.1.0";
 /// One appointment as a whole (scope = its id): the preview and the values an edit dialog starts with; declared as `1.2.0`.
 pub const FORM_RECORD: &str = "single-record@1.2.0";
-/// The only scope of the bars for now: every appointment (the month is cut by the block).
+/// The scope of the bars: every appointment (the month is cut by the block); `all?text=..&from=..&to=..&trash=..` filters it (`reads.rs`).
 pub const SCOPE_ALL: &str = "all";
 /// The commands, the capability keys of `catalog/commands.json`.
 pub const COMMAND_CREATE: &str = "event.create";
@@ -26,6 +26,12 @@ pub const COMMAND_CREATE: &str = "event.create";
 pub const COMMAND_UPDATE: &str = "event.update";
 /// `event.delete`: an appointment into the trash.
 pub const COMMAND_DELETE: &str = "event.delete";
+/// `event.get`: one appointment by id (read).
+pub const COMMAND_GET: &str = "event.get";
+/// `event.list`: appointments by time span and trash filter, paged (read).
+pub const COMMAND_LIST: &str = "event.list";
+/// `event.search`: appointments by text, time span and trash filter, paged (read).
+pub const COMMAND_SEARCH: &str = "event.search";
 /// The most appointments of one page (and the page when the caller names no limit).
 pub const PAGE_MAX: u32 = 500;
 

@@ -83,6 +83,8 @@ pub fn flatten(a: &Appointment) -> Flat {
                     Val::Text(rrule.clone()),
                 );
             }
+            // A kind of a later fs-jscalendar: not part of the search text (the write refuses it).
+            _ => {}
         });
     }
     for r in &a.related {
@@ -196,6 +198,8 @@ fn alert(f: &mut Flat, a: &Alert) {
             put(f, "alert.trigger", k, text("absolute"));
             put(f, "alert.at", k, Val::Utc(at));
         }
+        // A trigger of a later fs-jscalendar: not part of the search text.
+        _ => {}
     }
     put(f, "alert.action", k, text(word(&ALERT_ACTION, a.action)));
     if let Some(u) = a.acknowledged {

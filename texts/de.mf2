@@ -35,3 +35,21 @@ event.hint.delete-id = Id des zu löschenden Termins (urn:uuid:...)
 # Wörter der Parameter (Beschriftung eines Feldes im Dialog; die Wörter des Termintyps werden wiederverwendet) und die Frage vor dem Löschen
 event.param.id = Termin-ID
 event.ask.delete = Termin „{$name}“ wirklich löschen?
+
+# Wörter der Lese-Befehle (event.get, event.list, event.search)
+event.cmd.get = Termin anzeigen
+event.cmd.list = Termine auflisten
+event.cmd.search = Termine suchen
+event.param.from = Ab
+event.param.to = Bis
+event.param.trash = Papierkorb
+event.param.cursor = Nächste Seite
+event.param.limit = Höchstens je Seite
+event.param.text = Suchtext
+event.hint.get-id = Id des Termins (urn:uuid:...)
+event.hint.from = Ab diesem Zeitpunkt (2026-12-01T09:00:00 oder der Tag 2026-12-01; leer = keine Grenze)
+event.hint.to = Bis zu diesem Zeitpunkt, ohne ihn (leer = keine Grenze)
+event.hint.trash = exclude (Standard), include oder only
+event.hint.cursor = Zeiger der nächsten Seite (leer = von vorn)
+event.hint.limit = Wie viele höchstens (1 bis 500)
+event.hint.text = Wörter aus Titel, Ort oder Notiz

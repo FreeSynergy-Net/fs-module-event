@@ -37,12 +37,15 @@ pub fn alerts_of(v: &Value, uid: &str, losses: &mut Vec<Loss>) -> Vec<Alert> {
                 }),
         };
         match trigger {
-            Some(trigger) => out.push(Alert {
-                key: key.clone(),
-                trigger,
-                action: pick(&ALERT_ACTION, a, "action").unwrap_or(AlertAction::Display),
-                acknowledged: text(a, "acknowledged").and_then(parse_utc),
-            }),
+            Some(trigger) => {
+                let mut alert = Alert::new(
+                    key.clone(),
+                    trigger,
+                    pick(&ALERT_ACTION, a, "action").unwrap_or(AlertAction::Display),
+                );
+                alert.acknowledged = text(a, "acknowledged").and_then(parse_utc);
+                out.push(alert);
+            }
             None => losses.push(Loss {
                 uid: Some(uid.to_owned()),
                 field: format!("alerts/{key}"),
@@ -141,9 +144,9 @@ pub fn patch_of(o: &Value, base: &When, uid: &str, losses: &mut Vec<Loss>) -> Ap
     p
 }
 
-/// An alert as JSON.
+/// An alert as JSON; `None` for a trigger this version does not know.
 #[must_use]
-pub fn alert_json(a: &Alert) -> Value {
+pub fn alert_json(a: &Alert) -> Option<Value> {
     let trigger = match a.trigger {
         Trigger::Offset {
             seconds,
@@ -158,6 +161,8 @@ pub fn alert_json(a: &Alert) -> Value {
             json!({"@type": "OffsetTrigger", "offset": format!("{sign}{}", format_duration(span)), "relativeTo": word(&RELATIVE_TO, relative_to)})
         }
         Trigger::Absolute { at } => json!({"@type": "AbsoluteTrigger", "when": format_utc(at)}),
+        // A trigger of a later fs-jscalendar that this version does not know: the alert is a loss, not a guess.
+        _ => return None,
     };
-    json!({"@type": "Alert", "trigger": trigger, "action": word(&ALERT_ACTION, a.action)})
+    Some(json!({"@type": "Alert", "trigger": trigger, "action": word(&ALERT_ACTION, a.action)}))
 }

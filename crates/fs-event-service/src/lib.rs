@@ -1,6 +1,6 @@
 //! `fs-event-service`: the event module as a service (one process per person) over fs-rpc. It serves the form source of the module
 //! `event` as `Guarded<EventCore<A>>` (rights: `EventRules`): the forms `bars-in-time@1.1.0` and `single-record@1.2.0` and the
-//! commands `event.create`, `event.update` and `event.delete`. The appointments are the port `Appointments` (here `LocalAppointments`
+//! commands `event.create`, `event.update`, `event.delete` and the reads `event.get`, `event.list`, `event.search`. The appointments are the port `Appointments` (here `LocalAppointments`
 //! of `fs-event`, or the sample data of `FakeAppointments` with `--sample`, read only).
 //!
 //! Nobody names the actor: the connection only decides who may call (fs-rpc admits the same user, read from the system), the owner is
@@ -25,6 +25,7 @@ mod describe;
 mod errors;
 mod forms;
 mod person_owner;
+mod reads;
 mod rows;
 mod rules;
 mod serve;
@@ -41,10 +42,11 @@ pub use core::EventCore;
 pub use describe::{EVENT, EventType, PROGRAM as TYPE_PROGRAM};
 pub use errors::refusal_of;
 pub use forms::{
-    COMMAND_CREATE, COMMAND_DELETE, COMMAND_UPDATE, FORM_BARS, FORM_RECORD, LEVEL, PAGE_MAX,
-    PROVIDER, SCOPE_ALL,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_SEARCH, COMMAND_UPDATE,
+    FORM_BARS, FORM_RECORD, LEVEL, PAGE_MAX, PROVIDER, SCOPE_ALL,
 };
 pub use person_owner::person_owner;
+pub use reads::{GET_ARGS, LIST_ARGS, SEARCH_ARGS};
 pub use rows::{bar, record_id, whole};
 pub use rules::{EventRules, NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER};
 pub use serve::{

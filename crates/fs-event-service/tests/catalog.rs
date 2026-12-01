@@ -8,7 +8,8 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use fs_event_service::{
-    CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
+    CREATE_ARGS, DELETE_ARGS, EventType, GET_ARGS, LIST_ARGS, SEARCH_ARGS, UPDATE_ARGS,
+    read_type_catalog, type_catalog_bytes,
 };
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
@@ -78,6 +79,9 @@ fn the_forms_agree_with_forms_txt() {
     }
 }
 
+/// The read commands whose keys fs-interfaces does not know yet (see the test below).
+const PENDING_CAPABILITY_KEYS: [&str; 3] = ["event.get", "event.list", "event.search"];
+
 #[test]
 fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert!(
@@ -87,7 +91,13 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert_eq!(json(COMMANDS)["provides"][0], "events");
     // The capability keys `event.create`, `event.update`, `event.delete` are on the list of fs-interfaces (schema/capabilities.txt): the host knows them all.
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
-    assert!(unknown.is_empty(), "keys unknown to the host: {unknown:?}");
+    // Card: `event.get`, `event.list`, `event.search` are not on the list of fs-interfaces 0.4.0 yet (an append of `schema/capabilities.txt`
+    // is a change of THAT repo: fs-interfaces 0.4.1). Until then the host would refuse the module with `command-capability-unknown`;
+    // this test says exactly those three, and goes red when they are known (then PENDING goes, the line below becomes plain).
+    assert_eq!(
+        unknown, PENDING_CAPABILITY_KEYS,
+        "keys unknown to the host (an empty list when fs-interfaces knows the three reads: then remove PENDING_CAPABILITY_KEYS)"
+    );
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
         Some(u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL))
@@ -98,7 +108,7 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
 #[test]
 fn the_commands_are_what_the_host_reads() {
     let read = read_commands(COMMANDS, |k| {
-        if k == "event.create" {
+        if matches!(k, "event.create" | "event.list" | "event.search") {
             CommandKind::Set
         } else {
             CommandKind::Record
@@ -144,6 +154,9 @@ fn the_commands_are_what_the_host_reads() {
             "event.create Some(\"event.cmd.create\") Some(Write) Set None [] [title:Art(Text):true:event.group.basic:1 start:Art(Time):true:event.group.when:2 end:Art(Time):true:event.group.when:3 all-day:Art(Flag):false:event.group.when:4 location:Art(Text):false:event.group.where:5 note:multiline:false:event.group.note:6]",
             "event.update Some(\"event.cmd.update\") Some(Write) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1 title:Art(Text):false:event.group.basic:2 start:Art(Time):false:event.group.when:3 end:Art(Time):false:event.group.when:4 all-day:Art(Flag):false:event.group.when:5 location:Art(Text):false:event.group.where:6 note:multiline:false:event.group.note:7]",
             "event.delete Some(\"event.cmd.delete\") Some(Delete) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1]",
+            "event.get Some(\"event.cmd.get\") Some(Read) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1]",
+            "event.list Some(\"event.cmd.list\") Some(Read) Set None [] [from:Art(Time):false:event.group.when:1 to:Art(Time):false:event.group.when:2 trash:Art(Text):false:-:3 cursor:Art(Text):false:-:4 limit:Art(Number):false:-:5]",
+            "event.search Some(\"event.cmd.search\") Some(Read) Set None [] [text:Art(Text):true:-:1 from:Art(Time):false:event.group.when:2 to:Art(Time):false:event.group.when:3 trash:Art(Text):false:-:4 cursor:Art(Text):false:-:5 limit:Art(Number):false:-:6]",
         ]
     );
     assert_eq!(read[2].access, Some(Access::Delete));
@@ -170,6 +183,9 @@ fn the_argument_lists_are_the_parameters_of_the_file() {
     assert_eq!(names("event.create"), CREATE_ARGS);
     assert_eq!(names("event.update"), UPDATE_ARGS);
     assert_eq!(names("event.delete"), DELETE_ARGS);
+    assert_eq!(names("event.get"), GET_ARGS);
+    assert_eq!(names("event.list"), LIST_ARGS);
+    assert_eq!(names("event.search"), SEARCH_ARGS);
 }
 
 fn file() -> PathBuf {

@@ -54,7 +54,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -266,9 +265,9 @@ dependencies = [
 
 [[package]]
 name = "byteorder"
-version = "1.5.0"
+version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b"
+checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
 name = "bytes"
@@ -655,8 +654,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
+name = "form_urlencoded"
+version = "1.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
+dependencies = [
+ "percent-encoding",
+]
+
+[[package]]
 name = "fs-event"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -671,13 +679,14 @@ dependencies = [
 
 [[package]]
 name = "fs-event-service"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "async-trait",
  "capnp",
  "capnp-rpc",
  "chrono",
  "chrono-tz",
+ "form_urlencoded",
  "fs-event",
  "fs-events",
  "fs-interfaces",
@@ -693,22 +702,23 @@ dependencies = [
 
 [[package]]
 name = "fs-events"
-version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
+version = "0.4.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a212e355eacca1354987dfbf971712a6aac87815#a212e355eacca1354987dfbf971712a6aac87815"
 dependencies = [
  "async-trait",
  "chrono",
  "chrono-tz",
  "fs-jscalendar",
- "fs-person-directory",
+ "fs-person-directory 0.4.0 (git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a212e355eacca1354987dfbf971712a6aac87815)",
  "fs-types",
  "tokio",
 ]
 
 [[package]]
 name = "fs-interfaces"
-version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
+version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "c68b08563bfc952ff3070bdf7e05e183f6dc72bed543937fc11185c1aeadee03"
 dependencies = [
  "capnp",
  "fs-types",
@@ -717,8 +727,9 @@ dependencies = [
 
 [[package]]
 name = "fs-jscalendar"
-version = "0.0.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=99432936d6b1f546311cdb9438df3d9814f5e680#99432936d6b1f546311cdb9438df3d9814f5e680"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "7c6a746471d66ac72b6771b0c727e0698b56740732652fb7ae5cc4bd7ad87ca7"
 dependencies = [
  "calcard-next",
  "chrono",
@@ -733,8 +744,9 @@ dependencies = [
 
 [[package]]
 name = "fs-lib-jscontact"
-version = "0.0.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-lib-jscontact?rev=4d47badc3273b9ba8190cc5034e4477200710389#4d47badc3273b9ba8190cc5034e4477200710389"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "11d0e13780537ff47b6a013598cf0594a6710bfb1a3f689c263aba1a6d3e8be3"
 dependencies = [
  "serde",
  "serde_json",
@@ -743,8 +755,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
+version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "6539516c091448ff2fcf483f404160226e0a720bc1395bb5d77f22f83020834b"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -756,13 +769,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-object-model"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "e7358c30dee52fcdfbffffdc5afa2637c90c933ad51ed837d2801d496e58e3cb"
+dependencies = [
+ "chrono",
+ "serde",
+ "uuid",
+]
+
+[[package]]
 name = "fs-objects"
-version = "0.0.11"
-source = "git+https://github.com/FreeSynergy-Net/fs-objects?rev=5da30d77614e2a0b189858e461874ec68b2ee560#5da30d77614e2a0b189858e461874ec68b2ee560"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "3a7a95c2ddf80ae7495f7cacf562628ce8a286a537bf3ea53fff0c4a5deefa9e"
 dependencies = [
  "async-trait",
  "base64",
  "chrono",
+ "fs-object-model",
  "fs-types",
  "getrandom 0.3.4",
  "rustix 1.1.6",
@@ -778,15 +804,15 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.0.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=f18f96398fa63a7633d5f42b01183aaeda677478#f18f96398fa63a7633d5f42b01183aaeda677478"
+version = "0.1.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=6a3ce8cbcf1ef020b0918646d767436ed473e081#6a3ce8cbcf1ef020b0918646d767436ed473e081"
 dependencies = [
  "async-trait",
  "capnp",
  "fs-interfaces",
  "fs-lib-jscontact",
  "fs-objects",
- "fs-person-directory",
+ "fs-person-directory 0.4.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
  "fs-types",
  "serde_json",
  "tokio",
@@ -794,8 +820,18 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.3.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=10ff5d40aeab45ff4737b173babd98d38c4fd3ae#10ff5d40aeab45ff4737b173babd98d38c4fd3ae"
+version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "3809172a2d0f08f009609c0fb2a380df16c01d6913adfce7de2f42d930ff5c3c"
+dependencies = [
+ "async-trait",
+ "fs-types",
+]
+
+[[package]]
+name = "fs-person-directory"
+version = "0.4.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=a212e355eacca1354987dfbf971712a6aac87815#a212e355eacca1354987dfbf971712a6aac87815"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -803,8 +839,8 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.0.3"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=f18f96398fa63a7633d5f42b01183aaeda677478#f18f96398fa63a7633d5f42b01183aaeda677478"
+version = "0.1.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=6a3ce8cbcf1ef020b0918646d767436ed473e081#6a3ce8cbcf1ef020b0918646d767436ed473e081"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -819,8 +855,9 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=a3869afb131584d5077d105e5bc83c71c1ff6b78#a3869afb131584d5077d105e5bc83c71c1ff6b78"
+version = "0.2.1"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "babfc8e501c916e392b8f37cf27cd08f21eb5210ad5b9b2506385f0556c3126d"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -839,16 +876,18 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.1.4"
-source = "git+https://github.com/FreeSynergy-Net/fs-rpc?rev=a3869afb131584d5077d105e5bc83c71c1ff6b78#a3869afb131584d5077d105e5bc83c71c1ff6b78"
+version = "0.2.1"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "72696ab47bdc8b0fac8c5952387456b70af8b469c66a244188c683ee526bda75"
 dependencies = [
  "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "fs-types"
-version = "0.0.8"
-source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=ddd9e136b316d79dd2f8d0de7964fcbc24f195e0#ddd9e136b316d79dd2f8d0de7964fcbc24f195e0"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "c4c53fba765eca584bada7147b3fdd1777d4ee4fcd757b0af97ecfde095db312"
 dependencies = [
  "capnp",
  "chrono",
@@ -974,14 +1013,12 @@ checksum = "0b32dfe1fdfc0bbde1f22a5da25355514b5e450c33a6af6770884c8750aedfbc"
 
 [[package]]
 name = "generator"
-version = "0.8.12"
+version = "0.8.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea6c6a73cd1aa4f4f00c02b109fa55d3a9d6ecc2fc4f53177b74ed6ee23b0c53"
+checksum = "66831419d9074e766421508dff218bf79d99616bc5e56e34599d3b433714a4a4"
 dependencies = [
- "cc",
  "libc",
  "log",
- "rustversion",
  "windows-core 0.100.0",
  "windows-sys 0.61.2",
 ]
@@ -1367,9 +1404,9 @@ dependencies = [
 
 [[package]]
 name = "io-uring"
-version = "0.7.16"
+version = "0.7.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "878c26bc5e45fe089ce2ca25689260c152a87ce1d7de2ca86101efeea6973932"
+checksum = "42a8b27af47f173c8ccb750868620435d2afc8190ca314356f9dc29470274123"
 dependencies = [
  "bitflags",
  "cfg-if",
@@ -1771,6 +1808,12 @@ name = "pastey"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2ee67f1008b1ba2321834326597b8e186293b049a023cdef258527550b9935b4"
+
+[[package]]
+name = "percent-encoding"
+version = "2.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "phf"
@@ -2212,9 +2255,9 @@ checksum = "bbfa15b3dddfee50a0fff136974b3e1bde555604ba463834a7eb7deb6417705d"
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -2428,7 +2471,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",

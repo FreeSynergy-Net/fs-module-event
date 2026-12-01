@@ -6,12 +6,11 @@ exchange as iCalendar and JSCalendar (through `fs-jscalendar`).
 
 **Status: working version, not for end users.** The core is lifted from the pilot repository `fs-calendars` (crate `fs-calendars-local`,
 with its tests); the test providers and sample data now come from `fs-events`. The service (`fs-event-service`) with its form source,
-catalog and commands is in (E2).
+catalog and commands is in (E2). Commands: `event.create`, `event.update`, `event.delete`, and (0.1.0) the reads `event.get`, `event.list`, `event.search`.
 
-**Package and start (E3):** `metainfo.xml` says what the package offers and needs (`fs:provides` `event@0.0.1`, `fs:needs` `person@~0.0.3`;
+**Package and start (E3):** `metainfo.xml` says what the package offers and needs (`fs:provides` `event@0.1.0`, `fs:needs` `person@~0.1.0`;
 the command capability `events` is declared in `catalog/commands.json`). `.github/workflows/release.yml` is a caller of fs-release and
-builds ONE arch RPM `fs-module-event` (kind module, binary `fs-event-service`) from a version tag, the same as the module person. No tag
-exists yet, so no RPM is shipped. The service is started by the host on its socket `default_socket("event")`; the owner is the person
+builds ONE arch RPM `fs-module-event` (kind module, binary `fs-event-service`) from a version tag, the same as the module person. The tag `v0.0.1` exists; version 0.1.0 (registry, read commands) has no tag yet, so no RPM of it is shipped. The service is started by the host on its socket `default_socket("event")`; the owner is the person
 "me", asked from the service of the module person (so person must be installed). There is no separate client crate: nothing but the host
 asks the service (person's `PersonServiceOwner` exists only because other modules need the owner). **Linux only**: no Windows build and no
 Windows workflow of `release.yml` (`windows-targets` empty), because the host does not start modules there yet.
@@ -35,12 +34,11 @@ FreeSynergy-Modul `event`: die eine Quelle der Wahrheit für Termine (JSCalendar
 Austausch als iCalendar und JSCalendar (über `fs-jscalendar`).
 
 Arbeitsversion, nicht für Endnutzer. Der Kern stammt aus dem Pilot-Repo `fs-calendars` (mit seinen Tests); Testanbieter und
-Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befehle stehen (E2).
+Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befehle stehen (E2). Befehle: `event.create`, `event.update`, `event.delete` und (0.1.0) die Lese-Befehle `event.get`, `event.list`, `event.search`.
 
-**Paket und Start (E3):** `metainfo.xml` sagt, was das Paket anbietet und braucht (`fs:provides` `event@0.0.1`, `fs:needs`
-`person@~0.0.3`; die Befehls-Fähigkeit `events` steht in `catalog/commands.json`). `.github/workflows/release.yml` ruft fs-release auf und
-baut EIN Arch-RPM `fs-module-event` (Art module, Binary `fs-event-service`) aus einem Versions-Tag, wie beim Modul person. Es gibt noch
-keinen Tag, also wird noch kein RPM ausgeliefert. Der Host startet den Dienst auf seinem Socket `default_socket("event")`; der Eigentümer
+**Paket und Start (E3):** `metainfo.xml` sagt, was das Paket anbietet und braucht (`fs:provides` `event@0.1.0`, `fs:needs`
+`person@~0.1.0`; die Befehls-Fähigkeit `events` steht in `catalog/commands.json`). `.github/workflows/release.yml` ruft fs-release auf und
+baut EIN Arch-RPM `fs-module-event` (Art module, Binary `fs-event-service`) aus einem Versions-Tag, wie beim Modul person. Der Tag `v0.0.1` existiert; die Version 0.1.0 (Registry, Lese-Befehle) hat noch keinen Tag, also wird noch kein RPM davon ausgeliefert. Der Host startet den Dienst auf seinem Socket `default_socket("event")`; der Eigentümer
 ist die Person „ich“ aus dem Dienst des Moduls person (person muss also installiert sein). Es gibt kein eigenes Client-Crate: nur der Host
 fragt den Dienst. **Nur Linux**: kein Windows-Build, weil der Host dort noch keine Module startet.
 

@@ -1,5 +1,5 @@
 //! The event module as a `ModuleCore` for `fs_rpc::Guarded`: the forms `bars-in-time` and `single-record`, and the commands
-//! `event.create`, `event.update` and `event.delete`, and nothing else.
+//! `event.create`, `event.update`, `event.delete` and the reads `event.get`, `event.list`, `event.search`, and nothing else.
 //!
 //! Pattern: Adapter – binds `FormSource` (`page`, `invoke`) to the port `Appointments` (generic, so the sample data with
 //! `FakeAppointments` runs the very same core). The order check -> change -> report stands once in `Guarded<EventCore>`.
@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use fs_events::draft::{Appointment, AppointmentQuery, Appointments, ObjectId, Place, Trash, Zone};
+use fs_events::draft::{Appointment, Appointments, ObjectId, Place, Trash, Zone};
 use fs_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Page,
     PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
@@ -20,9 +20,10 @@ use fs_interfaces::module::{
 
 use crate::errors::refusal_of;
 use crate::forms::{
-    COMMAND_CREATE, COMMAND_DELETE, COMMAND_UPDATE, LEVEL, PAGE_MAX, PROVIDER, SCOPE_ALL, Served,
-    refuse, served,
+    COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_SEARCH, COMMAND_UPDATE,
+    LEVEL, PAGE_MAX, PROVIDER, Served, refuse, served,
 };
+use crate::reads::Reading;
 use crate::rows::{CalendarNames, bar, record_id, whole};
 use crate::zone::DefaultZone;
 
@@ -112,13 +113,7 @@ impl<A: Appointments + 'static> EventCore<A> {
     }
 
     async fn bars_page(&self, q: &PageQuery) -> Result<Page, Refusal> {
-        if !(q.scope.is_empty() || q.scope == SCOPE_ALL) {
-            return Err(refuse(
-                "unknown-scope",
-                404,
-                format!("the bars have the scope {SCOPE_ALL:?}, not {:?}", q.scope),
-            ));
-        }
+        let query = Reading::of_scope(&q.scope)?.query(self.zone().as_ref())?;
         let size = (if q.limit == 0 {
             PAGE_MAX
         } else {
@@ -127,7 +122,7 @@ impl<A: Appointments + 'static> EventCore<A> {
         let after = (!q.cursor.is_empty()).then(|| Place(q.cursor.clone()));
         let listed = self
             .appointments
-            .list(&AppointmentQuery::default(), after.as_ref(), size)
+            .list(&query, after.as_ref(), size)
             .await
             .map_err(|e| refusal_of(&e))?;
         let (names, view) = (self.names().await?, self.zone());
@@ -217,6 +212,9 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
             COMMAND_CREATE => self.create(&c).await,
             COMMAND_UPDATE => self.update(&c).await,
             COMMAND_DELETE => self.delete(&c).await,
+            COMMAND_GET => self.get(&c).await,
+            COMMAND_LIST => self.list(&c).await,
+            COMMAND_SEARCH => self.search(&c).await,
             other => Err(refuse(
                 "unknown-command",
                 404,

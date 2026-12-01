@@ -28,12 +28,15 @@ pub const UPDATE_ARGS: [&str; 7] = ["id", "title", "start", "end", "all-day", "l
 /// The arguments `event.delete` takes.
 pub const DELETE_ARGS: [&str; 1] = ["id"];
 
-fn bad(field: &str, why: impl std::fmt::Display) -> Refusal {
+pub(crate) fn bad(field: &str, why: impl std::fmt::Display) -> Refusal {
     refuse("bad-arguments", 400, format!("{field}: {why}"))
 }
 
 /// The text values by path; a path that is not in `allowed` or that comes twice is refused with the reason, never dropped.
-fn collect(args: &[Value], allowed: &[&str]) -> Result<BTreeMap<String, String>, Refusal> {
+pub(crate) fn collect(
+    args: &[Value],
+    allowed: &[&str],
+) -> Result<BTreeMap<String, String>, Refusal> {
     let mut got = BTreeMap::new();
     for a in args {
         if !allowed.contains(&a.path.as_str()) {

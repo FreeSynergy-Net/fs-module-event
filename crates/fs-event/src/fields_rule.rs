@@ -44,6 +44,7 @@ pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) {
         RuleEnd::Never => {}
         RuleEnd::Count(n) => put(f, "rule.count", key, int(n)),
         RuleEnd::Until(l) => put(f, "rule.until", key, Val::Local(l)),
+        _ => {}
     }
     let at = |i: usize| Some(format!("{k}:{i}"));
     let mut part = |field: &str, i: usize, v: Val| put(f, field, at(i).as_deref(), v);

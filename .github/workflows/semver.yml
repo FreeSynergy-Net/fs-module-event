@@ -1,0 +1,35 @@
+# Early signal before the entry in the registry (ADR 0093): the gate is ONE implementation in fs-release
+# (actions/semver-baseline): baseline = ALWAYS the newest version of the package in the registry `freesynergy`
+# (unpacked .crate), never a git tag. `version` is the NEW version (this head). No version of the package in the
+# registry yet = green, the log says "no baseline: first registry version" (that is the case for both packages:
+# the first entry is the next version). Runs on every tag, on every unreviewed/* push and by hand.
+name: semver
+on:
+  push:
+    tags: ["v*"]
+    branches: ["unreviewed/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semver:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@72cc44fa5451802cdd57940423f81cc6991c71ce
+        with:
+          cache-key: semver
+      - name: semver fs-event
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@72cc44fa5451802cdd57940423f81cc6991c71ce
+        with:
+          package: fs-event
+          version: "0.1.0"
+      - name: semver fs-event-service
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@72cc44fa5451802cdd57940423f81cc6991c71ce
+        with:
+          package: fs-event-service
+          version: "0.1.0"

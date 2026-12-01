@@ -105,19 +105,20 @@ pub async fn read_origin(c: &Conn<'_>, id: ObjectId) -> Result<Option<Origin>> {
         }),
         _ => None,
     };
-    Ok(Some(Origin {
-        channel: from_word(&CHANNELS, &get_text(r, 1)?)?,
-        source: reference_of(&get_text(r, 2)?)?,
-        media_type: MediaType(get_text(r, 3)?),
-        foreign_uid: get_text(r, 4)?,
-        foreign_recurrence_id: get_opt_int(r, 5)?.map(int_to_local).transpose()?,
-        foreign_etag: get_opt_text(r, 6)?,
-        prod_id: get_opt_text(r, 7)?,
-        imported: Utc::from_millis(get_int(r, 8)?),
-        importer: get_text(r, 9)?,
-        rev_at_import: Revision(u64::try_from(get_int(r, 10)?).unwrap_or(0)),
-        original,
-    }))
+    let mut origin = Origin::new(
+        from_word(&CHANNELS, &get_text(r, 1)?)?,
+        reference_of(&get_text(r, 2)?)?,
+        MediaType(get_text(r, 3)?),
+        get_text(r, 4)?,
+        Utc::from_millis(get_int(r, 8)?),
+        get_text(r, 9)?,
+        Revision(u64::try_from(get_int(r, 10)?).unwrap_or(0)),
+    );
+    origin.foreign_recurrence_id = get_opt_int(r, 5)?.map(int_to_local).transpose()?;
+    origin.foreign_etag = get_opt_text(r, 6)?;
+    origin.prod_id = get_opt_text(r, 7)?;
+    origin.original = original;
+    Ok(Some(origin))
 }
 
 fn from_hex(hex: &str) -> Result<[u8; 32]> {

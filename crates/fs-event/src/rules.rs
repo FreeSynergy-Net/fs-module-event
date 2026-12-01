@@ -105,11 +105,13 @@ pub async fn write_rules(
                 .await?;
                 continue;
             }
+            _ => return Err(crate::codec::unsupported("recurrence")),
         };
         let (count, until) = match r.end {
             RuleEnd::Never => (Value::Null, Value::Null),
             RuleEnd::Count(n) => (int(i64::from(n)), Value::Null),
             RuleEnd::Until(l) => (Value::Null, int(local_to_int(l)?)),
+            _ => return Err(crate::codec::unsupported("rule.end")),
         };
         c.insert(
             &RULE,
@@ -178,23 +180,12 @@ pub async fn read_rules(c: &Conn<'_>, id: ObjectId) -> Result<(Vec<Recurrence>, 
             (None, Some(u)) => RuleEnd::Until(int_to_local(u)?),
             _ => RuleEnd::Never,
         };
-        let mut rule = RecurrenceRule {
-            frequency: from_word(&FREQ, &get_text(r, 2)?)?,
-            interval: narrow(get_int(r, 3)?)?,
-            rscale: get_opt_text(r, 4)?,
-            skip: from_word(&SKIPS, &get_text(r, 5)?)?,
-            first_day_of_week: from_word(&DAYS, &get_text(r, 6)?)?,
-            by_day: vec![],
-            by_month_day: vec![],
-            by_month: vec![],
-            by_year_day: vec![],
-            by_week_no: vec![],
-            by_hour: vec![],
-            by_minute: vec![],
-            by_second: vec![],
-            by_set_position: vec![],
-            end,
-        };
+        let mut rule =
+            RecurrenceRule::every(from_word(&FREQ, &get_text(r, 2)?)?, narrow(get_int(r, 3)?)?);
+        rule.rscale = get_opt_text(r, 4)?;
+        rule.skip = from_word(&SKIPS, &get_text(r, 5)?)?;
+        rule.first_day_of_week = from_word(&DAYS, &get_text(r, 6)?)?;
+        rule.end = end;
         let ps = c.query("SELECT part, value, nth, leap FROM calendar_rule_part WHERE appointment = ? AND excluded = ? AND seq = ? ORDER BY pos", vec![id_value(id), boolean(ex), int(seq)]).await?;
         for p in &ps {
             let (v, nth) = (get_int(p, 1)?, get_opt_int(p, 2)?);

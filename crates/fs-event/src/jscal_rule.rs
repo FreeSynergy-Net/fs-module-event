@@ -83,33 +83,28 @@ pub fn rule_from_json(v: &Value) -> Option<RecurrenceRule> {
         (None, Some(u)) => RuleEnd::Until(LocalDateTime::parse(u.trim_end_matches('Z')).ok()?),
         _ => RuleEnd::Never,
     };
-    Some(RecurrenceRule {
-        frequency: from_word(&FREQ, o.get("frequency")?.as_str()?).ok()?,
-        interval: u32::try_from(o.get("interval").and_then(Value::as_u64).unwrap_or(1)).ok()?,
-        rscale: None,
-        skip: o
-            .get("skip")
-            .and_then(Value::as_str)
-            .map_or(Some(fs_events::draft::Skip::Omit), |s| {
-                from_word(&SKIPS, s).ok()
-            })?,
-        first_day_of_week: o
-            .get("firstDayOfWeek")
-            .and_then(Value::as_str)
-            .map_or(Some(fs_events::draft::Weekday::Mo), |s| {
-                from_word(&DAYS, s).ok()
-            })?,
-        by_day,
-        by_month_day: ints(o.get("byMonthDay"))?,
-        by_month,
-        by_year_day: Vec::new(),
-        by_week_no: Vec::new(),
-        by_hour: Vec::new(),
-        by_minute: Vec::new(),
-        by_second: Vec::new(),
-        by_set_position: ints(o.get("bySetPosition"))?,
-        end,
-    })
+    let mut rule = RecurrenceRule::every(
+        from_word(&FREQ, o.get("frequency")?.as_str()?).ok()?,
+        u32::try_from(o.get("interval").and_then(Value::as_u64).unwrap_or(1)).ok()?,
+    );
+    rule.skip = o
+        .get("skip")
+        .and_then(Value::as_str)
+        .map_or(Some(fs_events::draft::Skip::Omit), |s| {
+            from_word(&SKIPS, s).ok()
+        })?;
+    rule.first_day_of_week = o
+        .get("firstDayOfWeek")
+        .and_then(Value::as_str)
+        .map_or(Some(fs_events::draft::Weekday::Mo), |s| {
+            from_word(&DAYS, s).ok()
+        })?;
+    rule.by_day = by_day;
+    rule.by_month_day = ints(o.get("byMonthDay"))?;
+    rule.by_month = by_month;
+    rule.by_set_position = ints(o.get("bySetPosition"))?;
+    rule.end = end;
+    Some(rule)
 }
 
 /// The JSON object of a rule.
@@ -197,6 +192,8 @@ pub fn rule_to_json(r: &RecurrenceRule) -> Value {
         RuleEnd::Until(l) => {
             o.insert("until".into(), json!(l.canonical()));
         }
+        // An end of a later fs-jscalendar that this version does not know is left out (card: a loss entry).
+        _ => {}
     }
     Value::Object(o)
 }

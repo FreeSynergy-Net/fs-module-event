@@ -101,12 +101,13 @@ fn alert(row: &Row) -> Result<Alert> {
         },
         _ => return Err(damaged("trigger_kind")),
     };
-    Ok(Alert {
-        key: r.text("key")?,
+    let mut alert = Alert::new(
+        r.text("key")?,
         trigger,
-        action: from_word(&ALERT_ACTION, &r.text("action")?)?,
-        acknowledged: r.opt_int("acknowledged")?.map(Utc::from_millis),
-    })
+        from_word(&ALERT_ACTION, &r.text("action")?)?,
+    );
+    alert.acknowledged = r.opt_int("acknowledged")?.map(Utc::from_millis);
+    Ok(alert)
 }
 
 /// Fill the child lists of a head.

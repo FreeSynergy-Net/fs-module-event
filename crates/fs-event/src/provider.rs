@@ -166,11 +166,20 @@ impl Appointments for LocalAppointments {
     }
     async fn search(
         &self,
-        _: &str,
-        _: Option<&Place>,
-        _: usize,
+        text: &str,
+        after: Option<&Place>,
+        size: usize,
     ) -> Result<Page<AppointmentSummary>> {
-        not_possible("event.search")
+        // The text search of the layer: the same stored search text as `list` (lower-cased, whole text, no ranking); a time span is
+        // a filter of `list` (`AppointmentQuery::from`/`to`), the port's `search` takes only the text.
+        if text.trim().is_empty() {
+            return Err(crate::codec::invalid("text", "must not be empty"));
+        }
+        let q = AppointmentQuery {
+            text: Some(text.trim().to_owned()),
+            ..AppointmentQuery::default()
+        };
+        self.list(&q, after, size).await
     }
     async fn create(&self, draft: AppointmentDraft) -> Result<Appointment> {
         ops::create(

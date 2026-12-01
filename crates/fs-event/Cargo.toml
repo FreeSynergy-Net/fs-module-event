@@ -7,16 +7,16 @@ repository.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 [dependencies]
-# The port (trait Appointments, draft types, zone helpers, sample data, conformance rules): fs-interfaces main a249f174.
-fs-events = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae" }
+# The port (trait Appointments, draft types, zone helpers, sample data, conformance rules): fs-interfaces 0.4.
+fs-events = { version = "0.4", registry = "freesynergy" }
 # The raised v5 layer (store, ids, envelope, log, original, purge), pinned to the tagged fs-objects.
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", features = ["v5"] }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0" }
-# The iCalendar/JSCalendar conversion (calcard-next 3.0.1 sits inside fs-jscalendar, the same pin).
-fs-jscalendar = { git = "https://github.com/FreeSynergy-Net/fs-jscalendar", rev = "99432936d6b1f546311cdb9438df3d9814f5e680" }
+fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
+fs-types = { version = "0.1", registry = "freesynergy" }
+# The iCalendar/JSCalendar conversion (calcard-next 3.0.1 sits inside fs-jscalendar).
+fs-jscalendar = { version = "0.1", registry = "freesynergy" }
 # The same engine and exact pin as fs-objects (rows are `turso::Value`).
 turso = { version = "=0.8.3", default-features = false }
 tokio = { version = "1", features = ["sync", "time"] }

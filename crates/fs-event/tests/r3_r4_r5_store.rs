@@ -32,15 +32,14 @@ fn participant(key: &str, n: u64) -> Participant {
 }
 
 fn alert(key: &str) -> Alert {
-    Alert {
-        key: key.to_owned(),
-        trigger: Trigger::Offset {
+    Alert::new(
+        key,
+        Trigger::Offset {
             seconds: -600,
             relative_to: RelativeTo::Start,
         },
-        action: AlertAction::Display,
-        acknowledged: None,
-    }
+        AlertAction::Display,
+    )
 }
 
 async fn full(f: &Fx) -> fs_events::draft::Appointment {

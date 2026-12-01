@@ -52,6 +52,7 @@ pub async fn save_cut(
             RuleEnd::Never => (None, None),
             RuleEnd::Count(n) => (Some(i64::from(*n)), None),
             RuleEnd::Until(l) => (None, Some(local_to_int(*l)?)),
+            _ => return Err(crate::codec::unsupported("rule.end")),
         };
         c.insert(
             &CUT_RULE,

@@ -135,3 +135,28 @@ pub fn wall_after(
         .earliest()?;
     Some((from + chrono::Duration::seconds(seconds)).naive_local())
 }
+
+/// The moment of a date-time as text (the forms of [`local_of`]) in `zone`, for a time span of a query; a day `YYYY-MM-DD` is its midnight.
+///
+/// # Errors
+/// Not a date-time or a day, the zone is not known, or the time falls into a gap of the clock; the field is `field`.
+pub fn moment_of(field: &str, text: &str, zone: &Zone) -> Result<fs_events::draft::Utc, Refusal> {
+    let t = text.trim();
+    let (local, tz) = if t.len() == 10 {
+        (
+            day_of(field, t)?.and_time(chrono::NaiveTime::MIN),
+            tz_of(zone)?,
+        )
+    } else {
+        (local_of(field, t, zone)?, tz_of(zone)?)
+    };
+    match tz.from_local_datetime(&local) {
+        LocalResult::None => Err(bad(
+            field,
+            "this time does not exist in the zone (the clock jumps over it)",
+        )),
+        LocalResult::Single(m) | LocalResult::Ambiguous(m, _) => {
+            Ok(fs_events::draft::Utc::from_millis(m.timestamp_millis()))
+        }
+    }
+}

@@ -34,6 +34,15 @@ pub fn unknown_attendee(who: &fs_events::draft::Attendee) -> Error {
     )
 }
 
+/// A value of a growing (`#[non_exhaustive]`) type of fs-jscalendar that this version of the module does not know: refused, never guessed.
+#[must_use]
+pub fn unsupported(what: &str) -> Error {
+    Error::Unsupported {
+        capability: what.to_owned(),
+        reason: "this version of the module cannot store it".to_owned(),
+    }
+}
+
 #[must_use]
 pub fn damaged(what: &str) -> Error {
     Error::Unavailable(format!("damaged row: {what}"))

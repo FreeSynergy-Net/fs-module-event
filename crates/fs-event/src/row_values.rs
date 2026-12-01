@@ -207,7 +207,9 @@ pub fn participant_values(id: ObjectId, p: &Participant) -> Result<Vec<Value>> {
     ])
 }
 
-pub fn alert_values(id: ObjectId, a: &Alert) -> Vec<Value> {
+/// # Errors
+/// `Unsupported` for a trigger of a later fs-jscalendar that this version cannot store.
+pub fn alert_values(id: ObjectId, a: &Alert) -> Result<Vec<Value>> {
     let (kind, secs, rel, at) = match a.trigger {
         Trigger::Offset {
             seconds,
@@ -219,8 +221,9 @@ pub fn alert_values(id: ObjectId, a: &Alert) -> Vec<Value> {
             Value::Null,
         ),
         Trigger::Absolute { at } => ("absolute", Value::Null, Value::Null, int(at.millis())),
+        _ => return Err(crate::codec::unsupported("alert.trigger")),
     };
-    vec![
+    Ok(vec![
         id_value(id),
         text(&a.key),
         text(kind),
@@ -229,5 +232,5 @@ pub fn alert_values(id: ObjectId, a: &Alert) -> Vec<Value> {
         at,
         text(word(&ALERT_ACTION, a.action)),
         opt_int(a.acknowledged.map(|u| u.millis())),
-    ]
+    ])
 }

@@ -92,7 +92,7 @@ pub async fn write_row(c: &Conn<'_>, a: &Appointment, link: Option<Link>) -> Res
             .await?;
     }
     for x in &a.alerts {
-        c.insert(&ALERT, alert_values(a.id, x)).await?;
+        c.insert(&ALERT, alert_values(a.id, x)?).await?;
     }
     for (t, list) in [(&KEYWORD, &a.keywords), (&CATEGORY, &a.categories)] {
         for v in list.iter().collect::<BTreeSet<_>>() {

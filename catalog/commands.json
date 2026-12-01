@@ -1,11 +1,11 @@
 {
   "module": "event",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "contract": "event",
   "scope": "own-contract",
   "form_source_level": 2,
   "provides": ["events"],
-  "requires": [ { "module": "person", "required": true, "at_least": "0.0.3" } ],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.1.0" } ],
   "commands": [
     {
       "capability": "event.create", "call": "FormSource.invoke", "label": "event.cmd.create", "access": "write",
@@ -38,6 +38,36 @@
         { "path": "id", "type": "text", "label": "event.param.id", "hint": "event.hint.delete-id", "order": 1 }
       ],
       "help": { "topic": "event-delete", "text": { "en": "Delete an appointment (it goes into the trash). It cannot be taken back from here yet, so you are asked every time.", "de": "Löscht einen Termin (er kommt in den Papierkorb). Von hier aus lässt er sich noch nicht zurückholen, du wirst deshalb jedes Mal gefragt." } }
+    },
+    {
+      "capability": "event.get", "call": "FormSource.invoke", "label": "event.cmd.get", "access": "read", "one_of": [["id", "record"]],
+      "params": [
+        { "path": "id", "type": "text", "label": "event.param.id", "hint": "event.hint.get-id", "order": 1 }
+      ],
+      "help": { "topic": "event-get", "text": { "en": "Look up one appointment by its id. The answer is its record (urn:uuid:...) and the word event-found; the whole appointment is the form single-record with the id as scope. An unknown id (or one in the trash) is refused with unknown-record.", "de": "Sucht einen Termin über seine Id. Die Antwort ist sein Datensatz (urn:uuid:...) und das Wort event-found; der ganze Termin ist die Form single-record mit der Id als Bereich. Eine unbekannte Id (oder eine im Papierkorb) wird mit unknown-record abgelehnt." } }
+    },
+    {
+      "capability": "event.list", "call": "FormSource.invoke", "label": "event.cmd.list", "access": "read",
+      "params": [
+        { "path": "from", "type": "time", "label": "event.param.from", "group": "event.group.when", "hint": "event.hint.from", "order": 1 },
+        { "path": "to", "type": "time", "label": "event.param.to", "group": "event.group.when", "hint": "event.hint.to", "order": 2 },
+        { "path": "trash", "type": "text", "label": "event.param.trash", "hint": "event.hint.trash", "order": 3 },
+        { "path": "cursor", "type": "text", "label": "event.param.cursor", "hint": "event.hint.cursor", "order": 4 },
+        { "path": "limit", "type": "number", "label": "event.param.limit", "min": 1, "max": 500, "hint": "event.hint.limit", "order": 5 }
+      ],
+      "help": { "topic": "event-list", "text": { "en": "List appointments, one page at a time. Optional: from (inclusive) and to (exclusive) as a date-time or a day (in your time zone), trash = exclude (the default), include or only, cursor (the next page) and limit (1 to 500). The answer is the scope to open in the form bars-in-time (all?from=...) and event-list:<n> for the appointments on the page, with :more when another page follows.", "de": "Listet Termine seitenweise auf. Wahlweise: from (einschließlich) und to (ausschließlich) als Zeitpunkt oder Tag (in deiner Zeitzone), trash = exclude (Standard), include oder only, cursor (nächste Seite) und limit (1 bis 500). Die Antwort ist der Bereich, den man in der Form bars-in-time öffnet (all?from=...), und event-list:<n> für die Termine der Seite, mit :more, wenn eine weitere Seite folgt." } }
+    },
+    {
+      "capability": "event.search", "call": "FormSource.invoke", "label": "event.cmd.search", "access": "read",
+      "params": [
+        { "path": "text", "type": "text", "label": "event.param.text", "required": true, "hint": "event.hint.text", "order": 1 },
+        { "path": "from", "type": "time", "label": "event.param.from", "group": "event.group.when", "hint": "event.hint.from", "order": 2 },
+        { "path": "to", "type": "time", "label": "event.param.to", "group": "event.group.when", "hint": "event.hint.to", "order": 3 },
+        { "path": "trash", "type": "text", "label": "event.param.trash", "hint": "event.hint.trash", "order": 4 },
+        { "path": "cursor", "type": "text", "label": "event.param.cursor", "hint": "event.hint.cursor", "order": 5 },
+        { "path": "limit", "type": "number", "label": "event.param.limit", "min": 1, "max": 500, "hint": "event.hint.limit", "order": 6 }
+      ],
+      "help": { "topic": "event-search", "text": { "en": "Search appointments by text (title, place, note; capital letters do not matter), optionally within a time span (from, to) and with the trash filter, paged like event.list. The answer is the scope to open in the form bars-in-time (all?text=...) and event-search:<n>.", "de": "Sucht Termine nach Text (Titel, Ort, Notiz; Groß- und Kleinschreibung egal), wahlweise in einem Zeitraum (from, to) und mit dem Papierkorb-Filter, seitenweise wie event.list. Die Antwort ist der Bereich, den man in der Form bars-in-time öffnet (all?text=...), und event-search:<n>." } }
     }
   ]
 }

@@ -7,7 +7,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-publish = false
+publish = ["freesynergy"]
 
 [lib]
 name = "fs_event_service"
@@ -17,15 +17,16 @@ name = "fs-event-service"
 path = "src/main.rs"
 
 [dependencies]
-fs-event = { path = "../fs-event", version = "0.0.1" }
-# The port and the sample (FakeAppointments) of fs-interfaces; one source per library, the same rev as in fs-event.
-fs-events = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "a3869afb131584d5077d105e5bc83c71c1ff6b78", version = "0.1.4" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "5da30d77614e2a0b189858e461874ec68b2ee560", version = "0.0.11", features = ["v5"] }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "ddd9e136b316d79dd2f8d0de7964fcbc24f195e0", version = "0.0.8" }
+fs-event = { path = "../fs-event", version = "0.1.0", registry = "freesynergy" }
+# The port and the sample (FakeAppointments) of fs-interfaces.
+fs-events = { version = "0.4", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy" }
+fs-rpc = { version = "0.2", registry = "freesynergy" }
+fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
+fs-types = { version = "0.1", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as planning does).
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "f18f96398fa63a7633d5f42b01183aaeda677478", version = "0.0.3", features = ["client"] }
+fs-person-service = { version = "0.1", registry = "freesynergy", features = ["client"] }
+form_urlencoded = "1"
 capnp = "0.27"
 capnp-rpc = "0.27"
 async-trait = "0.1"
@@ -35,8 +36,8 @@ tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 
 [dev-dependencies]
 # The reader of `catalog/commands.json` the host uses and the suite of the contract (same rev as every other crate of fs-interfaces).
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0" }
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "10ff5d40aeab45ff4737b173babd98d38c4fd3ae", version = "0.3.0", features = ["fake"] }
+fs-module = { version = "0.4", registry = "freesynergy" }
+fs-interfaces = { version = "0.4", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }
