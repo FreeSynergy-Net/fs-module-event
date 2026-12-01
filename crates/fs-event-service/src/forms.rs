@@ -32,6 +32,10 @@ pub const COMMAND_GET: &str = "event.get";
 pub const COMMAND_LIST: &str = "event.list";
 /// `event.search`: appointments by text, time span and trash filter, paged (read).
 pub const COMMAND_SEARCH: &str = "event.search";
+/// The calendars as rows (scope `calendars`); `catalog/forms.json` declares it as `1.0.0`.
+pub const FORM_ROWS: &str = "rows@1.0.0";
+/// The scope of the calendars in the form `rows@1.0.0`; `catalog/forms.json` declares the form (`calendars?trash=only` for the trash).
+pub const SCOPE_CALENDARS: &str = "calendars";
 /// The most appointments of one page (and the page when the caller names no limit).
 pub const PAGE_MAX: u32 = 500;
 
@@ -42,6 +46,8 @@ pub(crate) enum Served {
     Bars,
     /// `single-record@1.2`.
     Record,
+    /// `rows@1.0`: the calendars (scope `calendars`).
+    Rows,
 }
 
 /// The form a key `name@x.y` or `name@x.y.z` names (the patch does not count), if this module draws it.
@@ -50,6 +56,7 @@ pub(crate) fn served(form: &str) -> Option<Served> {
     match (name, v.major, v.minor) {
         ("bars-in-time", 1, 1) => Some(Served::Bars),
         ("single-record", 1, 2) => Some(Served::Record),
+        ("rows", 1, 0) => Some(Served::Rows),
         _ => None,
     }
 }

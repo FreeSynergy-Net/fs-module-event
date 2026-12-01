@@ -41,5 +41,19 @@
       "note": "text",
       "calendar": "text"
     }
+  },
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Calendar",
+    "map": {
+      "items": "Calendar",
+      "label": "name",
+      "order": "order"
+    },
+    "fields": {
+      "name": "text",
+      "order": "number"
+    }
   }
 ]

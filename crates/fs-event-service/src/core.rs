@@ -62,6 +62,10 @@ impl<A: Appointments + 'static> EventCore<A> {
         self
     }
 
+    pub(crate) fn is_sample(&self) -> bool {
+        self.sample
+    }
+
     pub(crate) fn writable(&self) -> Result<(), Refusal> {
         if self.sample {
             return Err(refuse(
@@ -188,7 +192,7 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
             return Err(refuse(
                 "unknown-form",
                 404,
-                "this module draws bars-in-time@1.1.0 and single-record@1.2.0",
+                "this module draws bars-in-time@1.1.0, single-record@1.2.0 and rows@1.0.0 (calendars)",
             ));
         };
         if self.rules.hidden(cx, "", "").is_some() {
@@ -197,6 +201,7 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
         match form {
             Served::Bars => self.bars_page(&q).await,
             Served::Record => self.record_page(&q.scope).await,
+            Served::Rows => self.calendar_page(&q).await,
         }
     }
 

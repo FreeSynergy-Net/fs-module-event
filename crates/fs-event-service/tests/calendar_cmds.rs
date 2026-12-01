@@ -131,3 +131,30 @@ async fn an_event_goes_to_the_named_calendar_else_to_the_own_one() {
         }
     });
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_calendars_are_rows_with_name_and_order_and_an_unknown_scope_is_refused() {
+    connected!(s, {
+        let made = invoke(s, "calendar.create", "", &[("title", "Work")]).await;
+        let rows =
+            |scope: &'static str| async move { page_with(s, "rows@1.0.0", scope, "", 100).await };
+        let all = rows("calendars").await.unwrap().rows;
+        let names: Vec<(String, String, String)> = all
+            .iter()
+            .map(|r| {
+                (
+                    r.0.clone(),
+                    field(r, "name").to_owned(),
+                    field(r, "order").to_owned(),
+                )
+            })
+            .collect();
+        assert_eq!(names.len(), 2, "{names:?}");
+        assert_eq!(names[1], (made.record, "Work".to_owned(), "2".to_owned()));
+        assert!(rows("calendars?trash=only").await.unwrap().rows.is_empty());
+        assert!(
+            rows("all").await.is_err(),
+            "the scope of the bars is not the scope of the rows"
+        );
+    });
+}

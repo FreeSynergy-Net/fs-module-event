@@ -3,6 +3,8 @@
 //! Pattern: Command (one method per command over the port `Appointments`, as `commands.rs` and `reads.rs`) – a calendar of the
 //! owner is made from a title and a colour, the calendars are read in pages with the trash filter of `event.list`. No calendar is
 //! "the active one": which calendar a new appointment goes to is the parameter `calendar` of `event.create` (none = the own calendar).
+//! The calendars are also a source: the form `rows@1.0.0` with the scope `calendars` (`calendar_page`), so a select and the dialog of
+//! `calendar.create` can list and make them (`name`, `order`; `calendars?trash=only|include` for the trash).
 //! Deviation: `FormSource.invoke` carries no list, so `calendar.list` answers the count of the page (`text`:
 //! `calendar-list:<n>[:more]`) and, when another page follows, its cursor (`record`; empty at the end); the calendars themselves are
 //! the `calendar` field of the bars.
@@ -10,12 +12,12 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_events::draft::{Appointments, ObjectId};
-use fs_interfaces::module::{Applied, Invocation, Refusal};
+use fs_interfaces::module::{Applied, Invocation, Page, PageQuery, RecordView, Refusal, Value};
 
 use crate::args::{bad, collect};
 use crate::core::EventCore;
 use crate::errors::{no_expect, refusal_of};
-use crate::forms::refuse;
+use crate::forms::{PAGE_MAX, SCOPE_CALENDARS, refuse};
 use crate::reads::{limit_of, trash_of};
 use crate::rows::record_id;
 
@@ -89,6 +91,64 @@ impl<A: Appointments + 'static> EventCore<A> {
             if done.record.is_empty() { "" } else { ":more" }
         );
         Ok(done)
+    }
+
+    /// The form `rows@1.0.0`: the calendars as rows (`name`, `order` = the place in the list), paged by `q.cursor` (a number) and `q.limit`.
+    pub(crate) async fn calendar_page(&self, q: &PageQuery) -> Result<Page, Refusal> {
+        let (head, query) = q.scope.split_once('?').unwrap_or((&q.scope, ""));
+        let trash = form_urlencoded::parse(query.as_bytes())
+            .find(|(k, _)| k == "trash")
+            .map(|(_, v)| v.into_owned());
+        if head != SCOPE_CALENDARS || (!query.is_empty() && trash.is_none()) {
+            return Err(refuse(
+                "unknown-scope",
+                404,
+                format!(
+                    "the rows of this module have the scope {SCOPE_CALENDARS:?} (and ?trash=), not {:?}",
+                    q.scope
+                ),
+            ));
+        }
+        let all = self
+            .appointments
+            .calendars(trash_of(trash.as_deref())?)
+            .await
+            .map_err(|e| refusal_of(&e))?;
+        let start = match q.cursor.trim() {
+            "" => 0,
+            c => c
+                .parse::<usize>()
+                .map_err(|_| bad("cursor", "is the cursor of a page before"))?,
+        };
+        let size = (if q.limit == 0 {
+            PAGE_MAX
+        } else {
+            q.limit.min(PAGE_MAX)
+        }) as usize;
+        let mut page = Page::default();
+        page.records = all
+            .iter()
+            .enumerate()
+            .skip(start)
+            .take(size)
+            .map(|(i, c)| {
+                let mut r = RecordView::default();
+                r.id = record_id(c.id);
+                r.values = vec![
+                    Value::new("name", &c.name),
+                    Value::new("order", &(i + 1).to_string()),
+                ];
+                r
+            })
+            .collect();
+        if start + size < all.len() {
+            page.next = (start + size).to_string();
+        }
+        page.total = Some(all.len() as u64);
+        if !self.is_sample() {
+            page.may = vec![COMMAND_CALENDAR_CREATE.to_owned()];
+        }
+        Ok(page)
     }
 
     /// The calendar exists and is not in the trash.
