@@ -88,17 +88,23 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert_eq!(json(COMMANDS)["provides"][0], "events");
     // The capability keys `event.create`, `event.update`, `event.delete` are on the list of fs-interfaces (schema/capabilities.txt): the host knows them all.
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
-    // Card: the reads and the calendar commands are not on the list of fs-interfaces 0.4.0 yet (a change of THAT repo, 0.4.1); red when known.
-    let pending = [
-        "event.get",
-        "event.list",
-        "event.search",
-        "calendar.create",
-        "calendar.list",
-        "calendar.rename",
-        "calendar.delete",
-    ];
-    assert_eq!(unknown, pending, "pending");
+    // Since fs-interfaces 0.4.1 every key of commands.json is on the list; the host refuses an unknown key (`command-capability-unknown`), a planned one is known.
+    assert!(unknown.is_empty(), "keys unknown to the list: {unknown:?}");
+    // The reads are stable; only the four calendar commands stay `planned` on the list (`events.capnp` has no calendar methods yet).
+    let planned: Vec<String> = keys()
+        .into_iter()
+        .filter(|k| fs_interfaces::capabilities::is_planned(k))
+        .collect();
+    assert_eq!(
+        planned,
+        [
+            "calendar.create",
+            "calendar.list",
+            "calendar.rename",
+            "calendar.delete"
+        ],
+        "planned"
+    );
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
         Some(u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL))
