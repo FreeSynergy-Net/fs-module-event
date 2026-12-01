@@ -1,5 +1,5 @@
 //! The event module as a `ModuleCore` for `fs_rpc::Guarded`: the forms `bars-in-time` and `single-record`, and the commands
-//! `event.create`, `event.update`, `event.delete` and the reads `event.get`, `event.list`, `event.search`, and nothing else.
+//! `event.create`, `event.update`, `event.delete`, `calendar.create` and the reads `event.get`, `event.list`, `event.search`, `calendar.list`, and nothing else.
 //!
 //! Pattern: Adapter – binds `FormSource` (`page`, `invoke`) to the port `Appointments` (generic, so the sample data with
 //! `FakeAppointments` runs the very same core). The order check -> change -> report stands once in `Guarded<EventCore>`.
@@ -18,6 +18,7 @@ use fs_interfaces::module::{
     PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
 
+use crate::calendar_cmds::{COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_LIST};
 use crate::errors::refusal_of;
 use crate::forms::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_SEARCH, COMMAND_UPDATE,
@@ -215,6 +216,8 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
             COMMAND_GET => self.get(&c).await,
             COMMAND_LIST => self.list(&c).await,
             COMMAND_SEARCH => self.search(&c).await,
+            COMMAND_CALENDAR_CREATE => self.create_calendar(&c).await,
+            COMMAND_CALENDAR_LIST => self.list_calendars(&c).await,
             other => Err(refuse(
                 "unknown-command",
                 404,

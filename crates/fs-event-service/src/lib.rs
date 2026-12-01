@@ -1,6 +1,6 @@
 //! `fs-event-service`: the event module as a service (one process per person) over fs-rpc. It serves the form source of the module
 //! `event` as `Guarded<EventCore<A>>` (rights: `EventRules`): the forms `bars-in-time@1.1.0` and `single-record@1.2.0` and the
-//! commands `event.create`, `event.update`, `event.delete` and the reads `event.get`, `event.list`, `event.search`. The appointments are the port `Appointments` (here `LocalAppointments`
+//! commands `event.create`, `event.update`, `event.delete`, `calendar.create` and the reads `event.get`, `event.list`, `event.search`, `calendar.list`. The appointments are the port `Appointments` (here `LocalAppointments`
 //! of `fs-event`, or the sample data of `FakeAppointments` with `--sample`, read only).
 //!
 //! Nobody names the actor: the connection only decides who may call (fs-rpc admits the same user, read from the system), the owner is
@@ -18,6 +18,7 @@ mod args;
 mod args_parts;
 mod beat;
 mod calendar;
+mod calendar_cmds;
 mod catalog_file;
 mod commands;
 mod core;
@@ -37,6 +38,9 @@ mod zone;
 pub use args::{CREATE_ARGS, DELETE_ARGS, EventArgs, UPDATE_ARGS};
 pub use beat::{Beating, start_beat};
 pub use calendar::{OWN_CALENDAR, ensure_own_calendar};
+pub use calendar_cmds::{
+    CALENDAR_CREATE_ARGS, CALENDAR_LIST_ARGS, COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_LIST,
+};
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::EventCore;
 pub use describe::{EVENT, EventType, PROGRAM as TYPE_PROGRAM};

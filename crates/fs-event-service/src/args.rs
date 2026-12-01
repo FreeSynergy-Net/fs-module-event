@@ -17,12 +17,14 @@ use fs_events::draft::{
 };
 use fs_interfaces::module::{Invocation, Refusal, Value};
 
-use crate::args_parts::{old_span, place};
+use crate::args_parts::{calendar_of, old_span, place};
 use crate::forms::refuse;
 use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of};
 
 /// The arguments `event.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
-pub const CREATE_ARGS: [&str; 6] = ["title", "start", "end", "all-day", "location", "note"];
+pub const CREATE_ARGS: [&str; 7] = [
+    "title", "start", "end", "all-day", "location", "note", "calendar",
+];
 /// The arguments `event.update` takes: the appointment and the same fields, all optional.
 pub const UPDATE_ARGS: [&str; 7] = ["id", "title", "start", "end", "all-day", "location", "note"];
 /// The arguments `event.delete` takes.
@@ -87,6 +89,7 @@ pub struct EventArgs {
     all_day: Option<String>,
     location: Option<String>,
     note: Option<String>,
+    calendar: Option<String>,
 }
 
 impl EventArgs {
@@ -105,6 +108,7 @@ impl EventArgs {
             all_day: got.remove("all-day"),
             location: got.remove("location"),
             note: got.remove("note"),
+            calendar: got.remove("calendar"),
         })
     }
 
@@ -207,7 +211,7 @@ impl EventArgs {
         }))
     }
 
-    /// The new appointment in `calendar`; title, start and end are required.
+    /// The new appointment in the calendar the call names, else in `calendar`; title, start and end are required.
     ///
     /// # Errors
     /// A required field is missing or a value is invalid, with the field and the reason.
@@ -216,6 +220,7 @@ impl EventArgs {
         calendar: ObjectId,
         zone: Option<&Zone>,
     ) -> Result<AppointmentDraft, Refusal> {
+        let calendar = calendar_of(self.calendar.as_deref())?.unwrap_or(calendar);
         let title = self.title()?.ok_or_else(|| bad("title", "is missing"))?;
         if self.start.is_none() || self.end.is_none() {
             return Err(bad(

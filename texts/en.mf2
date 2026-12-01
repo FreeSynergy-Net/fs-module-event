@@ -53,3 +53,12 @@ event.hint.trash = exclude (default), include or only
 event.hint.cursor = Cursor of the next page (empty = from the start)
 event.hint.limit = How many at most (1 to 500)
 event.hint.text = Words of the title, place or note
+
+# Words of the calendar commands (calendar.create, calendar.list) and of the calendar choice of event.create
+event.cmd.calendar-create = New calendar
+event.cmd.calendar-list = List calendars
+event.param.calendar = Calendar
+event.param.color = Colour
+event.hint.calendar = Id of the calendar (urn:uuid:...; empty = your own calendar)
+event.hint.calendar-title = Name of the calendar
+event.hint.color = Colour of the calendar, e.g. #3366cc (optional)

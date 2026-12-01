@@ -5,7 +5,8 @@
 use chrono::{Duration, NaiveDateTime};
 
 use crate::wall::wall_after;
-use fs_events::draft::{Location, When};
+use fs_events::draft::{Location, ObjectId, When};
+use fs_interfaces::module::Refusal;
 
 /// The start and the end of an appointment as wall times (an all-day one: midnight of the first day and of the day after the last).
 pub(crate) type Span2 = (NaiveDateTime, NaiveDateTime);
@@ -56,4 +57,17 @@ pub(crate) fn place(name: &str) -> Location {
         relative_to: None,
         place: None,
     }
+}
+
+/// The calendar a text names (bare uuid or `urn:uuid:...`); empty or none names none.
+///
+/// # Errors
+/// The text is no id.
+pub(crate) fn calendar_of(text: Option<&str>) -> Result<Option<ObjectId>, Refusal> {
+    let Some(t) = text.map(str::trim).filter(|t| !t.is_empty()) else {
+        return Ok(None);
+    };
+    fs_event::codec::parse_id(t.strip_prefix("urn:uuid:").unwrap_or(t))
+        .map(Some)
+        .ok_or_else(|| crate::args::bad("calendar", "is no id (urn:uuid:...)"))
 }

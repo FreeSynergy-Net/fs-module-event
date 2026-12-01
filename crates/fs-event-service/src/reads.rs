@@ -107,12 +107,7 @@ impl Reading {
         if from.zip(to).is_some_and(|(a, b)| b <= a) {
             return Err(bad("to", "must be after from"));
         }
-        let trash = match self.trash.as_deref().map(str::trim) {
-            None | Some("" | "exclude") => Trash::Exclude,
-            Some("include") => Trash::Include,
-            Some("only") => Trash::Only,
-            Some(_) => return Err(bad("trash", "is exclude, include or only")),
-        };
+        let trash = trash_of(self.trash.as_deref())?;
         let text = self
             .text
             .as_deref()
@@ -126,6 +121,28 @@ impl Reading {
             trash,
             ..AppointmentQuery::default()
         })
+    }
+}
+
+/// The page size a text names (1 to `PAGE_MAX`; none = `PAGE_MAX`).
+pub(crate) fn limit_of(l: Option<&String>) -> Result<u32, Refusal> {
+    match l.map(|l| l.trim()) {
+        None | Some("") => Ok(PAGE_MAX),
+        Some(l) => l
+            .parse::<u32>()
+            .ok()
+            .filter(|n| (1..=PAGE_MAX).contains(n))
+            .ok_or_else(|| bad("limit", format!("is a number from 1 to {PAGE_MAX}"))),
+    }
+}
+
+/// The trash filter a text names (`exclude` is the default, `include`, `only`); anything else is refused.
+pub(crate) fn trash_of(t: Option<&str>) -> Result<Trash, Refusal> {
+    match t.map(str::trim) {
+        None | Some("" | "exclude") => Ok(Trash::Exclude),
+        Some("include") => Ok(Trash::Include),
+        Some("only") => Ok(Trash::Only),
+        Some(_) => Err(bad("trash", "is exclude, include or only")),
     }
 }
 
@@ -181,14 +198,7 @@ impl<A: Appointments + 'static> EventCore<A> {
     ) -> Result<Applied, Refusal> {
         no_expect(c)?;
         let q = reading.query(self.zone().as_ref())?;
-        let limit = match got.get("limit").map(|l| l.trim()) {
-            None | Some("") => PAGE_MAX,
-            Some(l) => l
-                .parse::<u32>()
-                .ok()
-                .filter(|n| (1..=PAGE_MAX).contains(n))
-                .ok_or_else(|| bad("limit", format!("is a number from 1 to {PAGE_MAX}")))?,
-        };
+        let limit = limit_of(got.get("limit"))?;
         let after = got
             .get("cursor")
             .filter(|c| !c.is_empty())

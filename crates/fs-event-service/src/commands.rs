@@ -28,6 +28,7 @@ impl<A: Appointments + 'static> EventCore<A> {
         no_expect(c)?;
         self.writable()?;
         let draft = args.build_draft(self.calendar, self.zone().as_ref())?;
+        self.known_calendar(draft.calendar).await?;
         let made = self
             .appointments
             .create(draft)

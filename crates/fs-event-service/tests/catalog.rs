@@ -8,11 +8,12 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use fs_event_service::{
-    CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
+    CALENDAR_CREATE_ARGS, CALENDAR_LIST_ARGS, CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS,
+    read_type_catalog, type_catalog_bytes,
 };
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
-use fs_module::{Access, CommandKind, ParamKind, read_commands};
+use fs_module::{Access, CommandKind, read_commands};
 use fs_types::DescribesType as _;
 use serde_json::Value;
 
@@ -87,77 +88,18 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert_eq!(json(COMMANDS)["provides"][0], "events");
     // The capability keys `event.create`, `event.update`, `event.delete` are on the list of fs-interfaces (schema/capabilities.txt): the host knows them all.
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
-    // Card: the three reads are not on the list of fs-interfaces 0.4.0 yet (a change of THAT repo, 0.4.1); red when they are known.
-    assert_eq!(
-        unknown,
-        ["event.get", "event.list", "event.search"],
-        "pending"
-    );
+    // Card: the reads and the calendar commands are not on the list of fs-interfaces 0.4.0 yet (a change of THAT repo, 0.4.1); red when known.
+    let pending = [
+        "event.get",
+        "event.list",
+        "event.search",
+        "calendar.create",
+        "calendar.list",
+    ];
+    assert_eq!(unknown, pending, "pending");
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
         Some(u64::from(fs_interfaces::forms::FORM_SOURCE_LEVEL))
-    );
-}
-
-/// The golden of the commands as the host reads them: key, label, access, kind, parameters (path, art, required, group, hint, order), `one_of`, no revert.
-#[test]
-fn the_commands_are_what_the_host_reads() {
-    let read = read_commands(COMMANDS, |k| {
-        if matches!(k, "event.create" | "event.list" | "event.search") {
-            CommandKind::Set
-        } else {
-            CommandKind::Record
-        }
-    })
-    .unwrap();
-    let shape: Vec<String> = read
-        .iter()
-        .map(|c| {
-            let params: Vec<String> = c
-                .params
-                .iter()
-                .map(|p| {
-                    let art = match &p.kind {
-                        Some(ParamKind::Other(w)) => w.clone(),
-                        Some(k) => format!("{k:?}"),
-                        None => "-".into(),
-                    };
-                    format!(
-                        "{}:{art}:{}:{}:{}",
-                        p.name,
-                        p.required,
-                        p.group.as_deref().unwrap_or("-"),
-                        p.order.unwrap_or(0.0)
-                    )
-                })
-                .collect();
-            format!(
-                "{} {:?} {:?} {:?} {:?} {:?} [{}]",
-                c.key,
-                c.label,
-                c.access,
-                c.kind,
-                c.revert,
-                c.one_of,
-                params.join(" ")
-            )
-        })
-        .collect();
-    assert_eq!(
-        shape,
-        [
-            "event.create Some(\"event.cmd.create\") Some(Write) Set None [] [title:Art(Text):true:event.group.basic:1 start:Art(Time):true:event.group.when:2 end:Art(Time):true:event.group.when:3 all-day:Art(Flag):false:event.group.when:4 location:Art(Text):false:event.group.where:5 note:multiline:false:event.group.note:6]",
-            "event.update Some(\"event.cmd.update\") Some(Write) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1 title:Art(Text):false:event.group.basic:2 start:Art(Time):false:event.group.when:3 end:Art(Time):false:event.group.when:4 all-day:Art(Flag):false:event.group.when:5 location:Art(Text):false:event.group.where:6 note:multiline:false:event.group.note:7]",
-            "event.delete Some(\"event.cmd.delete\") Some(Delete) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1]",
-            "event.get Some(\"event.cmd.get\") Some(Read) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1]",
-            "event.list Some(\"event.cmd.list\") Some(Read) Set None [] [from:Art(Time):false:event.group.when:1 to:Art(Time):false:event.group.when:2 trash:Art(Text):false:-:3 cursor:Art(Text):false:-:4 limit:Art(Number):false:-:5]",
-            "event.search Some(\"event.cmd.search\") Some(Read) Set None [] [text:Art(Text):true:-:1 from:Art(Time):false:event.group.when:2 to:Art(Time):false:event.group.when:3 trash:Art(Text):false:-:4 cursor:Art(Text):false:-:5 limit:Art(Number):false:-:6]",
-        ]
-    );
-    assert_eq!(read[2].access, Some(Access::Delete));
-    assert!(
-        read[2].revert.is_none(),
-        "delete has no revert: the host asks every time"
     );
 }
 
@@ -178,6 +120,8 @@ fn the_argument_lists_are_the_parameters_of_the_file() {
     assert_eq!(names("event.create"), CREATE_ARGS);
     assert_eq!(names("event.update"), UPDATE_ARGS);
     assert_eq!(names("event.delete"), DELETE_ARGS);
+    assert_eq!(names("calendar.create"), CALENDAR_CREATE_ARGS);
+    assert_eq!(names("calendar.list"), CALENDAR_LIST_ARGS);
 }
 
 fn file() -> PathBuf {

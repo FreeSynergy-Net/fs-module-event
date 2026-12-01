@@ -15,7 +15,8 @@
         { "path": "end", "type": "time", "label": "event.end", "required": true, "group": "event.group.when", "hint": "event.hint.end", "order": 3 },
         { "path": "all-day", "type": "flag", "label": "event.all-day", "group": "event.group.when", "hint": "event.hint.all-day", "order": 4 },
         { "path": "location", "type": "text", "label": "event.location", "group": "event.group.where", "hint": "event.hint.location", "order": 5 },
-        { "path": "note", "type": "multiline", "label": "event.note", "group": "event.group.note", "hint": "event.hint.note", "order": 6 }
+        { "path": "note", "type": "multiline", "label": "event.note", "group": "event.group.note", "hint": "event.hint.note", "order": 6 },
+        { "path": "calendar", "type": "text", "label": "event.param.calendar", "group": "event.group.where", "hint": "event.hint.calendar", "order": 7 }
       ],
       "help": { "topic": "event-create", "text": { "en": "Create an appointment in your own calendar: title, start and end as date-times (2026-12-01T09:00:00, with an offset or local in your time zone), all-day (then start and end are days, the end is the LAST day), an optional place and note. The end must be after the start (an all-day end not before the start); a time the clock skips at the change to summer time is refused, never shifted. The answer is the id of the new appointment (urn:uuid:...).", "de": "Legt einen Termin in deinem eigenen Kalender an: Titel, Beginn und Ende als Zeitpunkte (2026-12-01T09:00:00, mit Versatz oder lokal in deiner Zeitzone), ganztägig (dann sind Beginn und Ende Tage, das Ende ist der LETZTE Tag), dazu optional ein Ort und eine Notiz. Das Ende muss nach dem Beginn liegen (ganztägig nicht davor); eine Uhrzeit, die die Uhr bei der Umstellung auf Sommerzeit überspringt, wird abgelehnt und nie verschoben. Die Antwort ist die Id des neuen Termins (urn:uuid:...)." } }
     },
@@ -68,6 +69,23 @@
         { "path": "limit", "type": "number", "label": "event.param.limit", "min": 1, "max": 500, "hint": "event.hint.limit", "order": 6 }
       ],
       "help": { "topic": "event-search", "text": { "en": "Search appointments by text (title, place, note; capital letters do not matter), optionally within a time span (from, to) and with the trash filter, paged like event.list. The answer is the scope to open in the form bars-in-time (all?text=...) and event-search:<n>.", "de": "Sucht Termine nach Text (Titel, Ort, Notiz; Groß- und Kleinschreibung egal), wahlweise in einem Zeitraum (from, to) und mit dem Papierkorb-Filter, seitenweise wie event.list. Die Antwort ist der Bereich, den man in der Form bars-in-time öffnet (all?text=...), und event-search:<n>." } }
+    },
+    {
+      "capability": "calendar.create", "call": "FormSource.invoke", "label": "event.cmd.calendar-create", "access": "write",
+      "params": [
+        { "path": "title", "type": "text", "label": "event.title", "required": true, "hint": "event.hint.calendar-title", "order": 1 },
+        { "path": "color", "type": "text", "label": "event.param.color", "hint": "event.hint.color", "order": 2 }
+      ],
+      "help": { "topic": "calendar-create", "text": { "en": "Create a calendar of your own: a title and, optionally, a colour. It also works when you have no calendar yet. New appointments go to it when you name its id as the parameter calendar of event.create. The answer is the id of the new calendar (urn:uuid:...) and the word calendar-created.", "de": "Legt einen eigenen Kalender an: ein Titel und wahlweise eine Farbe. Das geht auch, wenn du noch keinen Kalender hast. Neue Termine landen darin, wenn du seine Id als Parameter calendar bei event.create nennst. Die Antwort ist die Id des neuen Kalenders (urn:uuid:...) und das Wort calendar-created." } }
+    },
+    {
+      "capability": "calendar.list", "call": "FormSource.invoke", "label": "event.cmd.calendar-list", "access": "read",
+      "params": [
+        { "path": "trash", "type": "text", "label": "event.param.trash", "hint": "event.hint.trash", "order": 1 },
+        { "path": "cursor", "type": "text", "label": "event.param.cursor", "hint": "event.hint.cursor", "order": 2 },
+        { "path": "limit", "type": "number", "label": "event.param.limit", "min": 1, "max": 500, "hint": "event.hint.limit", "order": 3 }
+      ],
+      "help": { "topic": "calendar-list", "text": { "en": "List your calendars, one page at a time. Optional: trash = exclude (the default), include or only, cursor (the next page) and limit (1 to 500). The answer is calendar-list:<n> for the calendars on the page, with :more when another page follows; then the record is the cursor of the next page.", "de": "Listet deine Kalender seitenweise auf. Wahlweise: trash = exclude (Standard), include oder only, cursor (nächste Seite) und limit (1 bis 500). Die Antwort ist calendar-list:<n> für die Kalender der Seite, mit :more, wenn eine weitere Seite folgt; dann ist der Datensatz der Cursor der nächsten Seite." } }
     }
   ]
 }
