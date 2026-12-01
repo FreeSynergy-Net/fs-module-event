@@ -2,6 +2,8 @@
 //!
 //! Pattern: Adapter – the typed `When` and `Location` of the port as plain wall times and back.
 
+#![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
+
 use chrono::{Duration, NaiveDateTime};
 
 use crate::wall::wall_after;
