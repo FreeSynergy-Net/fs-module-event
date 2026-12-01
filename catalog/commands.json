@@ -86,6 +86,22 @@
         { "path": "limit", "type": "number", "label": "event.param.limit", "min": 1, "max": 500, "hint": "event.hint.limit", "order": 3 }
       ],
       "help": { "topic": "calendar-list", "text": { "en": "List your calendars, one page at a time. Optional: trash = exclude (the default), include or only, cursor (the next page) and limit (1 to 500). The answer is calendar-list:<n> for the calendars on the page, with :more when another page follows; then the record is the cursor of the next page.", "de": "Listet deine Kalender seitenweise auf. Wahlweise: trash = exclude (Standard), include oder only, cursor (nächste Seite) und limit (1 bis 500). Die Antwort ist calendar-list:<n> für die Kalender der Seite, mit :more, wenn eine weitere Seite folgt; dann ist der Datensatz der Cursor der nächsten Seite." } }
+    },
+    {
+      "capability": "calendar.rename", "call": "FormSource.invoke", "label": "event.cmd.calendar-rename", "access": "write", "one_of": [["id", "record"]],
+      "params": [
+        { "path": "id", "type": "text", "label": "event.param.calendar-id", "hint": "event.hint.calendar-id", "order": 1 },
+        { "path": "title", "type": "text", "label": "event.title", "hint": "event.hint.calendar-rename-title", "order": 2 },
+        { "path": "color", "type": "text", "label": "event.param.color", "hint": "event.hint.calendar-rename-color", "order": 3 }
+      ],
+      "help": { "topic": "calendar-rename", "text": { "en": "Change a calendar: the title and/or the colour that are given are set, the other stays. An empty colour removes it; a title cannot be empty. At least one of the two is needed. The answer is the id of the calendar and the word calendar-renamed.", "de": "Ändert einen Kalender: der Titel und/oder die Farbe, die genannt sind, werden gesetzt, das andere bleibt. Eine leere Farbe entfernt sie; ein Titel darf nicht leer sein. Mindestens eines von beiden ist nötig. Die Antwort ist die Id des Kalenders und das Wort calendar-renamed." } }
+    },
+    {
+      "capability": "calendar.delete", "call": "FormSource.invoke", "label": "event.cmd.calendar-delete", "access": "delete", "question": "event.ask.calendar-delete", "one_of": [["id", "record"]],
+      "params": [
+        { "path": "id", "type": "text", "label": "event.param.calendar-id", "hint": "event.hint.calendar-delete-id", "order": 1 }
+      ],
+      "help": { "topic": "calendar-delete", "text": { "en": "Delete a calendar with all its appointments (they go into the trash together). It cannot be taken back from here yet, so you are asked every time. Your own calendar, the one new appointments go to, cannot be deleted (refused with forbidden).", "de": "Löscht einen Kalender samt allen seinen Terminen (sie kommen zusammen in den Papierkorb). Von hier aus lässt er sich noch nicht zurückholen, du wirst deshalb jedes Mal gefragt. Dein eigener Kalender, in den neue Termine gehen, lässt sich nicht löschen (wird mit forbidden abgelehnt)." } }
     }
   ]
 }

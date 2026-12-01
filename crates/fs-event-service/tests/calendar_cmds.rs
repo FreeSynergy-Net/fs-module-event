@@ -158,3 +158,127 @@ async fn the_calendars_are_rows_with_name_and_order_and_an_unknown_scope_is_refu
         );
     });
 }
+
+async fn calendar_names(s: &form_source::Client, scope: &'static str) -> Vec<String> {
+    let rows = page_with(s, "rows@1.0.0", scope, "", 100)
+        .await
+        .unwrap()
+        .rows;
+    rows.iter().map(|r| field(r, "name").to_owned()).collect()
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn rename_sets_the_given_fields_only_and_refuses_empty_or_unknown() {
+    connected!(s, {
+        let work = invoke(
+            s,
+            "calendar.create",
+            "",
+            &[("title", "Work"), ("color", "#3366cc")],
+        )
+        .await
+        .record;
+        let done = invoke(s, "calendar.rename", &work, &[("title", " Job ")]).await;
+        assert!(!done.failed, "{done:?}");
+        assert_eq!(
+            (done.record.as_str(), done.text.as_str()),
+            (work.as_str(), "calendar-renamed")
+        );
+        assert_eq!(calendar_names(s, "calendars").await, ["Calendar", "Job"]);
+        let by_id = invoke(s, "calendar.rename", "", &[("id", &work), ("color", "")]).await;
+        assert!(
+            !by_id.failed,
+            "id works as the record, an empty colour is allowed: {by_id:?}"
+        );
+        for (record, args, kind) in [
+            (work.as_str(), vec![], "form-source-bad-arguments"),
+            (
+                work.as_str(),
+                vec![("title", "  ")],
+                "form-source-bad-arguments",
+            ),
+            (
+                work.as_str(),
+                vec![("nope", "1")],
+                "form-source-bad-arguments",
+            ),
+            ("", vec![("title", "A")], "form-source-bad-arguments"),
+            (
+                "urn:uuid:00000000-0000-4000-8000-000000000000",
+                vec![("title", "A")],
+                "form-source-unknown-record",
+            ),
+        ] {
+            let bad = invoke(s, "calendar.rename", record, &args).await;
+            assert_eq!(bad.kind, kind, "{record} {args:?}: {bad:?}");
+        }
+        assert_eq!(
+            calendar_names(s, "calendars").await,
+            ["Calendar", "Job"],
+            "a refusal writes nothing"
+        );
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn delete_trashes_the_calendar_and_its_events_but_never_the_own_calendar() {
+    connected!(s, {
+        let own = page_with(s, "rows@1.0.0", "calendars", "", 100)
+            .await
+            .unwrap()
+            .rows[0]
+            .0
+            .clone();
+        let work = invoke(s, "calendar.create", "", &[("title", "Work")])
+            .await
+            .record;
+        let meet = event(s, &[("calendar", &work)]).await.record;
+        let kept = event(s, &[]).await.record;
+        let refused = invoke(s, "calendar.delete", &own, &[]).await;
+        assert_eq!(
+            refused.kind, "form-source-forbidden",
+            "the own calendar stays: {refused:?}"
+        );
+        assert_eq!(calendar_names(s, "calendars").await.len(), 2);
+        let gone = invoke(s, "calendar.delete", &work, &[]).await;
+        assert!(!gone.failed && gone.text == "calendar-deleted", "{gone:?}");
+        assert_eq!(calendar_names(s, "calendars").await, ["Calendar"]);
+        assert_eq!(calendar_names(s, "calendars?trash=only").await, ["Work"]);
+        let ids: Vec<String> = page_with(s, BARS, "all", "", 100)
+            .await
+            .unwrap()
+            .rows
+            .iter()
+            .map(|r| r.0.clone())
+            .collect();
+        assert!(
+            ids.contains(&kept) && !ids.contains(&meet),
+            "its event went with it: {ids:?}"
+        );
+        for again in [&work, "urn:uuid:00000000-0000-4000-8000-000000000000"] {
+            let bad = invoke(s, "calendar.delete", again, &[]).await;
+            assert_eq!(bad.kind, "form-source-unknown-record", "{again}: {bad:?}");
+        }
+        let into_it = event(s, &[("calendar", &work)]).await;
+        assert!(
+            into_it.failed,
+            "no new appointment into a trashed calendar: {into_it:?}"
+        );
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn the_rows_offer_rename_everywhere_and_delete_except_for_the_own_calendar() {
+    connected!(s, {
+        invoke(s, "calendar.create", "", &[("title", "Work")]).await;
+        let shown = page_with(s, "rows@1.0.0", "calendars", "", 100)
+            .await
+            .unwrap();
+        let offers: Vec<&Vec<String>> = shown.rows.iter().map(|r| &r.1).collect();
+        assert_eq!(offers[0], &["calendar.rename".to_owned()], "own: no delete");
+        assert_eq!(
+            offers[1],
+            &["calendar.rename".to_owned(), "calendar.delete".to_owned()]
+        );
+    });
+}

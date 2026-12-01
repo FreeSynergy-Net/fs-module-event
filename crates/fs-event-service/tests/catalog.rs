@@ -8,8 +8,8 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use fs_event_service::{
-    CALENDAR_CREATE_ARGS, CALENDAR_LIST_ARGS, CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS,
-    read_type_catalog, type_catalog_bytes,
+    CALENDAR_CREATE_ARGS, CALENDAR_DELETE_ARGS, CALENDAR_LIST_ARGS, CALENDAR_RENAME_ARGS,
+    CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
 };
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
@@ -95,6 +95,8 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
         "event.search",
         "calendar.create",
         "calendar.list",
+        "calendar.rename",
+        "calendar.delete",
     ];
     assert_eq!(unknown, pending, "pending");
     assert_eq!(
@@ -122,6 +124,8 @@ fn the_argument_lists_are_the_parameters_of_the_file() {
     assert_eq!(names("event.delete"), DELETE_ARGS);
     assert_eq!(names("calendar.create"), CALENDAR_CREATE_ARGS);
     assert_eq!(names("calendar.list"), CALENDAR_LIST_ARGS);
+    assert_eq!(names("calendar.rename"), CALENDAR_RENAME_ARGS);
+    assert_eq!(names("calendar.delete"), CALENDAR_DELETE_ARGS);
 }
 
 fn file() -> PathBuf {

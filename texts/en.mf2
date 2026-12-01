@@ -62,3 +62,11 @@ event.param.color = Colour
 event.hint.calendar = Id of the calendar (urn:uuid:...; empty = your own calendar)
 event.hint.calendar-title = Name of the calendar
 event.hint.color = Colour of the calendar, e.g. #3366cc (optional)
+event.cmd.calendar-rename = Rename calendar
+event.cmd.calendar-delete = Delete calendar
+event.param.calendar-id = Calendar ID
+event.hint.calendar-id = Id of the calendar (urn:uuid:...)
+event.hint.calendar-rename-title = New name (empty = leave it)
+event.hint.calendar-rename-color = New colour, e.g. #3366cc (empty = remove it; leave out = keep it)
+event.hint.calendar-delete-id = Id of the calendar to delete (urn:uuid:...; not your own calendar)
+event.ask.calendar-delete = Delete the calendar “{$name}” with all its appointments?

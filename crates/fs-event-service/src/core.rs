@@ -19,6 +19,7 @@ use fs_interfaces::module::{
 };
 
 use crate::calendar_cmds::{COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_LIST};
+use crate::calendar_edit::{COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_RENAME};
 use crate::errors::refusal_of;
 use crate::forms::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_SEARCH, COMMAND_UPDATE,
@@ -223,6 +224,8 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
             COMMAND_SEARCH => self.search(&c).await,
             COMMAND_CALENDAR_CREATE => self.create_calendar(&c).await,
             COMMAND_CALENDAR_LIST => self.list_calendars(&c).await,
+            COMMAND_CALENDAR_RENAME => self.rename_calendar(&c).await,
+            COMMAND_CALENDAR_DELETE => self.delete_calendar_cmd(&c).await,
             other => Err(refuse(
                 "unknown-command",
                 404,

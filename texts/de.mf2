@@ -62,3 +62,11 @@ event.param.color = Farbe
 event.hint.calendar = Id des Kalenders (urn:uuid:...; leer = dein eigener Kalender)
 event.hint.calendar-title = Name des Kalenders
 event.hint.color = Farbe des Kalenders, z. B. #3366cc (wahlweise)
+event.cmd.calendar-rename = Kalender umbenennen
+event.cmd.calendar-delete = Kalender löschen
+event.param.calendar-id = Kalender-ID
+event.hint.calendar-id = Id des Kalenders (urn:uuid:...)
+event.hint.calendar-rename-title = Neuer Name (leer = lassen)
+event.hint.calendar-rename-color = Neue Farbe, z. B. #3366cc (leer = entfernen; weglassen = behalten)
+event.hint.calendar-delete-id = Id des Kalenders, der gelöscht wird (urn:uuid:...; nicht dein eigener)
+event.ask.calendar-delete = Kalender „{$name}“ samt allen Terminen wirklich löschen?

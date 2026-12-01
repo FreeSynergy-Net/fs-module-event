@@ -19,6 +19,7 @@ mod args_parts;
 mod beat;
 mod calendar;
 mod calendar_cmds;
+mod calendar_edit;
 mod catalog_file;
 mod commands;
 mod core;
@@ -40,6 +41,9 @@ pub use beat::{Beating, start_beat};
 pub use calendar::{OWN_CALENDAR, ensure_own_calendar};
 pub use calendar_cmds::{
     CALENDAR_CREATE_ARGS, CALENDAR_LIST_ARGS, COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_LIST,
+};
+pub use calendar_edit::{
+    CALENDAR_DELETE_ARGS, CALENDAR_RENAME_ARGS, COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_RENAME,
 };
 pub use catalog_file::{read_type_catalog, type_catalog_bytes, type_registry};
 pub use core::EventCore;

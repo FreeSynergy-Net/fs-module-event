@@ -6,7 +6,7 @@ exchange as iCalendar and JSCalendar (through `fs-jscalendar`).
 
 **Status: working version, not for end users.** The core is lifted from the pilot repository `fs-calendars` (crate `fs-calendars-local`,
 with its tests); the test providers and sample data now come from `fs-events`. The service (`fs-event-service`) with its form source,
-catalog and commands is in (E2). Commands: `event.create`, `event.update`, `event.delete`, and (0.1.0) the reads `event.get`, `event.list`, `event.search`, and the calendar commands `calendar.create`, `calendar.list` (and the parameter `calendar` of `event.create`).
+catalog and commands is in (E2). Commands: `event.create`, `event.update`, `event.delete`, and (0.1.0) the reads `event.get`, `event.list`, `event.search`, and the calendar commands `calendar.create`, `calendar.list`, `calendar.rename`, `calendar.delete` (and the parameter `calendar` of `event.create`).
 
 **Package and start (E3):** `metainfo.xml` says what the package offers and needs (`fs:provides` `event@0.1.0`, `fs:needs` `person@~0.1.0`;
 the command capability `events` is declared in `catalog/commands.json`). `.github/workflows/release.yml` is a caller of fs-release and
@@ -34,7 +34,7 @@ FreeSynergy-Modul `event`: die eine Quelle der Wahrheit für Termine (JSCalendar
 Austausch als iCalendar und JSCalendar (über `fs-jscalendar`).
 
 Arbeitsversion, nicht für Endnutzer. Der Kern stammt aus dem Pilot-Repo `fs-calendars` (mit seinen Tests); Testanbieter und
-Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befehle stehen (E2). Befehle: `event.create`, `event.update`, `event.delete` und (0.1.0) die Lese-Befehle `event.get`, `event.list`, `event.search` und die Kalender-Befehle `calendar.create`, `calendar.list` (und der Parameter `calendar` bei `event.create`).
+Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befehle stehen (E2). Befehle: `event.create`, `event.update`, `event.delete` und (0.1.0) die Lese-Befehle `event.get`, `event.list`, `event.search` und die Kalender-Befehle `calendar.create`, `calendar.list`, `calendar.rename`, `calendar.delete` (und der Parameter `calendar` bei `event.create`).
 
 **Paket und Start (E3):** `metainfo.xml` sagt, was das Paket anbietet und braucht (`fs:provides` `event@0.1.0`, `fs:needs`
 `person@~0.1.0`; die Befehls-Fähigkeit `events` steht in `catalog/commands.json`). `.github/workflows/release.yml` ruft fs-release auf und

@@ -15,6 +15,7 @@ use fs_events::draft::{Appointments, ObjectId};
 use fs_interfaces::module::{Applied, Invocation, Page, PageQuery, RecordView, Refusal, Value};
 
 use crate::args::{bad, collect};
+use crate::calendar_edit::{COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_RENAME};
 use crate::core::EventCore;
 use crate::errors::{no_expect, refusal_of};
 use crate::forms::{PAGE_MAX, SCOPE_CALENDARS, refuse};
@@ -138,6 +139,12 @@ impl<A: Appointments + 'static> EventCore<A> {
                     Value::new("name", &c.name),
                     Value::new("order", &(i + 1).to_string()),
                 ];
+                if !self.is_sample() {
+                    r.may = vec![COMMAND_CALENDAR_RENAME.to_owned()];
+                    if c.id != self.calendar {
+                        r.may.push(COMMAND_CALENDAR_DELETE.to_owned());
+                    }
+                }
                 r
             })
             .collect();
