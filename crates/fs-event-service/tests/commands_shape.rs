@@ -64,6 +64,8 @@ fn the_commands_are_what_the_host_reads() {
             "event.search Some(\"event.cmd.search\") Some(Read) Set None [] [text:Art(Text):true:-:1 from:Art(Time):false:event.group.when:2 to:Art(Time):false:event.group.when:3 trash:Art(Text):false:-:4 cursor:Art(Text):false:-:5 limit:Art(Number):false:-:6]",
             "calendar.create Some(\"event.cmd.calendar-create\") Some(Write) Set None [] [title:Art(Text):true:-:1 color:Art(Text):false:-:2]",
             "calendar.list Some(\"event.cmd.calendar-list\") Some(Read) Set None [] [trash:Art(Text):false:-:1 cursor:Art(Text):false:-:2 limit:Art(Number):false:-:3]",
+            "calendar.rename Some(\"event.cmd.calendar-rename\") Some(Write) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1 title:Art(Text):false:-:2 color:Art(Text):false:-:3]",
+            "calendar.delete Some(\"event.cmd.calendar-delete\") Some(Delete) Record None [[\"id\", \"record\"]] [id:Art(Text):false:-:1]",
         ]
     );
     assert_eq!(read[2].access, Some(Access::Delete));
