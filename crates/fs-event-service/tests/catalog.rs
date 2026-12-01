@@ -79,9 +79,6 @@ fn the_forms_agree_with_forms_txt() {
     }
 }
 
-/// The read commands whose keys fs-interfaces does not know yet (see the test below).
-const PENDING_CAPABILITY_KEYS: [&str; 3] = ["event.get", "event.list", "event.search"];
-
 #[test]
 fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert!(
@@ -91,12 +88,11 @@ fn the_capability_is_on_the_list_and_the_level_is_the_contracts() {
     assert_eq!(json(COMMANDS)["provides"][0], "events");
     // The capability keys `event.create`, `event.update`, `event.delete` are on the list of fs-interfaces (schema/capabilities.txt): the host knows them all.
     let unknown: Vec<String> = keys().into_iter().filter(|k| !is_known(k)).collect();
-    // Card: `event.get`, `event.list`, `event.search` are not on the list of fs-interfaces 0.4.0 yet (an append of `schema/capabilities.txt`
-    // is a change of THAT repo: fs-interfaces 0.4.1). Until then the host would refuse the module with `command-capability-unknown`;
-    // this test says exactly those three, and goes red when they are known (then PENDING goes, the line below becomes plain).
+    // Card: the three reads are not on the list of fs-interfaces 0.4.0 yet (a change of THAT repo, 0.4.1); red when they are known.
     assert_eq!(
-        unknown, PENDING_CAPABILITY_KEYS,
-        "keys unknown to the host (an empty list when fs-interfaces knows the three reads: then remove PENDING_CAPABILITY_KEYS)"
+        unknown,
+        ["event.get", "event.list", "event.search"],
+        "pending"
     );
     assert_eq!(
         json(COMMANDS)["form_source_level"].as_u64(),
