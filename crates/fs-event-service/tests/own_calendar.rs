@@ -65,12 +65,12 @@ async fn renaming_the_own_calendar_keeps_it_the_own_one_and_the_delete_stays_for
         .create_calendar("Mitte", None, None, None)
         .await
         .unwrap();
-    let patch = CalendarPatch {
+    let rename = CalendarPatch {
         name: Some("Zzz".to_owned()),
         ..CalendarPatch::default()
     };
     first
-        .update_calendar(own.id, own.revision, patch)
+        .update_calendar(own.id, own.revision, rename)
         .await
         .unwrap();
     drop(first);
