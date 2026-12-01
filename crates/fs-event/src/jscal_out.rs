@@ -217,20 +217,8 @@ pub fn event_json(
     if !ps.is_empty() {
         o.insert("participants".into(), Value::Object(ps));
     }
-    let mut alerts = Map::new();
-    for x in &a.alerts {
-        if let Some(v) = crate::jscal_parts::alert_json(x) {
-            alerts.insert(x.key.clone(), v);
-        } else {
-            losses.push(Loss {
-                uid: Some(a.uid.clone()),
-                field: format!("alerts/{}", x.key),
-                reason: "the trigger is of a newer kind: left out of the file".into(),
-            });
-        }
-    }
-    if !alerts.is_empty() {
-        o.insert("alerts".into(), Value::Object(alerts));
+    if let Some(alerts) = crate::jscal_parts::alerts_json(a, losses) {
+        o.insert("alerts".into(), alerts);
     }
     if a.use_default_alerts {
         o.insert("useDefaultAlerts".into(), json!(true));

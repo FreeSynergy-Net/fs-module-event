@@ -148,13 +148,21 @@ async fn parts_that_are_not_stored_yet_are_refused_never_dropped() {
         f.p.delete(a.id, a.revision, this).await,
         Err(Error::Invalid(_))
     ));
+    // the search is offered now (0.1.0): the text of "ok" (made above) is found, an empty text is refused, never "everything"
+    let found = f.p.search("OK", None, 5).await.unwrap();
+    assert_eq!(found.items.len(), 1, "the search ignores capital letters");
+    assert_eq!(found.items[0].id, a.id);
     assert!(
-        matches!(
-            f.p.search("x", None, 5).await,
-            Err(Error::Unsupported { .. })
-        ),
-        "not offered in this slice"
+        f.p.search("no such words", None, 5)
+            .await
+            .unwrap()
+            .items
+            .is_empty()
     );
+    assert!(matches!(
+        f.p.search("  ", None, 5).await,
+        Err(Error::Invalid(_))
+    ));
 }
 
 #[tokio::test]

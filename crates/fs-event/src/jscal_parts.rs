@@ -166,3 +166,21 @@ pub fn alert_json(a: &Alert) -> Option<Value> {
     };
     Some(json!({"@type": "Alert", "trigger": trigger, "action": word(&ALERT_ACTION, a.action)}))
 }
+
+/// The `alerts` member of an event: `None` without an alert; an alert whose trigger this version does not know is a loss entry.
+#[must_use]
+pub fn alerts_json(a: &fs_events::draft::Appointment, losses: &mut Vec<Loss>) -> Option<Value> {
+    let mut alerts = serde_json::Map::new();
+    for x in &a.alerts {
+        if let Some(v) = alert_json(x) {
+            alerts.insert(x.key.clone(), v);
+        } else {
+            losses.push(Loss {
+                uid: Some(a.uid.clone()),
+                field: format!("alerts/{}", x.key),
+                reason: "the trigger is of a newer kind: left out of the file".into(),
+            });
+        }
+    }
+    (!alerts.is_empty()).then_some(Value::Object(alerts))
+}

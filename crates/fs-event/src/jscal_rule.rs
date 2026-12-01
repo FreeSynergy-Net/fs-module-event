@@ -185,14 +185,13 @@ pub fn rule_to_json(r: &RecurrenceRule) -> Value {
         o.insert("bySetPosition".into(), json!(r.by_set_position));
     }
     match r.end {
-        RuleEnd::Never => {}
         RuleEnd::Count(n) => {
             o.insert("count".into(), json!(n));
         }
         RuleEnd::Until(l) => {
             o.insert("until".into(), json!(l.canonical()));
         }
-        // An end of a later fs-jscalendar that this version does not know is left out (card: a loss entry).
+        // `Never`, or an end of a later fs-jscalendar that this version does not know: nothing is written (card: a loss entry).
         _ => {}
     }
     Value::Object(o)

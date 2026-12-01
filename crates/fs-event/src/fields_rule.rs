@@ -41,7 +41,6 @@ pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) {
         Val::Text(word(&DAYS, r.first_day_of_week).to_owned()),
     );
     match r.end {
-        RuleEnd::Never => {}
         RuleEnd::Count(n) => put(f, "rule.count", key, int(n)),
         RuleEnd::Until(l) => put(f, "rule.until", key, Val::Local(l)),
         _ => {}
