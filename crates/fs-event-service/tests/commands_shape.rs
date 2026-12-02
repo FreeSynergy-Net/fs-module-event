@@ -74,3 +74,18 @@ fn the_commands_are_what_the_host_reads() {
         "delete has no revert: the host asks every time"
     );
 }
+
+/// Only the parameter `calendar` of `event.create` is bound to the page context (`calendars`); every other parameter has none.
+#[test]
+fn only_the_calendar_of_event_create_is_bound_to_the_page_context() {
+    let read = read_commands(COMMANDS, |_| CommandKind::Record).unwrap();
+    let mut bound = Vec::new();
+    for c in &read {
+        for p in &c.params {
+            if let Some(ctx) = p.context.as_deref() {
+                bound.push((c.key.as_str(), p.name.as_str(), ctx));
+            }
+        }
+    }
+    assert_eq!(bound, [("event.create", "calendar", "calendars")]);
+}
