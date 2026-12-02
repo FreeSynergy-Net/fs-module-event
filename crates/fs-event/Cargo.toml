@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 # The port (trait Appointments, draft types, zone helpers, sample data, conformance rules): fs-interfaces 0.4.
-fs-events = { version = "0.4", registry = "freesynergy" }
+fs-events = { version = "0.5", registry = "freesynergy" }
 # The raised v5 layer (store, ids, envelope, log, original, purge), pinned to the tagged fs-objects.
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
 fs-types = { version = "0.1", registry = "freesynergy" }
