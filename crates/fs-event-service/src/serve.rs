@@ -1,7 +1,8 @@
 //! `fs-event-service serve`: the options, the data folder, the store, the serving.
 //!
-//! Pattern: Template method over fs-rpc `run_until_signal_callers` – registers the signals, binds the socket (a second server on the
-//! same socket does not start: it is served by somebody else, so one service per person), opens the store, serves until a signal or
+//! Pattern: Template method over fs-rpc `run_until_signal_serving` – registers the signals, binds the socket (a second server on the
+//! same socket does not start: it is served by somebody else, so one service per person), starts the heartbeat
+//! (`Serving::with_heartbeat`), opens the store, serves until a signal or
 //! `Control.stop`. The data lives in `$XDG_DATA_HOME/freesynergy/modules/event/` (0700). Returns the exit code. Without the person
 //! "me" of the module person the service does not start (it waits a while, then says so in one line).
 
@@ -14,11 +15,11 @@ use fs_event::{Clock, LocalAppointments};
 use fs_events::draft::Appointments;
 use fs_interfaces::owner::LocalOwner;
 use fs_rpc::{
-    ServerIdentity, ServerOptions, default_data_dir, prepare_data_dir, run_until_signal_callers,
+    ServerIdentity, ServerOptions, Serving, default_data_dir, prepare_data_dir,
+    run_until_signal_serving,
 };
 use fs_types::PersonRef;
 
-use crate::beat::{Beating, start_beat};
 use crate::calendar::ensure_own_calendar;
 use crate::core::EventCore;
 use crate::errors::refusal_of;
@@ -104,15 +105,15 @@ pub fn serve_waiting(
         }
     };
     let (socket, data) = (options.socket, options.data);
-    let beat_socket = socket.clone();
-    let identity = ServerIdentity::new(NAME, env!("CARGO_PKG_VERSION"));
+    // The heartbeat starts right after the bind, before the store is opened (fs-rpc `Serving::with_heartbeat`), on every system.
+    let serving =
+        Serving::new(ServerIdentity::new(NAME, env!("CARGO_PKG_VERSION"))).with_heartbeat();
     let served = if sample {
-        run_until_signal_callers(&socket, identity, || async move {
-            let beat = start_beat(&beat_socket)?;
+        run_until_signal_serving(&socket, serving, || async move {
             let sample = fs_events::sample();
             let me = sample.calendars[0].owner.clone();
             let fixed = FixedZone(fs_events::zone::iana("Europe/Berlin"));
-            start(Arc::new(sample.fake()), me, Box::new(fixed), true, beat).await
+            start(Arc::new(sample.fake()), me, Box::new(fixed), true).await
         })
     } else {
         // Without a "me" the service does not start: no anonymous owner, no placeholder. The module person makes "me" at its first start.
@@ -123,8 +124,7 @@ pub fn serve_waiting(
                 return 1;
             }
         };
-        run_until_signal_callers(&socket, identity, || async move {
-            let beat = start_beat(&beat_socket)?;
+        run_until_signal_serving(&socket, serving, || async move {
             let data = prepare_data_dir(&data)?;
             let file = data.join("objects.db");
             let path = file
@@ -133,7 +133,7 @@ pub fn serve_waiting(
             let store = LocalAppointments::open(path, me.clone(), Clock::system())
                 .await
                 .map_err(|e| io::Error::other(refusal_of(&e).detail))?;
-            start(Arc::new(store), me, Box::new(SystemZone), false, beat).await
+            start(Arc::new(store), me, Box::new(SystemZone), false).await
         })
     };
     match served {
@@ -156,7 +156,6 @@ async fn start<A: Appointments + 'static>(
     me: PersonRef,
     zone: Box<dyn DefaultZone>,
     sample: bool,
-    beat: Beating,
 ) -> io::Result<EventService<A>> {
     let log = |m: &str| eprintln!("{NAME}: {m}");
     let known = match zone.zone() {
@@ -178,7 +177,7 @@ async fn start<A: Appointments + 'static>(
         core = core.as_sample();
     }
     let service = EventService::new(core, me, |why| log_dropped(&format!("{why:?}")));
-    Ok(service.keeping(beat))
+    Ok(service)
 }
 
 fn log_dropped(why: &str) {

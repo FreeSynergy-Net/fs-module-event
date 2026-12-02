@@ -17,11 +17,11 @@ name = "fs-event-service"
 path = "src/main.rs"
 
 [dependencies]
-fs-event = { path = "../fs-event", version = "0.1.1", registry = "freesynergy" }
+fs-event = { path = "../fs-event", version = "0.1.2", registry = "freesynergy" }
 # The port and the sample (FakeAppointments) of fs-interfaces.
 fs-events = { version = "0.5", registry = "freesynergy" }
 fs-interfaces = { version = "0.5", registry = "freesynergy" }
-fs-rpc = { version = "0.3", registry = "freesynergy" }
+fs-rpc = { version = "0.3.1", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
 fs-types = { version = "0.1", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as planning does).

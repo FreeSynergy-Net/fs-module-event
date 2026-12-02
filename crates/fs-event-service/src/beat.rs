@@ -1,55 +1,25 @@
-//! The heartbeat of the service (ADR 0104, a duty of every module service).
+//! The heartbeat of the service (ADR 0104, a duty of every module service): kept for callers of 0.1.1, the work is in fs-rpc.
 //!
-//! Pattern: Active object + RAII (the heartbeat of fs-rpc) with a ticker as its companion; dropped together with the service.
-//! Started as the first thing once the socket is bound (before the store is opened, the slow part), ticked every second by the loop
-//! that serves, so a loop that stands still is told apart from a healthy one. fs-rpc has it on Unix only; elsewhere nothing is kept.
+//! Pattern: Facade (re-export) – the service no longer starts the heartbeat itself: `Serving::with_heartbeat()` of fs-rpc 0.3.1
+//! does, right after the socket is bound, on every system. `Beating` is the type of fs-rpc; `start_beat` stays as a deprecated
+//! one-liner so no caller breaks.
 
 use std::io;
 use std::path::Path;
 
-/// What keeps the heartbeat alive.
-#[cfg(unix)]
-pub struct Beating {
-    beat: std::rc::Rc<fs_rpc::Heartbeat>,
-    ticker: tokio::task::JoinHandle<()>,
-}
-
-/// Without a heartbeat (not Unix): nothing is kept.
-#[cfg(not(unix))]
-pub struct Beating;
+pub use fs_rpc::Beating;
 
 /// Start the heartbeat next to `socket`.
 ///
 /// # Errors
-/// The heartbeat cannot start (the service then does not either).
-#[cfg(unix)]
-pub fn start_beat(socket: &Path) -> io::Result<Beating> {
-    let beat = std::rc::Rc::new(fs_rpc::Heartbeat::start(socket)?);
-    let tick = beat.clone();
-    let ticker = tokio::task::spawn_local(async move {
-        let mut every = tokio::time::interval(std::time::Duration::from_secs(1));
-        loop {
-            every.tick().await;
-            tick.tick();
-        }
-    });
-    Ok(Beating { beat, ticker })
-}
-
-/// Without a heartbeat (not Unix).
+/// As for [`Beating::start`].
 ///
-/// # Errors
-/// Never.
-#[cfg(not(unix))]
-#[allow(clippy::unnecessary_wraps)] // the same signature as on Unix
-pub fn start_beat(_: &Path) -> io::Result<Beating> {
-    Ok(Beating)
-}
-
-#[cfg(unix)]
-impl Drop for Beating {
-    fn drop(&mut self) {
-        self.ticker.abort();
-        let _ = &self.beat;
-    }
+/// # Panics
+/// Not called on a `tokio::task::LocalSet`.
+#[deprecated(
+    since = "0.1.2",
+    note = "use `fs_rpc::Serving::with_heartbeat()` (the service does) or `fs_rpc::Beating::start`"
+)]
+pub fn start_beat(socket: &Path) -> io::Result<Beating> {
+    Beating::start(socket)
 }

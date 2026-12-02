@@ -37,6 +37,7 @@ mod wall;
 mod zone;
 
 pub use args::{CREATE_ARGS, DELETE_ARGS, EventArgs, UPDATE_ARGS};
+#[allow(deprecated)] // kept for callers of 0.1.1
 pub use beat::{Beating, start_beat};
 pub use calendar::{OWN_CALENDAR, ensure_own_calendar};
 pub use calendar_cmds::{

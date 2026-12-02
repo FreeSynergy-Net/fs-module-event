@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fs-event", "crates/fs-event-service"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-module-event"
 edition = "2024"
