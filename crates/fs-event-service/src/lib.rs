@@ -16,7 +16,6 @@
 
 mod args;
 mod args_parts;
-mod beat;
 mod calendar;
 mod calendar_cmds;
 mod calendar_edit;
@@ -37,7 +36,6 @@ mod wall;
 mod zone;
 
 pub use args::{CREATE_ARGS, DELETE_ARGS, EventArgs, UPDATE_ARGS};
-pub use beat::{Beating, start_beat};
 pub use calendar::{OWN_CALENDAR, ensure_own_calendar};
 pub use calendar_cmds::{
     CALENDAR_CREATE_ARGS, CALENDAR_LIST_ARGS, COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_LIST,
