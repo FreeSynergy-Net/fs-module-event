@@ -664,7 +664,7 @@ dependencies = [
 
 [[package]]
 name = "fs-event"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "fs-event-service"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "capnp",
@@ -805,9 +805,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "d4ffccc08dbd791eb3e4785a245836709463204167879e8f446a9b90bb63691c"
+checksum = "cf74232751d45c46baaf64e55b6f0d1b85c9f5d7e9851b07fbd6a335b16de229"
 dependencies = [
  "async-trait",
  "capnp",
@@ -832,9 +832,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "17cc4f7649014a3024af713ec0c9005f3179e7354250454e37be0a82e448e96d"
+checksum = "25bb3c65cf67fae8d27fad7614cc690d5597bfb72f14fe20c8d2194e4b91d388"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -849,9 +849,9 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.3.1"
+version = "0.4.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "330f2ed9dc4d9cf23c92d90a21175254240053f5f7ebeafa641bc79dd6944359"
+checksum = "88323b2ea5312ec8eb23416327c54b9a8d2def6081facbb63f41bac1b9ed7520"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -870,9 +870,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.3.1"
+version = "0.4.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "f963eb2ee3cf4546677d463c1fd62cae24f3df05e27264a5278ad2f37ec67cdf"
+checksum = "72966c1f0f2c21ce827799b0edc0194027cd0cf954b55e01b138ce8a2aa8a73f"
 dependencies = [
  "windows-sys 0.61.2",
 ]
