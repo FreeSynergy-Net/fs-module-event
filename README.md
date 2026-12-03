@@ -11,7 +11,7 @@ catalog and commands is in (E2). Commands: `event.create`, `event.update`, `even
 
 **Package and start (E3):** `metainfo.xml` says what the package offers and needs (`fs:provides` `event@0.1.0`, `fs:needs` `person@~0.1.0`;
 the command capability `events` is declared in `catalog/commands.json`). `.github/workflows/release.yml` is a caller of fs-release and
-builds ONE arch RPM `fs-module-event` (kind module, binary `fs-event-service`) from a version tag, the same as the module person. Version 0.1.2 (the heartbeat comes from fs-rpc 0.3.1 `Serving::with_heartbeat()`, on Windows too). An RPM comes only from a version tag built by the release CI. The service is started by the host on its socket `default_socket("event")`; the owner is the person
+builds ONE arch RPM `fs-module-event` (kind module, binary `fs-event-service`) from a version tag, the same as the module person. Version 0.2.0 (fs-rpc 0.4; the heartbeat comes from fs-rpc `Serving::with_heartbeat()`, on Windows too). An RPM comes only from a version tag built by the release CI. The service is started by the host on its socket `default_socket("event")`; the owner is the person
 "me", asked from the service of the module person (so person must be installed). There is no separate client crate: nothing but the host
 asks the service (person's `PersonServiceOwner` exists only because other modules need the owner). **Windows:** the heartbeat works there (test green on the Windows runner); no Windows package (MSI) is built yet, it follows once the MSI build is proven for this module.
 
@@ -39,7 +39,7 @@ Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befe
 
 **Paket und Start (E3):** `metainfo.xml` sagt, was das Paket anbietet und braucht (`fs:provides` `event@0.1.0`, `fs:needs`
 `person@~0.1.0`; die Befehls-Fähigkeit `events` steht in `catalog/commands.json`). `.github/workflows/release.yml` ruft fs-release auf und
-baut EIN Arch-RPM `fs-module-event` (Art module, Binary `fs-event-service`) aus einem Versions-Tag, wie beim Modul person. Version 0.1.2 (der Herzschlag kommt aus fs-rpc 0.3.1 `Serving::with_heartbeat()`, auch unter Windows). Ein RPM entsteht nur aus einem Versions-Tag, gebaut von der Release-CI. Der Host startet den Dienst auf seinem Socket `default_socket("event")`; der Eigentümer
+baut EIN Arch-RPM `fs-module-event` (Art module, Binary `fs-event-service`) aus einem Versions-Tag, wie beim Modul person. Version 0.2.0 (fs-rpc 0.4; der Herzschlag kommt aus fs-rpc `Serving::with_heartbeat()`, auch unter Windows). Ein RPM entsteht nur aus einem Versions-Tag, gebaut von der Release-CI. Der Host startet den Dienst auf seinem Socket `default_socket("event")`; der Eigentümer
 ist die Person „ich“ aus dem Dienst des Moduls person (person muss also installiert sein). Es gibt kein eigenes Client-Crate: nur der Host
 fragt den Dienst. **Windows:** der Herzschlag läuft dort (Test grün auf dem Windows-runner); ein Windows-Paket (MSI) wird noch nicht gebaut, es folgt, sobald der MSI-Bau an diesem module nachgewiesen ist.
 
