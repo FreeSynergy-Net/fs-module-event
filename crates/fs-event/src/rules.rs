@@ -119,11 +119,11 @@ pub async fn write_rules(
                 id_value(id),
                 boolean(excluded),
                 int(seq),
-                text(word(&FREQ, r.frequency)),
+                text(word(&FREQ, r.frequency)?),
                 int(i64::from(r.interval)),
                 opt_text(r.rscale.as_deref()),
-                text(word(&SKIPS, r.skip)),
-                text(word(&DAYS, r.first_day_of_week)),
+                text(word(&SKIPS, r.skip)?),
+                text(word(&DAYS, r.first_day_of_week)?),
                 count,
                 until,
             ],
@@ -245,13 +245,13 @@ pub async fn write_related(c: &Conn<'_>, id: ObjectId, related: &[Related]) -> R
     .await?;
     let mut seen = std::collections::BTreeSet::new();
     for r in related {
-        if seen.insert((r.uid.clone(), word(&RELATIONS, r.relation))) {
+        if seen.insert((r.uid.clone(), word(&RELATIONS, r.relation)?)) {
             c.insert(
                 &RELATED,
                 vec![
                     id_value(id),
                     text(&r.uid),
-                    text(word(&RELATIONS, r.relation)),
+                    text(word(&RELATIONS, r.relation)?),
                 ],
             )
             .await?;

@@ -49,7 +49,7 @@ impl LocalExchange {
                         Attendee::Location(r)
                     }
                 }
-                _ => {
+                other => {
                     let Ok(address) = ContactAddress::parse(addr) else {
                         losses.push(Loss {
                             uid: Some(uid.to_owned()),
@@ -58,6 +58,14 @@ impl LocalExchange {
                         });
                         continue;
                     };
+                    // A missing kind arrives here as `individual`. A foreign word is still a person, but never silently.
+                    if !matches!(other, "individual" | "group") {
+                        losses.push(Loss {
+                            uid: Some(uid.to_owned()),
+                            field: format!("participants/{}/kind", p.key),
+                            reason: "unknown kind of participant: taken as a person".into(),
+                        });
+                    }
                     // The first hit of the directory is the person; an unknown address is a proposal in ONE batch of
                     // this import (origin = the file). A failure of the directory (also `Forbidden` for an AI)
                     // aborts the whole import: never silently an unknown address, never an import without people.

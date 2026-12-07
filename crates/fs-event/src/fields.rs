@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use fs_events::draft::{
     Alert, Appointment, AppointmentPatch, Attendee, FieldChange, Location, OverrideChange,
-    Participant, Recurrence, Trigger, Value as Val, When,
+    Participant, Recurrence, Result, Trigger, Value as Val, When,
 };
 
 use crate::words::{
@@ -25,8 +25,7 @@ fn text(s: &str) -> Val {
 }
 
 /// Every stored field of an appointment (not `updated`, which is a stamp).
-#[must_use]
-pub fn flatten(a: &Appointment) -> Flat {
+pub fn flatten(a: &Appointment) -> Result<Flat> {
     let mut f = Flat::new();
     put(&mut f, "title", None, text(&a.title));
     put(&mut f, "description", None, text(&a.description));
@@ -34,7 +33,7 @@ pub fn flatten(a: &Appointment) -> Flat {
         &mut f,
         "description_type",
         None,
-        text(word(&TEXT_TYPE, a.description_type)),
+        text(word(&TEXT_TYPE, a.description_type)?),
     );
     if let Some(l) = &a.locale {
         put(&mut f, "locale", None, text(l));
@@ -42,14 +41,14 @@ pub fn flatten(a: &Appointment) -> Flat {
     if let Some(c) = &a.color {
         put(&mut f, "color", None, text(c));
     }
-    put(&mut f, "status", None, text(word(&STATUS, a.status)));
+    put(&mut f, "status", None, text(word(&STATUS, a.status)?));
     put(
         &mut f,
         "free_busy",
         None,
-        text(word(&FREE_BUSY, a.free_busy)),
+        text(word(&FREE_BUSY, a.free_busy)?),
     );
-    put(&mut f, "privacy", None, text(word(&PRIVACY, a.privacy)));
+    put(&mut f, "privacy", None, text(word(&PRIVACY, a.privacy)?));
     put(&mut f, "priority", None, Val::Int(i64::from(a.priority)));
     put(&mut f, "sequence", None, Val::Int(i64::from(a.sequence)));
     for (n, v) in [
@@ -70,10 +69,12 @@ pub fn flatten(a: &Appointment) -> Flat {
     for l in &a.locations {
         put(&mut f, "location.name", Some(&l.key), text(&l.name));
     }
-    a.participants.iter().for_each(|p| participant(&mut f, p));
-    a.alerts.iter().for_each(|x| alert(&mut f, x));
+    a.participants
+        .iter()
+        .try_for_each(|p| participant(&mut f, p))?;
+    a.alerts.iter().try_for_each(|x| alert(&mut f, x))?;
     for (ex, rules) in [("r", &a.recurrence), ("x", &a.excluded_recurrence)] {
-        rules.iter().enumerate().for_each(|(i, r)| match r {
+        rules.iter().enumerate().try_for_each(|(i, r)| match r {
             Recurrence::Rule(r) => crate::fields_rule::rule(&mut f, &format!("{ex}{i}"), r),
             Recurrence::Original(rrule) => {
                 put(
@@ -82,20 +83,17 @@ pub fn flatten(a: &Appointment) -> Flat {
                     Some(&format!("{ex}{i}")),
                     Val::Text(rrule.clone()),
                 );
+                Ok(())
             }
             // A kind of a later fs-jscalendar: not part of the search text (the write refuses it).
-            _ => {}
-        });
+            _ => Ok(()),
+        })?;
     }
     for r in &a.related {
-        put(
-            &mut f,
-            "related",
-            Some(&r.uid),
-            text(word(&crate::rules::RELATIONS, r.relation)),
-        );
+        let v = text(word(&crate::rules::RELATIONS, r.relation)?);
+        put(&mut f, "related", Some(&r.uid), v);
     }
-    f
+    Ok(f)
 }
 
 fn when(f: &mut Flat, w: &When) {
@@ -141,7 +139,7 @@ fn when(f: &mut Flat, w: &When) {
     }
 }
 
-fn participant(f: &mut Flat, p: &Participant) {
+fn participant(f: &mut Flat, p: &Participant) -> Result<()> {
     let k = Some(p.key.as_str());
     put(f, "participant.who", k, Val::Attendee(p.who.clone()));
     for (n, v) in [
@@ -158,7 +156,7 @@ fn participant(f: &mut Flat, p: &Participant) {
         f,
         "participant.status",
         k,
-        text(word(&PARTICIPATION, p.status)),
+        text(word(&PARTICIPATION, p.status)?),
     );
     put(f, "participant.expect_reply", k, Val::Bool(p.expect_reply));
     if let Some(c) = &p.comment {
@@ -176,9 +174,10 @@ fn participant(f: &mut Flat, p: &Participant) {
     if let Some(u) = p.schedule_updated {
         put(f, "participant.schedule_updated", k, Val::Utc(u));
     }
+    Ok(())
 }
 
-fn alert(f: &mut Flat, a: &Alert) {
+fn alert(f: &mut Flat, a: &Alert) -> Result<()> {
     let k = Some(a.key.as_str());
     match a.trigger {
         Trigger::Offset {
@@ -191,7 +190,7 @@ fn alert(f: &mut Flat, a: &Alert) {
                 f,
                 "alert.relative_to",
                 k,
-                text(word(&RELATIVE_TO, relative_to)),
+                text(word(&RELATIVE_TO, relative_to)?),
             );
         }
         Trigger::Absolute { at } => {
@@ -201,10 +200,11 @@ fn alert(f: &mut Flat, a: &Alert) {
         // A trigger of a later fs-jscalendar: not part of the search text.
         _ => {}
     }
-    put(f, "alert.action", k, text(word(&ALERT_ACTION, a.action)));
+    put(f, "alert.action", k, text(word(&ALERT_ACTION, a.action)?));
     if let Some(u) = a.acknowledged {
         put(f, "alert.acknowledged", k, Val::Utc(u));
     }
+    Ok(())
 }
 
 /// The field changes from `old` to `new` (absent = `None`); empty when nothing differs.

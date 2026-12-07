@@ -60,7 +60,7 @@ pub async fn record(
     now: i64,
 ) -> Result<()> {
     let ours = layer::NewOrigin {
-        channel: word(&CHANNELS, o.channel).to_owned(),
+        channel: word(&CHANNELS, o.channel)?.to_owned(),
         source: o.source.clone(),
         media_type: o.media_type.clone(),
         foreign_uid: o.foreign_uid.clone(),

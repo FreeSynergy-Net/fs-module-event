@@ -81,19 +81,9 @@ fn participant(
 ) -> Result<Option<Value>> {
     let (name, addr) = people.get(&p.key).cloned().unwrap_or((None, None));
     let (kind, fallback) = match &p.who {
-        Attendee::Actor(r) => (
-            if matches!(
-                r.art,
-                fs_events::draft::PersonArt::Group | fs_events::draft::PersonArt::Organization
-            ) {
-                "group"
-            } else {
-                "individual"
-            },
-            None,
-        ),
-        Attendee::Resource(r) => ("resource", Some(r.canonical())),
-        Attendee::Location(r) => ("location", Some(r.canonical())),
+        Attendee::Actor(r) => (crate::jscal_parts::actor_kind(r.art), None),
+        Attendee::Resource(r) => (Some("resource"), Some(r.canonical())),
+        Attendee::Location(r) => (Some("location"), Some(r.canonical())),
         other => return Err(unknown_attendee(other)),
     };
     let Some(address) = addr.or(fallback.filter(|a| a.starts_with("mailto:"))) else {
@@ -117,14 +107,28 @@ fn participant(
     .filter(|(_, on)| *on)
     .map(|(n, _)| n.to_owned())
     .collect();
-    let mut o = json!({"@type": "Participant", "calendarAddress": address, "kind": kind, "roles": flags(&roles), "participationStatus": word(&PARTICIPATION, p.status), "expectReply": p.expect_reply});
+    let mut o = json!({"@type": "Participant", "calendarAddress": address, "roles": flags(&roles), "participationStatus": word(&PARTICIPATION, p.status)?, "expectReply": p.expect_reply});
+    if let Some(k) = kind {
+        o["kind"] = json!(k);
+    } else {
+        losses.push(Loss {
+            uid: Some(uid.to_owned()),
+            field: format!("participants/{}/kind", p.key),
+            reason: "a newer kind of person: written without a kind".into(),
+        });
+    }
     if let Some(n) = name {
         o["name"] = json!(n);
     }
     Ok(Some(o))
 }
 
-fn override_patch(p: &AppointmentPatch, uid: &str, rid: &str, losses: &mut Vec<Loss>) -> Value {
+fn override_patch(
+    p: &AppointmentPatch,
+    uid: &str,
+    rid: &str,
+    losses: &mut Vec<Loss>,
+) -> Result<Value> {
     let mut o = Map::new();
     if let Some(t) = &p.title {
         o.insert("title".into(), json!(t));
@@ -140,13 +144,13 @@ fn override_patch(p: &AppointmentPatch, uid: &str, rid: &str, losses: &mut Vec<L
         }
     }
     if let Some(s) = p.status {
-        o.insert("status".into(), json!(word(&STATUS, s)));
+        o.insert("status".into(), json!(word(&STATUS, s)?));
     }
     if let Some(s) = p.free_busy {
-        o.insert("freeBusyStatus".into(), json!(word(&FREE_BUSY, s)));
+        o.insert("freeBusyStatus".into(), json!(word(&FREE_BUSY, s)?));
     }
     if let Some(s) = p.privacy {
-        o.insert("privacy".into(), json!(word(&PRIVACY, s)));
+        o.insert("privacy".into(), json!(word(&PRIVACY, s)?));
     }
     if let Some(n) = p.priority {
         o.insert("priority".into(), json!(n));
@@ -161,7 +165,7 @@ fn override_patch(p: &AppointmentPatch, uid: &str, rid: &str, losses: &mut Vec<L
     {
         losses.push(Loss { uid: Some(uid.to_owned()), field: format!("recurrenceOverrides/{rid}"), reason: "participants, alerts, keywords, categories, locale, colour of one occurrence are not written".into() });
     }
-    Value::Object(o)
+    Ok(Value::Object(o))
 }
 
 /// The event as JSON. `kept` is the whole recurrence part of the original (rule, `EXDATE`/overrides) of a series whose
@@ -190,12 +194,12 @@ pub fn event_json(
         o.insert("locale".into(), json!(l));
     }
     put_when(&mut o, &a.when);
-    o.insert("status".into(), json!(word(&STATUS, a.status)));
+    o.insert("status".into(), json!(word(&STATUS, a.status)?));
     o.insert(
         "freeBusyStatus".into(),
-        json!(word(&FREE_BUSY, a.free_busy)),
+        json!(word(&FREE_BUSY, a.free_busy)?),
     );
-    o.insert("privacy".into(), json!(word(&PRIVACY, a.privacy)));
+    o.insert("privacy".into(), json!(word(&PRIVACY, a.privacy)?));
     if a.priority != 0 {
         o.insert("priority".into(), json!(a.priority));
     }
@@ -217,7 +221,7 @@ pub fn event_json(
     if !ps.is_empty() {
         o.insert("participants".into(), Value::Object(ps));
     }
-    if let Some(alerts) = crate::jscal_parts::alerts_json(a, losses) {
+    if let Some(alerts) = crate::jscal_parts::alerts_json(a, losses)? {
         o.insert("alerts".into(), alerts);
     }
     if a.use_default_alerts {
@@ -233,7 +237,7 @@ pub fn event_json(
         });
     }
     if let [first, rest @ ..] = typed.as_slice() {
-        o.insert("recurrenceRule".into(), rule_to_json(first));
+        o.insert("recurrenceRule".into(), rule_to_json(first)?);
         if !rest.is_empty() {
             losses.push(Loss {
                 uid: Some(a.uid.clone()),
@@ -256,11 +260,11 @@ pub fn event_json(
             let rid = ov.recurrence_id.canonical();
             let v = match &ov.change {
                 OverrideChange::Excluded => json!({"excluded": true}),
-                OverrideChange::Changed(p) => override_patch(p, &a.uid, &rid, losses),
+                OverrideChange::Changed(p) => override_patch(p, &a.uid, &rid, losses)?,
             };
-            (rid, v)
+            Ok((rid, v))
         })
-        .collect();
+        .collect::<Result<_>>()?;
     if !overrides.is_empty() {
         o.insert("recurrenceOverrides".into(), Value::Object(overrides));
     }

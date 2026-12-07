@@ -133,16 +133,16 @@ pub fn appointment_values(a: &Appointment, link: Option<Link>) -> Result<Vec<Val
         int(a.updated.millis()),
         text(&a.title),
         text(&a.description),
-        text(word(&TEXT_TYPE, a.description_type)),
+        text(word(&TEXT_TYPE, a.description_type)?),
         opt_text(a.locale.as_deref()),
     ];
     v.extend(when_values(&a.when)?);
     v.extend([
         int(min),
         int(max),
-        text(word(&STATUS, a.status)),
-        text(word(&FREE_BUSY, a.free_busy)),
-        text(word(&PRIVACY, a.privacy)),
+        text(word(&STATUS, a.status)?),
+        text(word(&FREE_BUSY, a.free_busy)?),
+        text(word(&PRIVACY, a.privacy)?),
         int(i64::from(a.priority)),
         opt_text(a.color.as_deref()),
     ]);
@@ -199,7 +199,7 @@ pub fn participant_values(id: ObjectId, p: &Participant) -> Result<Vec<Value>> {
         boolean(r.informational),
         boolean(r.chair),
         boolean(r.contact),
-        text(word(&PARTICIPATION, p.status)),
+        text(word(&PARTICIPATION, p.status)?),
         boolean(p.expect_reply),
         opt_text(p.comment.as_deref()),
         opt_text(p.invited_by.as_deref()),
@@ -218,7 +218,7 @@ pub fn alert_values(id: ObjectId, a: &Alert) -> Result<Vec<Value>> {
         } => (
             "offset",
             int(seconds),
-            text(word(&RELATIVE_TO, relative_to)),
+            text(word(&RELATIVE_TO, relative_to)?),
             Value::Null,
         ),
         Trigger::Absolute { at } => ("absolute", Value::Null, Value::Null, int(at.millis())),
@@ -231,7 +231,7 @@ pub fn alert_values(id: ObjectId, a: &Alert) -> Result<Vec<Value>> {
         secs,
         rel,
         at,
-        text(word(&ALERT_ACTION, a.action)),
+        text(word(&ALERT_ACTION, a.action)?),
         opt_int(a.acknowledged.map(|u| u.millis())),
     ])
 }

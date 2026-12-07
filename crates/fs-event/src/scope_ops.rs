@@ -88,7 +88,7 @@ pub async fn update_this(
     validate(&one, "event.update")?;
     let mut changes = vec![marked(rid, "changed")];
     changes.extend(
-        diff(&flatten(&cur), &flatten(&probe))
+        diff(&flatten(&cur)?, &flatten(&probe)?)
             .into_iter()
             .map(|mut ch| {
                 ch.field = format!("override.{}", ch.field);
@@ -176,7 +176,7 @@ pub async fn update_following(
     write_appointment(c, &tail).await?;
     move_to_tail(c, id, &tail, naive_secs(at)).await?;
     // The head logs what changed on it: the end of the rules, `related` (`Next`) and the sequence.
-    let changes = diff(&flatten(&cur), &flatten(&head));
+    let changes = diff(&flatten(&cur)?, &flatten(&head)?);
     log(c, id, HistoryKind::Update, actor, now, &changes).await?;
     log(
         c,
@@ -184,7 +184,7 @@ pub async fn update_following(
         HistoryKind::Create,
         actor,
         now,
-        &diff(&Flat::new(), &flatten(&tail)),
+        &diff(&Flat::new(), &flatten(&tail)?),
     )
     .await?;
     Ok(load(c, "t.id = ?", vec![crate::codec::id_value(tail_id)])
