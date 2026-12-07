@@ -1,7 +1,8 @@
 {
   "module": "event",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "contract": "event",
+  "contract_version": "0.1.0",
   "scope": "own-contract",
   "form_source_level": 2,
   "provides": ["events"],

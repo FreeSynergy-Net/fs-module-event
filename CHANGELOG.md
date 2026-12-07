@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+Fix: `catalog/commands.json` said version `0.1.0` while the package was 0.3.0. The catalog now says the package version and a test is red when the two differ. New key `contract_version` (0.1.0): the version of the module's own contract, it rises only when commands, forms or fields change. NOT to be released before the starter compares the `contract` range of a form with `contract_version`: fs-calendars asks for `event@<0.2.0`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Korrektur: `catalog/commands.json` nannte Version `0.1.0`, das Paket war 0.3.0. Der Katalog nennt jetzt die Paketversion, ein Test wird rot, wenn beide abweichen. Neuer Schlüssel `contract_version` (0.1.0): die Fassung des eigenen Vertrags des module, sie steigt nur, wenn sich Befehle, forms oder Felder ändern. NICHT freigeben, bevor der starter den `contract`-Bereich einer Form mit `contract_version` vergleicht: fs-calendars verlangt `event@<0.2.0`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.0
 
 - Fix (EV-K): no silent default is left for unknown words. `words::word` refuses a value that is not in its table (`Unsupported`, capability `word.<value>`) instead of returning an empty word; JSCalendar export writes `kind` only for the four known kinds of person (otherwise no `kind` and one loss `participants/<key>/kind`); JSCalendar/iCalendar import takes a foreign participant `kind` as a person and reports one loss `participants/<key>/kind` (a missing `kind` stays `individual`). Break: `words::word`, `fields::flatten`, `fields_rule::rule`, `jscal_rule::rule_to_json`, `jscal_parts::alert_json` and `alerts_json` return a `Result`. Test `tests/unknown_words.rs`. Written with AI help (Claude Sonnet 5.5, worker).
