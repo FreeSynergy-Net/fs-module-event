@@ -2,7 +2,9 @@
 //!
 //! Pattern: Adapter (Projection) – the appointments of the port as `RecordView`s by the field names of `catalog/forms.json`; the
 //! module delivers the superset in standard values: a time is RFC 3339 `date-time` with the offset of the zone of the appointment,
-//! an all-day appointment is `full-date` (RFC 3339) and `allDay` is `true`; a floating time is placed in the zone of the viewer.
+//! an all-day appointment is `full-date` (RFC 3339) and the flag is `true` (a bar names it `all-day`, as the command parameter: a host
+//! fills the edit dialog by that name; the single record names it `allDay`, the field of the type, which takes no hyphen); a floating
+//! time is placed in the zone of the viewer.
 
 use std::collections::HashMap;
 
@@ -67,7 +69,7 @@ pub fn bar(a: &AppointmentSummary, calendars: &CalendarNames, view: Option<&Zone
     if let Some((start, end, all_day)) = span(&a.when, view) {
         values.push(value("start", start));
         values.push(value("end", end));
-        values.push(value("allDay", all_day.to_string()));
+        values.push(value("all-day", all_day.to_string()));
     }
     if let Some(name) = calendars.get(&a.calendar) {
         values.push(value("calendar", name));
