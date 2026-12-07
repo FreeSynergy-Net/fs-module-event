@@ -97,7 +97,7 @@ pub async fn untrash(c: &Conn<'_>, id: ObjectId, now: i64) -> Result<Revision> {
 /// Write one log entry with its typed changes (nothing for an object in `unlogged_ids`).
 ///
 /// # Errors
-/// `Invalid` (a value does not fit) or the engine's error.
+/// `Invalid` (a value does not fit), `Unsupported` (a kind of activity this version does not know) or the engine's error.
 pub async fn log(
     c: &Conn<'_>,
     id: ObjectId,
@@ -107,7 +107,7 @@ pub async fn log(
     changes: &[FieldChange],
 ) -> Result<()> {
     let changes = changes.iter().map(change).collect::<Vec<_>>();
-    layer_log::log(c.inner(), id, kind(kind_of), actor, now, &changes)
+    layer_log::log(c.inner(), id, kind(kind_of)?, actor, now, &changes)
         .await
         .map_err(adapt)
 }

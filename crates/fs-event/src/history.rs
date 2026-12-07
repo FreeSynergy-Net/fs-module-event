@@ -13,7 +13,8 @@ use crate::store::Conn;
 /// One page of the log of an object.
 ///
 /// # Errors
-/// `NotFound` when there is no such object; `Unavailable` for a row that does not read back.
+/// `NotFound` when there is no such object; `Unavailable` for a row that does not read back; `Unsupported` for an
+/// entry of a kind the calendar has no word for.
 pub async fn history(
     c: &Conn<'_>,
     id: ObjectId,
@@ -45,7 +46,7 @@ pub async fn history(
         items.push(HistoryEntry {
             at: Utc::from_millis(get_int(row, 5)?),
             actor: person_of(row, 2)?,
-            kind: kind_back(Kind::from_word(&get_text(row, 1)?).map_err(adapt)?),
+            kind: kind_back(Kind::from_word(&get_text(row, 1)?).map_err(adapt)?)?,
             changes,
         });
         last = Some(Place(aid));

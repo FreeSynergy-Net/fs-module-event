@@ -33,35 +33,47 @@ pub fn to_v5(e: si::Error) -> v5::Error {
 }
 
 /// The kind of an activity of the trait as the layer's.
-#[must_use]
-pub fn kind(k: si::HistoryKind) -> Kind {
-    match k {
+///
+/// # Errors
+/// `Unsupported` for a kind this version does not know (`HistoryKind` is `non_exhaustive`): refused, never logged as another.
+pub fn kind(k: si::HistoryKind) -> si::Result<Kind> {
+    Ok(match k {
         si::HistoryKind::Create => Kind::Create,
+        si::HistoryKind::Update => Kind::Update,
         si::HistoryKind::Delete => Kind::Delete,
         si::HistoryKind::Undo => Kind::Undo,
         si::HistoryKind::Invite => Kind::Invite,
         si::HistoryKind::Accept => Kind::Accept,
         si::HistoryKind::TentativeAccept => Kind::TentativeAccept,
         si::HistoryKind::Reject => Kind::Reject,
-        // Update, and a kind this version does not know (`HistoryKind` is `non_exhaustive`): logged as an update.
-        _ => Kind::Update,
-    }
+        other => return Err(foreign_kind(&format!("{other:?}"))),
+    })
 }
 
 /// The kind of an activity of the layer as the trait's.
-#[must_use]
-pub fn kind_back(k: Kind) -> si::HistoryKind {
-    match k {
+///
+/// # Errors
+/// `Unsupported` for a kind of the layer the trait has no word for (the collection kinds `Add`, `Remove`, `Join`,
+/// `Leave`, `Move`; calendars never write them): refused, never shown as another.
+pub fn kind_back(k: Kind) -> si::Result<si::HistoryKind> {
+    Ok(match k {
         Kind::Create => si::HistoryKind::Create,
+        Kind::Update => si::HistoryKind::Update,
         Kind::Delete => si::HistoryKind::Delete,
         Kind::Undo => si::HistoryKind::Undo,
         Kind::Invite => si::HistoryKind::Invite,
         Kind::Accept => si::HistoryKind::Accept,
         Kind::TentativeAccept => si::HistoryKind::TentativeAccept,
         Kind::Reject => si::HistoryKind::Reject,
-        // Update, and a kind of the layer the trait does not know (collection kinds of fs-objects v0.0.5: Add, Remove, Join, Leave, Move):
-        // calendars never write them; logged as an update.
-        _ => si::HistoryKind::Update,
+        other => return Err(foreign_kind(other.word())),
+    })
+}
+
+/// The refusal of a kind of activity that has no counterpart on the other side.
+fn foreign_kind(word: &str) -> si::Error {
+    si::Error::Unsupported {
+        capability: format!("history.kind.{word}"),
+        reason: "the calendar has no word for this kind of activity".to_owned(),
     }
 }
 

@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- Fix: a kind of activity without a counterpart is refused (`Unsupported`, capability `history.kind.<kind>`) instead of being logged or shown as `Update`: on write a `HistoryKind` this version does not know, on reading the history the layer kinds `Add`, `Remove`, `Join`, `Leave`, `Move`. Break: `fs_event::convert::kind` and `kind_back` now return a `Result`, so the next version is a break (0.3.0), not a patch. Test `tests/history_foreign_kind.rs`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Fix: eine Aktivitätsart ohne Gegenstück wird abgelehnt (`Unsupported`, Fähigkeit `history.kind.<Art>`), statt als `Update` protokolliert oder angezeigt zu werden: beim Schreiben eine `HistoryKind`, die diese Fassung nicht kennt, beim Lesen des Verlaufs die Arten `Add`, `Remove`, `Join`, `Leave`, `Move` der Schicht. Bruch: `fs_event::convert::kind` und `kind_back` liefern jetzt ein `Result`, die nächste Fassung ist also ein Bruch (0.3.0), kein Patch. Test `tests/history_foreign_kind.rs`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.0
 
 Break (scheme 0.N.x, a break = N): `fs-rpc` 0.3 -> 0.4 and `fs-person-service` 0.2 -> 0.3 (which is on fs-rpc 0.4). The public API of `fs-event-service` shows types of fs-rpc: `EventService::with_actor` takes an `impl ActorOfConnection`, the `refused` callbacks of `new` / `with_actor` take `&CallerError`, and `EventService` implements the guarded `FormSource` of fs-rpc; these types of 0.3 are not those of 0.4, so a caller on 0.4 cannot use 0.1.x and this is not a patch. The re-export `Beating` / `start_beat` stays as the `#[deprecated]` thin wrapper (its field is private; it delegates to `fs_rpc::Beating`, unchanged in 0.4). No code change. Both crates (`fs-event`, `fs-event-service`) are 0.2.0. Written by a worker with the help of Claude (Anthropic).
