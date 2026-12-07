@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+Fix: `catalog/commands.json` said version `0.1.0` while the package was 0.3.0. The catalog now says the package version and a test is red when the two differ. New key `contract_version` (0.1.0): the version of the module's own contract, it rises only when commands, forms or fields change. NOT to be released before the starter compares the `contract` range of a form with `contract_version`: fs-calendars asks for `event@<0.2.0`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Korrektur: `catalog/commands.json` nannte Version `0.1.0`, das Paket war 0.3.0. Der Katalog nennt jetzt die Paketversion, ein Test wird rot, wenn beide abweichen. Neuer Schlüssel `contract_version` (0.1.0): die Fassung des eigenen Vertrags des module, sie steigt nur, wenn sich Befehle, forms oder Felder ändern. NICHT freigeben, bevor der starter den `contract`-Bereich einer Form mit `contract_version` vergleicht: fs-calendars verlangt `event@<0.2.0`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.3.0
 
 - Fix (all-day edit): in the form `bars-in-time` the flag field is now `all-day`, the name of the command parameter (was `allDay`). A host fills the edit dialog by the parameter name, found nothing and sent `all-day = false`, so saving an all-day appointment was refused (`bad-arguments`). `single-record` and the type keep `allDay`. No stored data changes. Written with AI help (Claude Sonnet 5.5, worker).
