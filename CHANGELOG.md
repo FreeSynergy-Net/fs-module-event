@@ -4,8 +4,10 @@ Version = tag.
 
 ## Unreleased
 
-Fix: `catalog/commands.json` said version `0.1.0` while the package was 0.3.0. The catalog now says the package version and a test is red when the two differ. New key `contract_version` (0.1.0): the version of the module's own contract, it rises only when commands, forms or fields change. NOT to be released before the starter compares the `contract` range of a form with `contract_version`: fs-calendars asks for `event@<0.2.0`. Written with AI help (Claude Sonnet 5.5, worker).
-- Auf Deutsch: Korrektur: `catalog/commands.json` nannte Version `0.1.0`, das Paket war 0.3.0. Der Katalog nennt jetzt die Paketversion, ein Test wird rot, wenn beide abweichen. Neuer Schlüssel `contract_version` (0.1.0): die Fassung des eigenen Vertrags des module, sie steigt nur, wenn sich Befehle, forms oder Felder ändern. NICHT freigeben, bevor der starter den `contract`-Bereich einer Form mit `contract_version` vergleicht: fs-calendars verlangt `event@<0.2.0`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+Fix: `catalog/commands.json` said version `0.1.0` while the package was 0.3.0. The catalog now says the package version and a test is red when the two differ. New key `contract_version` (0.2.0): the version of the module's own contract, it rises only when commands, forms or fields change. NOT to be released before the starter compares the `contract` range of a form with `contract_version`: fs-calendars asks for `event@<0.2.0`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Korrektur: `catalog/commands.json` nannte Version `0.1.0`, das Paket war 0.3.0. Der Katalog nennt jetzt die Paketversion, ein Test wird rot, wenn beide abweichen. Neuer Schlüssel `contract_version` (0.2.0): die Fassung des eigenen Vertrags des module, sie steigt nur, wenn sich Befehle, forms oder Felder ändern. NICHT freigeben, bevor der starter den `contract`-Bereich einer Form mit `contract_version` vergleicht: fs-calendars verlangt `event@<0.2.0`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+- Contract 0.2.0 (the form field `allDay` is renamed to `all-day`, `metainfo.xml` provides `event@0.2.0`): programs with `event@<0.2.0` must raise the range in the same release.
+- Auf Deutsch: Vertrag 0.2.0 (das Form-Feld `allDay` heißt jetzt `all-day`, `metainfo.xml` bietet `event@0.2.0`): Programme mit `event@<0.2.0` müssen den Bereich in derselben Freigabe anheben.
 
 ## 0.3.0
 
