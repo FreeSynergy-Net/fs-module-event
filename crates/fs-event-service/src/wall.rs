@@ -61,6 +61,34 @@ pub fn day_of(field: &str, text: &str) -> Result<NaiveDate, Refusal> {
         .map_err(|_| bad(field, "is a day as YYYY-MM-DD"))
 }
 
+/// The day of a value for an appointment that already is all-day (a drag sends midnight): `YYYY-MM-DD`, or that day at `00:00`
+/// (with or without an offset; the day is the one written). Another time of day is refused, never dropped.
+///
+/// # Errors
+/// Not a day or a date-time at midnight, with `field`.
+pub fn whole_day_of(field: &str, text: &str) -> Result<NaiveDate, Refusal> {
+    let t = text.trim();
+    if t.len() == 10 {
+        return day_of(field, t);
+    }
+    chrono::DateTime::parse_from_rfc3339(t)
+        .map(|d| d.naive_local())
+        .ok()
+        .or_else(|| {
+            ["%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M"]
+                .iter()
+                .find_map(|f| NaiveDateTime::parse_from_str(t, f).ok())
+        })
+        .filter(|n| n.time() == chrono::NaiveTime::MIN)
+        .map(|n| n.date())
+        .ok_or_else(|| {
+            bad(
+                field,
+                "this appointment is all-day: give a day (YYYY-MM-DD or at 00:00)",
+            )
+        })
+}
+
 /// The fs-types date of a day.
 ///
 /// # Errors

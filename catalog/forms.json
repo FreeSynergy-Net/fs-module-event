@@ -8,11 +8,11 @@
       "start": "start",
       "end": "end",
       "label": "title",
-      "lane": "calendar",
       "all-day": "all-day",
       "create": "event.create",
       "remove": "event.delete",
-      "open": "event.update"
+      "open": "event.update",
+      "move": "event.update"
     },
     "fields": {
       "start": "date-time",

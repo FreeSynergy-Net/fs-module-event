@@ -19,7 +19,7 @@ use fs_interfaces::module::{Invocation, Refusal, Value};
 
 use crate::args_parts::{calendar_of, old_span, place};
 use crate::forms::refuse;
-use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of};
+use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of, whole_day_of};
 
 /// The arguments `event.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
 pub const CREATE_ARGS: [&str; 7] = [
@@ -164,9 +164,15 @@ impl EventArgs {
         let old = base.and_then(old_span);
         let need = |f: &str| bad(f, "is missing");
         if all_day {
+            // a timed one that becomes all-day keeps its days; one that already is all-day takes no time of day
+            let read = if matches!(base, Some(When::AllDay { .. })) {
+                whole_day_of
+            } else {
+                day_of
+            };
             let day = |f, t: &Option<String>, i: usize| -> Result<_, Refusal> {
                 match t {
-                    Some(t) => day_of(f, t),
+                    Some(t) => read(f, t),
                     None => old
                         .map(|(a, b)| {
                             // only an old all-day appointment ends at the midnight AFTER its last day
