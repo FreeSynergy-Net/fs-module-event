@@ -4,7 +4,7 @@
 //! layer's; what stays here is what the trait needs differently. A stored value that cannot be read back is
 //! `Unavailable("damaged row ...")`, never a guess.
 
-use chrono::{DateTime, NaiveDate};
+use chrono::{DateTime, NaiveDate, NaiveDateTime};
 use fs_events::draft::{
     BasicValue, Date, Error, LocalDateTime, ObjectId, PersonArt, PersonRef, Reference, Result, Utc,
     Zone,
@@ -15,10 +15,29 @@ use turso::Value;
 
 use crate::convert::adapt;
 
-// What does not touch a trait error is the layer's own code (one place): rows, engine values, ids.
-pub use layer::{
-    Row, boolean, id_text, id_value, int, naive_secs, opt_int, opt_text, parse_id, text,
-};
+// What does not touch a trait type is the layer's own code (one place): rows and engine values.
+pub use layer::{Row, boolean, int, opt_int, opt_text, text};
+
+// Wrappers, not `pub use`: the semver gate counts a re-export of another crate's function as removed.
+/// The UUID text of an object id (`8-4-4-4-12`, lower case).
+#[must_use]
+pub fn id_text(id: ObjectId) -> String {
+    layer::id_text(id)
+}
+/// The object id of UUID text; `None` when it is not one.
+#[must_use]
+pub fn parse_id(text: &str) -> Option<ObjectId> {
+    layer::parse_id(text)
+}
+#[must_use]
+pub fn id_value(id: ObjectId) -> Value {
+    layer::id_value(id)
+}
+/// The wall clock as seconds (as-if-UTC) of a naive time.
+#[must_use]
+pub fn naive_secs(n: NaiveDateTime) -> i64 {
+    layer::naive_secs(n)
+}
 
 /// A constructor or reader of the layer as the trait's: the text of a damaged row stays as the layer wrote it.
 fn own(e: v5::Error) -> Error {
