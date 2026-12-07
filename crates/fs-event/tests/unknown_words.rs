@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::exchange::{JSCAL_TYPE, ex, import_text};
+use common::exchange::{ICS_TYPE, JSCAL_TYPE, ex, import_text};
 use common::fx;
 use fs_event::jscal_out::{People, event_json};
 use fs_event::words::{STATUS, word};
@@ -94,4 +94,40 @@ async fn a_foreign_kind_is_taken_as_a_person_and_reported_a_missing_one_is_indiv
         .filter(|f| f.starts_with("participants/"))
         .collect();
     assert_eq!(kinds, ["participants/odd/kind"], "{:?}", r.lost);
+}
+
+/// `resource` and `location` are standard words of RFC 8984 (iCalendar: `CUTYPE=RESOURCE`/`ROOM`): they are carried as what they
+/// are, with no loss. Only a word outside the standard is called unknown.
+#[tokio::test]
+async fn resource_and_location_are_carried_and_only_a_foreign_word_is_called_unknown() {
+    let e = ex().await;
+    let json = r#"{
+      "@type": "Event", "version": "2.0", "uid": "kind-2@example.org", "title": "Raum",
+      "start": "2026-12-01T10:00:00", "timeZone": "UTC", "duration": "PT1H",
+      "participants": {
+        "beamer": {"@type": "Participant", "email": "a@example.org", "kind": "resource"},
+        "room": {"@type": "Participant", "email": "b@example.org", "kind": "location"},
+        "odd": {"@type": "Participant", "email": "c@example.org", "kind": "robot"}
+      }
+    }"#;
+    let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//self-written//kinds//EN\r\nBEGIN:VEVENT\r\nUID:kind-3@example.org\r\nDTSTAMP:20261116T080000Z\r\nDTSTART:20261201T090000Z\r\nDTEND:20261201T100000Z\r\nSUMMARY:Raum\r\nATTENDEE;CUTYPE=RESOURCE:mailto:a@example.org\r\nATTENDEE;CUTYPE=ROOM:mailto:b@example.org\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    for (text, media, odd) in [(json, JSCAL_TYPE, 1), (ics, ICS_TYPE, 0)] {
+        let r = import_text(&e, text, media).await;
+        assert_eq!((r.created.len(), r.failed.len()), (1, 0), "{r:?}");
+        let a = e.local.get(r.created[0]).await.unwrap().unwrap();
+        let count = |f: fn(&Attendee) -> bool| a.participants.iter().filter(|p| f(&p.who)).count();
+        assert_eq!(count(|w| matches!(w, Attendee::Resource(_))), 1, "{media}");
+        assert_eq!(count(|w| matches!(w, Attendee::Location(_))), 1, "{media}");
+        let lost: Vec<(&str, &str)> = r
+            .lost
+            .iter()
+            .filter(|l| l.field.starts_with("participants/"))
+            .map(|l| (l.field.as_str(), l.reason.as_str()))
+            .collect();
+        let unknown = (
+            "participants/odd/kind",
+            "unknown kind of participant: taken as a person",
+        );
+        assert_eq!(lost, vec![unknown; odd], "{media}");
+    }
 }

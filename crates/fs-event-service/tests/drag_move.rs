@@ -22,7 +22,7 @@ async fn bars(s: &form_source::Client) -> Vec<common::Row> {
 
 /// A host sends for a gesture only the values the command declares. So a binding that only displays (`lane` = `calendar`, colour and
 /// grouping) is fine, but a gesture whose command declares NONE of the values it changes is an error, and so is a required value
-/// the command does not take.
+/// the command does not take. The host rule is true from fs-kernel-forms commit 166fb11f (no forms tag carries it yet).
 #[test]
 fn move_is_bound_and_the_command_takes_what_it_must_change() {
     let forms: serde_json::Value =
