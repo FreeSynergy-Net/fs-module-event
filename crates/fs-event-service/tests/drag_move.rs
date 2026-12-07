@@ -20,26 +20,29 @@ async fn bars(s: &form_source::Client) -> Vec<common::Row> {
         .rows
 }
 
-/// A host sends every channel `move` writes that the module maps, under the mapped name: each of them must be a parameter of the
-/// command, else the call is refused (`slot-args-not-params`). `lane` stays unmapped: moving between calendars is no command yet.
+/// A host sends for a gesture only the values the command declares. So a binding that only displays (`lane` = `calendar`, colour and
+/// grouping) is fine, but a gesture whose command declares NONE of the values it changes is an error, and so is a required value
+/// the command does not take.
 #[test]
-fn move_is_bound_and_everything_it_writes_is_a_parameter() {
+fn move_is_bound_and_the_command_takes_what_it_must_change() {
     let forms: serde_json::Value =
         serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
     let map = &forms[0]["map"];
     assert_eq!(map["move"], "event.update");
+    assert_eq!(map["lane"], "calendar");
     let form = find_key("bars-in-time@1.1.0").unwrap();
     let writes = form.channel("move").unwrap().writes.as_ref().unwrap();
-    for w in writes {
-        if let Some(name) = map[w.channel.as_str()].as_str() {
-            assert!(
-                UPDATE_ARGS.contains(&name),
-                "`{}` is sent as `{name}`, which event.update does not take",
-                w.channel
-            );
-        } else {
-            assert!(!w.required, "`{}` must be mapped", w.channel);
-        }
+    let declared = |channel: &str| {
+        map[channel]
+            .as_str()
+            .is_some_and(|name| UPDATE_ARGS.contains(&name))
+    };
+    assert!(
+        writes.iter().any(|w| declared(&w.channel)),
+        "event.update takes none of the values `move` changes"
+    );
+    for w in writes.iter().filter(|w| w.required) {
+        assert!(declared(&w.channel), "`{}` must be a parameter", w.channel);
     }
 }
 
