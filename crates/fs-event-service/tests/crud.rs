@@ -42,7 +42,7 @@ async fn a_created_appointment_is_a_bar_with_the_offset_of_its_zone_and_a_record
         // December: +01:00 (winter time of Berlin); the end is 90 minutes later
         assert_eq!(field(r, "start"), "2026-12-01T09:00:00+01:00");
         assert_eq!(field(r, "end"), "2026-12-01T10:30:00+01:00");
-        assert_eq!(field(r, "allDay"), "false");
+        assert_eq!(field(r, "all-day"), "false");
         assert_eq!(field(r, "calendar"), "Calendar");
         assert_eq!(r.1, ["event.update", "event.delete"]);
         let one = page_with(s, ONE, &made.record, "", 10).await.unwrap();
@@ -115,7 +115,7 @@ async fn an_all_day_appointment_counts_the_last_day_and_is_never_converted() {
         let r = &bars(s).await[0];
         // the bars say the LAST day (inclusive), as calendar-grid reads it: three days, not four
         assert_eq!(
-            (field(r, "start"), field(r, "end"), field(r, "allDay")),
+            (field(r, "start"), field(r, "end"), field(r, "all-day")),
             ("2026-12-01", "2026-12-03", "true")
         );
         let rec = &page_with(s, ONE, &made.record, "", 10).await.unwrap().rows[0];

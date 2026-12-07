@@ -135,7 +135,7 @@ async fn switching_a_timed_appointment_to_all_day_keeps_its_days() {
         assert!(!done.failed, "{done:?}");
         let r = bars(s).await.remove(0);
         assert_eq!(
-            (field(&r, "start"), field(&r, "end"), field(&r, "allDay")),
+            (field(&r, "start"), field(&r, "end"), field(&r, "all-day")),
             ("2026-12-01", "2026-12-01", "true")
         );
         // over two days: the second day must not be lost
@@ -175,7 +175,7 @@ async fn switching_an_all_day_appointment_to_a_time_uses_the_default_zone() {
         assert!(!done.failed, "{done:?}");
         let r = bars(s).await.remove(0);
         assert_eq!(
-            (field(&r, "start"), field(&r, "end"), field(&r, "allDay")),
+            (field(&r, "start"), field(&r, "end"), field(&r, "all-day")),
             (
                 "2026-12-01T09:00:00+01:00",
                 "2026-12-01T10:00:00+01:00",
@@ -210,5 +210,33 @@ async fn changing_only_the_end_over_a_change_of_the_clock_is_exact() {
         assert!(!t.failed, "{t:?}");
         let r = bars(s).await.remove(0);
         assert_eq!(field(&r, "end"), "2026-03-29T04:00:00+02:00");
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn an_edit_dialog_filled_by_parameter_name_keeps_an_all_day_appointment() {
+    connected!(s, {
+        let day = [
+            ("title", "Dentist"),
+            ("start", "2026-12-09"),
+            ("end", "2026-12-09"),
+            ("all-day", "true"),
+        ];
+        let made = invoke(s, "event.create", "", &day).await;
+        let r = bars(s).await.remove(0);
+        // a host fills the dialog of `event.update` with the row values of the same names; a flag it finds nothing for is off
+        let args = [
+            ("title", "Dentist Dr X"),
+            ("start", field(&r, "start")),
+            ("end", field(&r, "end")),
+            ("all-day", field(&r, "all-day")),
+        ];
+        let done = invoke(s, "event.update", &made.record, &args).await;
+        assert!(!done.failed, "{done:?}");
+        let r = bars(s).await.remove(0);
+        assert_eq!(
+            (field(&r, "title"), field(&r, "start"), field(&r, "all-day")),
+            ("Dentist Dr X", "2026-12-09", "true")
+        );
     });
 }

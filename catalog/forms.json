@@ -9,7 +9,7 @@
       "end": "end",
       "label": "title",
       "lane": "calendar",
-      "all-day": "allDay",
+      "all-day": "all-day",
       "create": "event.create",
       "remove": "event.delete",
       "open": "event.update"
@@ -19,7 +19,7 @@
       "end": "date-time",
       "title": "text",
       "calendar": "text",
-      "allDay": "bool"
+      "all-day": "bool"
     }
   },
   {
