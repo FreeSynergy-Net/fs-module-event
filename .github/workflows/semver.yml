@@ -27,9 +27,9 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
           package: fs-event
-          version: "0.2.0"
+          version: "0.3.0"
       - name: semver fs-event-service
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@2a63db92f5f04c45a3e512978aa65ad78ad143f0
         with:
           package: fs-event-service
-          version: "0.2.0"
+          version: "0.3.0"

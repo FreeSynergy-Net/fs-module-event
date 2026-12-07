@@ -2,10 +2,10 @@
 
 Version = tag.
 
-## Unreleased
+## 0.3.0
 
-- Fix: a kind of activity without a counterpart is refused (`Unsupported`, capability `history.kind.<kind>`) instead of being logged or shown as `Update`: on write a `HistoryKind` this version does not know, on reading the history the layer kinds `Add`, `Remove`, `Join`, `Leave`, `Move`. Break: `fs_event::convert::kind` and `kind_back` now return a `Result`, so the next version is a break (0.3.0), not a patch. Test `tests/history_foreign_kind.rs`. Written with AI help (Claude Sonnet 5.5, worker).
-- Auf Deutsch: Fix: eine Aktivitätsart ohne Gegenstück wird abgelehnt (`Unsupported`, Fähigkeit `history.kind.<Art>`), statt als `Update` protokolliert oder angezeigt zu werden: beim Schreiben eine `HistoryKind`, die diese Fassung nicht kennt, beim Lesen des Verlaufs die Arten `Add`, `Remove`, `Join`, `Leave`, `Move` der Schicht. Bruch: `fs_event::convert::kind` und `kind_back` liefern jetzt ein `Result`, die nächste Fassung ist also ein Bruch (0.3.0), kein Patch. Test `tests/history_foreign_kind.rs`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+- Fix: a kind of activity without a counterpart is refused (`Unsupported`, capability `history.kind.<kind>`) instead of being logged or shown as `Update`: on write a `HistoryKind` this version does not know, on reading the history the layer kinds `Add`, `Remove`, `Join`, `Leave`, `Move`. Break: `fs_event::convert::kind` and `kind_back` now return a `Result`, so this version is a break (0.3.0), not a patch; both crates (`fs-event`, `fs-event-service`) are 0.3.0. Test `tests/history_foreign_kind.rs`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Fix: eine Aktivitätsart ohne Gegenstück wird abgelehnt (`Unsupported`, Fähigkeit `history.kind.<Art>`), statt als `Update` protokolliert oder angezeigt zu werden: beim Schreiben eine `HistoryKind`, die diese Fassung nicht kennt, beim Lesen des Verlaufs die Arten `Add`, `Remove`, `Join`, `Leave`, `Move` der Schicht. Bruch: `fs_event::convert::kind` und `kind_back` liefern jetzt ein `Result`, diese Fassung ist also ein Bruch (0.3.0), kein Patch; beide Crates (`fs-event`, `fs-event-service`) sind 0.3.0. Test `tests/history_foreign_kind.rs`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
 ## 0.2.0
 

@@ -17,7 +17,7 @@ name = "fs-event-service"
 path = "src/main.rs"
 
 [dependencies]
-fs-event = { path = "../fs-event", version = "0.2.0", registry = "freesynergy" }
+fs-event = { path = "../fs-event", version = "0.3.0", registry = "freesynergy" }
 # The port and the sample (FakeAppointments) of fs-interfaces.
 fs-events = { version = "0.5", registry = "freesynergy" }
 fs-interfaces = { version = "0.5", registry = "freesynergy" }
