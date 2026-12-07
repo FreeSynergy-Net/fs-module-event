@@ -160,11 +160,15 @@ const ARTS: [(PersonArt, &str); 4] = [
     (PersonArt::Group, "group"),
     (PersonArt::Organization, "organization"),
 ];
-#[must_use]
-pub fn art_word(a: PersonArt) -> &'static str {
+/// The stored word of a kind of person.
+///
+/// # Errors
+/// `Unsupported` for a kind this version does not know (`PersonArt` is `non_exhaustive`): refused, never stored as another.
+pub fn art_word(a: PersonArt) -> Result<&'static str> {
     ARTS.iter()
         .find(|(x, _)| *x == a)
-        .map_or("person", |(_, w)| w)
+        .map(|(_, w)| *w)
+        .ok_or_else(|| unsupported(&format!("person.art.{a:?}")))
 }
 pub fn art_of(word: &str) -> Result<PersonArt> {
     ARTS.iter()
@@ -173,13 +177,15 @@ pub fn art_of(word: &str) -> Result<PersonArt> {
         .ok_or_else(|| damaged("person art"))
 }
 /// The three columns of a `PERSON` (id, art, abzug).
-#[must_use]
-pub fn person_values(p: &PersonRef) -> [Value; 3] {
-    [
+///
+/// # Errors
+/// `Unsupported` for a kind of person without a stored word, see [`art_word`].
+pub fn person_values(p: &PersonRef) -> Result<[Value; 3]> {
+    Ok([
         text(&p.id.canonical()),
-        text(art_word(p.art)),
+        text(art_word(p.art)?),
         p.abzug.map_or(Value::Null, id_value),
-    ]
+    ])
 }
 pub fn person_of(row: &Row, at: usize) -> Result<PersonRef> {
     let abzug = match row.get(at + 2) {

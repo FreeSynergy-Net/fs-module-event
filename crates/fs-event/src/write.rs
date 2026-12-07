@@ -114,7 +114,7 @@ pub async fn write_collection(
     zone: Option<&Zone>,
     owner: &PersonRef,
 ) -> Result<()> {
-    let [oid, oart, oabzug] = person_values(owner);
+    let [oid, oart, oabzug] = person_values(owner)?;
     c.insert(
         &COLLECTION,
         vec![

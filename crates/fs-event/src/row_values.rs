@@ -163,11 +163,12 @@ pub fn appointment_values(a: &Appointment, link: Option<Link>) -> Result<Vec<Val
 }
 
 /// # Errors
-/// `Invalid` for an attendee kind this provider does not know (`Attendee` is `#[non_exhaustive]`).
+/// `Invalid` for an attendee kind this provider does not know (`Attendee` is `#[non_exhaustive]`); `Unsupported` for a
+/// kind of person without a stored word.
 pub fn participant_values(id: ObjectId, p: &Participant) -> Result<Vec<Value>> {
     let (kind, who, art, abzug) = match &p.who {
         Attendee::Actor(r) => {
-            let [i, a, z] = person_values(r);
+            let [i, a, z] = person_values(r)?;
             ("actor", i, a, z)
         }
         Attendee::Resource(r) => (

@@ -87,7 +87,7 @@ async fn update_in(
         return Ok(cur);
     }
     bump(c, id, expected, Some(&name), now).await?;
-    let [oid, oart, oabzug] = person_values(&owner);
+    let [oid, oart, oabzug] = person_values(&owner)?;
     c.exec(
         "UPDATE calendar_collection SET name = ?, color = ?, default_zone = ?, owner_id = ?, owner_art = ?, owner_abzug = ? WHERE id = ?",
         vec![
