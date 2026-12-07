@@ -2,17 +2,26 @@
 //!
 //! Pattern: Value Object (const lookup tables); two generic functions read them in both directions.
 
+use std::fmt::Debug;
+
 use fs_events::draft::{
     AlertAction, FreeBusy, ParticipationStatus, Privacy, RelativeTo, Result, Status, TextType,
 };
 
-use crate::codec::damaged;
+use crate::codec::{damaged, unsupported};
 
 pub type Table<T> = [(T, &'static str)];
 
 /// The word of a value.
-pub fn word<T: Copy + PartialEq>(table: &Table<T>, v: T) -> &'static str {
-    table.iter().find(|(x, _)| *x == v).map_or("", |(_, w)| w)
+///
+/// # Errors
+/// `Unsupported` for a value that is not in the table: refused, never written as an empty word.
+pub fn word<T: Copy + PartialEq + Debug>(table: &Table<T>, v: T) -> Result<&'static str> {
+    table
+        .iter()
+        .find(|(x, _)| *x == v)
+        .map(|(_, w)| *w)
+        .ok_or_else(|| unsupported(&format!("word.{v:?}")))
 }
 
 /// The value of a word; a word that is not in the table is a damaged row.

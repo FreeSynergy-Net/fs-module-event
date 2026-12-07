@@ -3,7 +3,7 @@
 //! Pattern: Visitor-free flattening (as `fields`); the row key is the rule (`r0`, `x0` for an excluding rule) and, for
 //! a by-part value, `rule:position` so that a change of one value is one entry.
 
-use fs_events::draft::{RecurrenceRule, RuleEnd, Value as Val};
+use fs_events::draft::{RecurrenceRule, Result, RuleEnd, Value as Val};
 
 use crate::fields::{Flat, put};
 use crate::rules::{DAYS, FREQ, SKIPS};
@@ -16,13 +16,13 @@ fn int(v: impl Into<i64>) -> Val {
 /// Every stored part of a rule: frequency, interval, `rscale`, `skip`, `first_day_of_week` (wkst), the end, and all
 /// by-parts (`by_day` with its `nth`, month with the leap mark, month day, year day, week number, hour, minute,
 /// second, set position).
-pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) {
+pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) -> Result<()> {
     let key = Some(k);
     put(
         f,
         "rule.frequency",
         key,
-        Val::Text(word(&FREQ, r.frequency).to_owned()),
+        Val::Text(word(&FREQ, r.frequency)?.to_owned()),
     );
     put(f, "rule.interval", key, int(r.interval));
     if let Some(s) = &r.rscale {
@@ -32,13 +32,13 @@ pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) {
         f,
         "rule.skip",
         key,
-        Val::Text(word(&SKIPS, r.skip).to_owned()),
+        Val::Text(word(&SKIPS, r.skip)?.to_owned()),
     );
     put(
         f,
         "rule.first_day_of_week",
         key,
-        Val::Text(word(&DAYS, r.first_day_of_week).to_owned()),
+        Val::Text(word(&DAYS, r.first_day_of_week)?.to_owned()),
     );
     match r.end {
         RuleEnd::Count(n) => put(f, "rule.count", key, int(n)),
@@ -48,7 +48,7 @@ pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) {
     let at = |i: usize| Some(format!("{k}:{i}"));
     let mut part = |field: &str, i: usize, v: Val| put(f, field, at(i).as_deref(), v);
     for (i, d) in r.by_day.iter().enumerate() {
-        part("rule.by_day", i, Val::Text(word(&DAYS, d.day).to_owned()));
+        part("rule.by_day", i, Val::Text(word(&DAYS, d.day)?.to_owned()));
         if let Some(n) = d.nth {
             part("rule.by_day_nth", i, int(n));
         }
@@ -92,4 +92,5 @@ pub fn rule(f: &mut Flat, k: &str, r: &RecurrenceRule) {
             part(field, i, int(v));
         }
     }
+    Ok(())
 }

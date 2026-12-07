@@ -4,7 +4,7 @@
 //! `None`: the caller marks it (`calendar_unread`), keeps the part in the original and reports a loss.
 
 use fs_events::draft::LocalDateTime;
-use fs_events::draft::{ByMonth, NDay, RecurrenceRule, RuleEnd};
+use fs_events::draft::{ByMonth, NDay, RecurrenceRule, Result, RuleEnd};
 use serde_json::{Map, Value, json};
 
 use crate::rules::{DAYS, FREQ, SKIPS};
@@ -108,11 +108,13 @@ pub fn rule_from_json(v: &Value) -> Option<RecurrenceRule> {
 }
 
 /// The JSON object of a rule.
-#[must_use]
-pub fn rule_to_json(r: &RecurrenceRule) -> Value {
+///
+/// # Errors
+/// `Unsupported` for a value without a word, see [`word`].
+pub fn rule_to_json(r: &RecurrenceRule) -> Result<Value> {
     let mut o = Map::new();
     o.insert("@type".into(), json!("RecurrenceRule"));
-    o.insert("frequency".into(), json!(word(&FREQ, r.frequency)));
+    o.insert("frequency".into(), json!(word(&FREQ, r.frequency)?));
     if r.interval != 1 {
         o.insert("interval".into(), json!(r.interval));
     }
@@ -120,12 +122,12 @@ pub fn rule_to_json(r: &RecurrenceRule) -> Value {
         o.insert("rscale".into(), json!(s));
     }
     if r.skip != fs_events::draft::Skip::Omit {
-        o.insert("skip".into(), json!(word(&SKIPS, r.skip)));
+        o.insert("skip".into(), json!(word(&SKIPS, r.skip)?));
     }
     if r.first_day_of_week != fs_events::draft::Weekday::Mo {
         o.insert(
             "firstDayOfWeek".into(),
-            json!(word(&DAYS, r.first_day_of_week)),
+            json!(word(&DAYS, r.first_day_of_week)?),
         );
     }
     if !r.by_day.is_empty() {
@@ -133,13 +135,13 @@ pub fn rule_to_json(r: &RecurrenceRule) -> Value {
             .by_day
             .iter()
             .map(|d| {
-                let mut m = json!({"@type": "NDay", "day": word(&DAYS, d.day)});
+                let mut m = json!({"@type": "NDay", "day": word(&DAYS, d.day)?});
                 if let Some(n) = d.nth {
                     m["nthOfPeriod"] = json!(n);
                 }
-                m
+                Ok(m)
             })
-            .collect();
+            .collect::<Result<_>>()?;
         o.insert("byDay".into(), json!(days));
     }
     let lists: [(&str, Vec<i64>); 6] = [
@@ -194,5 +196,5 @@ pub fn rule_to_json(r: &RecurrenceRule) -> Value {
         // `Never`, or an end of a later fs-jscalendar that this version does not know: nothing is written (card: a loss entry).
         _ => {}
     }
-    Value::Object(o)
+    Ok(Value::Object(o))
 }

@@ -91,7 +91,7 @@ pub async fn create_in(
         HistoryKind::Create,
         actor,
         now,
-        &diff(&crate::fields::Flat::new(), &flatten(&a)),
+        &diff(&crate::fields::Flat::new(), &flatten(&a)?),
     )
     .await?;
     Ok(must_load(c, id).await?.appt)
@@ -136,7 +136,7 @@ pub async fn update(
         }
         let mut new = old.appt.clone();
         apply(&mut new, &p);
-        if diff(&flatten(&old.appt), &flatten(&new)).is_empty() {
+        if diff(&flatten(&old.appt)?, &flatten(&new)?).is_empty() {
             return Ok(old.appt);
         }
         new.sequence += 1;
@@ -150,7 +150,7 @@ pub async fn update(
             HistoryKind::Update,
             actor,
             now,
-            &diff(&flatten(&old.appt), &flatten(&new)),
+            &diff(&flatten(&old.appt)?, &flatten(&new)?),
         )
         .await?;
         Ok(must_load(&c, id).await?.appt)

@@ -3,8 +3,8 @@
 //! Pattern: Adapter (JSON objects to typed values); what cannot be read is a loss, never dropped quietly.
 
 use fs_events::draft::{
-    Alert, AlertAction, AppointmentPatch, LocalDateTime, Loss, ParticipationStatus, Roles,
-    TextType, Trigger, When,
+    Alert, AlertAction, AppointmentPatch, LocalDateTime, Loss, ParticipationStatus, PersonArt,
+    Result, Roles, TextType, Trigger, When,
 };
 use serde_json::Value;
 
@@ -56,6 +56,7 @@ pub fn alerts_of(v: &Value, uid: &str, losses: &mut Vec<Loss>) -> Vec<Alert> {
     out
 }
 
+/// A participant without `kind` is read as `individual`: JSCalendar gives no default, this is our reading of foreign data.
 pub fn people_of(v: &Value, uid: &str, losses: &mut Vec<Loss>) -> Vec<RawPerson> {
     let Some(m) = v.get("participants").and_then(Value::as_object) else {
         return Vec::new();
@@ -145,8 +146,7 @@ pub fn patch_of(o: &Value, base: &When, uid: &str, losses: &mut Vec<Loss>) -> Ap
 }
 
 /// An alert as JSON; `None` for a trigger this version does not know.
-#[must_use]
-pub fn alert_json(a: &Alert) -> Option<Value> {
+pub fn alert_json(a: &Alert) -> Result<Option<Value>> {
     let trigger = match a.trigger {
         Trigger::Offset {
             seconds,
@@ -158,21 +158,25 @@ pub fn alert_json(a: &Alert) -> Option<Value> {
                 days: 0,
                 seconds: u32::try_from(mag).unwrap_or(u32::MAX),
             };
-            json!({"@type": "OffsetTrigger", "offset": format!("{sign}{}", format_duration(span)), "relativeTo": word(&RELATIVE_TO, relative_to)})
+            json!({"@type": "OffsetTrigger", "offset": format!("{sign}{}", format_duration(span)), "relativeTo": word(&RELATIVE_TO, relative_to)?})
         }
         Trigger::Absolute { at } => json!({"@type": "AbsoluteTrigger", "when": format_utc(at)}),
         // A trigger of a later fs-jscalendar that this version does not know: the alert is a loss, not a guess.
-        _ => return None,
+        _ => return Ok(None),
     };
-    Some(json!({"@type": "Alert", "trigger": trigger, "action": word(&ALERT_ACTION, a.action)}))
+    Ok(Some(
+        json!({"@type": "Alert", "trigger": trigger, "action": word(&ALERT_ACTION, a.action)?}),
+    ))
 }
 
 /// The `alerts` member of an event: `None` without an alert; an alert whose trigger this version does not know is a loss entry.
-#[must_use]
-pub fn alerts_json(a: &fs_events::draft::Appointment, losses: &mut Vec<Loss>) -> Option<Value> {
+pub fn alerts_json(
+    a: &fs_events::draft::Appointment,
+    losses: &mut Vec<Loss>,
+) -> Result<Option<Value>> {
     let mut alerts = serde_json::Map::new();
     for x in &a.alerts {
-        if let Some(v) = alert_json(x) {
+        if let Some(v) = alert_json(x)? {
             alerts.insert(x.key.clone(), v);
         } else {
             losses.push(Loss {
@@ -182,5 +186,15 @@ pub fn alerts_json(a: &fs_events::draft::Appointment, losses: &mut Vec<Loss>) ->
             });
         }
     }
-    (!alerts.is_empty()).then_some(Value::Object(alerts))
+    Ok((!alerts.is_empty()).then_some(Value::Object(alerts)))
+}
+
+/// The JSCalendar `kind` of a person; `None` = a later kind (`non_exhaustive`): no `kind` and a loss, no default.
+#[must_use]
+pub fn actor_kind(art: PersonArt) -> Option<&'static str> {
+    match art {
+        PersonArt::Profile | PersonArt::Person => Some("individual"),
+        PersonArt::Group | PersonArt::Organization => Some("group"),
+        _ => None,
+    }
 }

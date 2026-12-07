@@ -138,7 +138,7 @@ async fn every_part_of_a_rule_shows_up_typed_when_it_changes() {
     let plain = base(Box::new(|_| {}));
     let mut texts = Vec::new();
     for (field, change, expect) in parts {
-        let changes = diff(&flatten(&plain), &flatten(&base(change)));
+        let changes = diff(&flatten(&plain).unwrap(), &flatten(&base(change)).unwrap());
         let hit = changes
             .iter()
             .find(|c| c.field == field)
