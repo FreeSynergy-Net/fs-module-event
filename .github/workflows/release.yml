@@ -3,13 +3,14 @@ name: release
 on:
   push: { tags: ["v*"] }
 permissions:
+  actions: read
   contents: write
   id-token: write
   attestations: write
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@2a63db92f5f04c45a3e512978aa65ad78ad143f0
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d4eb70c626d126e06057d2fd66dd697a3b1e840e
     with:
       kind: module
       # `name` is the HOST module name (RPM = fs-module-event), not the repo name; `binaries` is exactly the one service.
