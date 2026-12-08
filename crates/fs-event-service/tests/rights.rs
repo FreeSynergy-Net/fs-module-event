@@ -1,5 +1,6 @@
-//! Who may: only the owner; a bot, another person and the sample data may not write. The counter-proof: rules that say yes to
-//! everything let the stranger through, so the refusals are the rules. Also: no "me" means no start; the suite of the contract.
+//! Who may: only the owner; a bot, another person and the sample data may not write. Two locks: fs-rpc refuses a bot without a run
+//! at the door, `EventRules` refuse everybody but the owner (proven on their own in `rights_module.rs`). The counter-proof: rules
+//! that say yes to everything let another person through, a bot without a run still gets nothing. Also: no "me" means no start.
 //!
 //! Pattern: Scenario test + counter-proof (mutant `AllowAll`).
 #![cfg(unix)]
@@ -9,7 +10,9 @@ mod common;
 use std::sync::Arc;
 use std::time::Duration;
 
-use common::{AllowAll, Row, core, invoke, local, me, page_with, sample, serve_core};
+use common::{
+    AllowAll, NO_RUN, core, invoke, local, me, page_with, refused_at_the_door, sample, serve_core,
+};
 use fs_event_service::EventCore;
 use fs_events::draft::Appointments;
 use fs_events::ids::person;
@@ -31,7 +34,8 @@ const MEET: [(&str, &str); 3] = [
     ("end", "2026-12-01T10:00:00"),
 ];
 
-/// What a stranger gets for the three commands over a store with one appointment: whether each was refused, and whether the store is as it was.
+/// What a stranger gets for the three commands over a store with one appointment: whether each was refused, whether the store is as
+/// it was, and how many rows it sees. A bot must be refused by the door, in its words, for the three commands and the read.
 async fn stranger_runs(stranger: Stranger, lax: bool) -> ([bool; 3], bool, usize) {
     let dir = tempfile::Builder::new().prefix("fs").tempdir().unwrap();
     let (a, cal) = local().await;
@@ -72,10 +76,17 @@ async fn stranger_runs(stranger: Stranger, lax: bool) -> ([bool; 3], bool, usize
     let changed = invoke(s, "event.update", &kept, &[("title", "Hacked")]).await;
     let deleted = invoke(s, "event.delete", &kept, &[]).await;
     let forbidden = |a: &common::Answer| a.failed && a.kind == "form-source-forbidden";
-    let seen = page_with(s, "bars-in-time@1.1.0", "all", "", 100)
-        .await
-        .unwrap();
-    let list: Vec<Row> = seen.rows;
+    let shown = page_with(s, "bars-in-time@1.1.0", "all", "", 100).await;
+    let seen = match stranger {
+        Stranger::Bot => {
+            for answer in [&made, &changed, &deleted] {
+                assert_eq!(answer.detail, NO_RUN, "{answer:?}");
+            }
+            refused_at_the_door(shown);
+            0
+        }
+        Stranger::OtherPerson => shown.unwrap().rows.len(),
+    };
     let real = a
         .list(&fs_events::draft::AppointmentQuery::default(), None, 100)
         .await
@@ -85,7 +96,7 @@ async fn stranger_runs(stranger: Stranger, lax: bool) -> ([bool; 3], bool, usize
     (
         [forbidden(&made), forbidden(&changed), forbidden(&deleted)],
         untouched,
-        list.len(),
+        seen,
     )
 }
 
@@ -103,19 +114,22 @@ async fn a_bot_and_another_person_are_refused_and_see_nothing() {
     }
 }
 
-/// Counter-proof (mutant): with rules that allow everything the stranger gets through, so the test above is the rules.
+/// Counter-proof (mutant): with rules that allow everything another person gets through, so that refusal above is the rules; a bot
+/// without a run still gets nothing (the door).
 #[tokio::test(flavor = "current_thread")]
-async fn rules_that_allow_everything_let_the_stranger_through() {
-    for stranger in [Stranger::Bot, Stranger::OtherPerson] {
-        LocalSet::new()
-            .run_until(async {
-                let (refused, untouched, seen) = stranger_runs(stranger, true).await;
-                assert_eq!(refused, [false; 3], "the mutant must not refuse");
-                assert!(!untouched);
-                assert_eq!(seen, 1);
-            })
-            .await;
-    }
+async fn rules_that_allow_everything_let_another_person_through() {
+    LocalSet::new()
+        .run_until(async {
+            let (refused, untouched, seen) = stranger_runs(Stranger::OtherPerson, true).await;
+            assert_eq!(refused, [false; 3], "the mutant must not refuse");
+            assert!(!untouched);
+            assert_eq!(seen, 1);
+            let (refused, untouched, seen) = stranger_runs(Stranger::Bot, true).await;
+            assert_eq!(refused, [true; 3], "the door let a bot write");
+            assert!(untouched, "the store changed");
+            assert_eq!(seen, 0);
+        })
+        .await;
 }
 
 #[tokio::test(flavor = "current_thread")]

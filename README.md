@@ -9,9 +9,9 @@ The own calendar (where a new appointment goes without `calendar`; it cannot be 
 with its tests); the test providers and sample data now come from `fs-events`. The service (`fs-event-service`) with its form source,
 catalog and commands is in (E2). Commands: `event.create`, `event.update`, `event.delete`, and (0.1.0) the reads `event.get`, `event.list`, `event.search`, and the calendar commands `calendar.create`, `calendar.list`, `calendar.rename`, `calendar.delete` (and the parameter `calendar` of `event.create`).
 
-**Package and start (E3):** `metainfo.xml` says what the package offers and needs (`fs:provides` `event@0.2.0`, `fs:needs` `person@~0.1.0`;
+**Package and start (E3):** `metainfo.xml` says what the package offers and needs (`fs:provides` `event@0.2.0`, `fs:needs` `person@~0.0.3`;
 the command capability `events` is declared in `catalog/commands.json`). `.github/workflows/release.yml` is a caller of fs-release and
-builds ONE arch RPM `fs-module-event` (kind module, binary `fs-event-service`) from a version tag, the same as the module person. Version 0.3.0 (fs-rpc 0.4; the heartbeat comes from fs-rpc `Serving::with_heartbeat()`, on Windows too). An RPM comes only from a version tag built by the release CI. The service is started by the host on its socket `default_socket("event")`; the owner is the person
+builds ONE arch RPM `fs-module-event` (kind module, binary `fs-event-service`) from a version tag, the same as the module person. Version 0.3.0 (BREAKING: fs-rpc 0.5 and fs-person-service 0.4; needs the module person at least 0.4.0; the heartbeat comes from fs-rpc `Serving::with_heartbeat()`, on Windows too). An RPM comes only from a version tag built by the release CI. The service is started by the host on its socket `default_socket("event")`; the owner is the person
 "me", asked from the service of the module person (so person must be installed). There is no separate client crate: nothing but the host
 asks the service (person's `PersonServiceOwner` exists only because other modules need the owner). **Windows:** the heartbeat works there (test green on the Windows runner); no Windows package (MSI) is built yet, it follows once the MSI build is proven for this module.
 
@@ -38,8 +38,8 @@ Arbeitsversion, nicht für Endnutzer. Der Kern stammt aus dem Pilot-Repo `fs-cal
 Beispieldaten kommen jetzt aus `fs-events`. Dienst, Formquelle, Katalog und Befehle stehen (E2). Befehle: `event.create`, `event.update`, `event.delete` und (0.1.0) die Lese-Befehle `event.get`, `event.list`, `event.search` und die Kalender-Befehle `calendar.create`, `calendar.list`, `calendar.rename`, `calendar.delete` (und der Parameter `calendar` bei `event.create`).
 
 **Paket und Start (E3):** `metainfo.xml` sagt, was das Paket anbietet und braucht (`fs:provides` `event@0.2.0`, `fs:needs`
-`person@~0.1.0`; die Befehls-Fähigkeit `events` steht in `catalog/commands.json`). `.github/workflows/release.yml` ruft fs-release auf und
-baut EIN Arch-RPM `fs-module-event` (Art module, Binary `fs-event-service`) aus einem Versions-Tag, wie beim Modul person. Version 0.3.0 (fs-rpc 0.4; der Herzschlag kommt aus fs-rpc `Serving::with_heartbeat()`, auch unter Windows). Ein RPM entsteht nur aus einem Versions-Tag, gebaut von der Release-CI. Der Host startet den Dienst auf seinem Socket `default_socket("event")`; der Eigentümer
+`person@~0.0.3`; die Befehls-Fähigkeit `events` steht in `catalog/commands.json`). `.github/workflows/release.yml` ruft fs-release auf und
+baut EIN Arch-RPM `fs-module-event` (Art module, Binary `fs-event-service`) aus einem Versions-Tag, wie beim Modul person. Version 0.3.0 (BRUCH: fs-rpc 0.5 und fs-person-service 0.4; braucht das module person mindestens in 0.4.0; der Herzschlag kommt aus fs-rpc `Serving::with_heartbeat()`, auch unter Windows). Ein RPM entsteht nur aus einem Versions-Tag, gebaut von der Release-CI. Der Host startet den Dienst auf seinem Socket `default_socket("event")`; der Eigentümer
 ist die Person „ich“ aus dem Dienst des Moduls person (person muss also installiert sein). Es gibt kein eigenes Client-Crate: nur der Host
 fragt den Dienst. **Windows:** der Herzschlag läuft dort (Test grün auf dem Windows-runner); ein Windows-Paket (MSI) wird noch nicht gebaut, es folgt, sobald der MSI-Bau an diesem module nachgewiesen ist.
 

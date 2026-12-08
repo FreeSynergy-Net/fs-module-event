@@ -111,6 +111,7 @@ pub type Row = (String, Vec<String>, Vec<(String, String)>);
 pub struct Answer {
     pub failed: bool,
     pub kind: String,
+    pub detail: String,
     pub record: String,
     pub text: String,
 }
@@ -153,6 +154,7 @@ pub async fn invoke_expect(
             Answer {
                 failed: answer.get_failed(),
                 kind: text(answer.get_problem().unwrap().get_type()),
+                detail: text(answer.get_problem().unwrap().get_detail()),
                 record: text(answer.get_result().unwrap().get_record()),
                 text: text(answer.get_result().unwrap().get_text()),
             }
@@ -249,3 +251,13 @@ macro_rules! connected {
             .await;
     }};
 }
+
+/// The first lock, fs-rpc: a read of a bot without a run is refused at the door, before the module is asked.
+pub fn refused_at_the_door<T>(answer: Result<T, capnp::Error>) {
+    let why = answer.err().expect("the door let a bot read").to_string();
+    assert!(why.contains("403\u{1f}form-source-forbidden"), "{why}");
+    assert!(why.contains(NO_RUN), "{why}");
+}
+
+/// What fs-rpc says to a bot without a run.
+pub const NO_RUN: &str = "outside profile: no profile";

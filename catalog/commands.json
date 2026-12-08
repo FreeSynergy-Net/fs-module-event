@@ -6,7 +6,7 @@
   "scope": "own-contract",
   "form_source_level": 2,
   "provides": ["events"],
-  "requires": [ { "module": "person", "required": true, "at_least": "0.1.0" } ],
+  "requires": [ { "module": "person", "required": true, "at_least": "0.4.0" } ],
   "commands": [
     {
       "capability": "event.create", "call": "FormSource.invoke", "label": "event.cmd.create", "access": "write",

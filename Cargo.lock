@@ -702,9 +702,9 @@ dependencies = [
 
 [[package]]
 name = "fs-events"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b3cdecd4368a0c375ca6b2812d71ad24d0059a24368575ac5f391ce9cb06b8d6"
+checksum = "6616a34142e5a8a645ba00b648ad99eb3806959a691cc3c50e496fa9df52a588"
 dependencies = [
  "async-trait",
  "chrono",
@@ -717,11 +717,12 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c9a513851eeafc8c0fdbfcba2700d9f49a342d101e56977adf6a8f65b3d6d32a"
+checksum = "751bf1133ad3e673364ff2dc5e04a32c3e8395730c95c231520ec4a7e19d2dea"
 dependencies = [
  "capnp",
+ "fs-kernel-registry",
  "fs-types",
  "semver",
 ]
@@ -744,6 +745,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-kernel-registry"
+version = "0.5.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "938718e308210aa71c94f1c630864c625b761629f07020b832d8b1d62f47a4c0"
+
+[[package]]
 name = "fs-lib-jscontact"
 version = "0.1.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -756,9 +763,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "46715f30147a2c132ea24e3d7b1c5ca1a4c93c53adcecb32e3e5f140f0a69294"
+checksum = "c34e8ffb51906bc7f7542ac1c4499c3d5f80b4b9b233c2a832305a238f98051b"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -805,9 +812,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "cf74232751d45c46baaf64e55b6f0d1b85c9f5d7e9851b07fbd6a335b16de229"
+checksum = "751199e1ccb4a51a9730bd1556733c22514678ebb9ba970a03c842e5b593f87c"
 dependencies = [
  "async-trait",
  "capnp",
@@ -822,9 +829,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.5.0"
+version = "0.5.4"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "8cf5b3f354b9340402ae01947259afa34ea18a185b49a3e12740529a15441667"
+checksum = "07a1195fd617de6514483398ce927c60ea342dd2aee230bcee334ef98789c0fa"
 dependencies = [
  "async-trait",
  "fs-types",
@@ -832,16 +839,18 @@ dependencies = [
 
 [[package]]
 name = "fs-person-service"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "25bb3c65cf67fae8d27fad7614cc690d5597bfb72f14fe20c8d2194e4b91d388"
+checksum = "49de474a03a3a44ebd7e6b2c09b4761527dabd8b1f5a267ac2908c7183d29277"
 dependencies = [
  "capnp",
  "capnp-rpc",
  "fs-interfaces",
+ "fs-kernel-registry",
  "fs-objects",
  "fs-person",
  "fs-rpc",
+ "fs-trusted-path",
  "fs-types",
  "tokio",
  "uuid",
@@ -849,9 +858,9 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "88323b2ea5312ec8eb23416327c54b9a8d2def6081facbb63f41bac1b9ed7520"
+checksum = "f78ff9e032ccf8106a869fdb6887ec639059af0b2706130486745dc3cccfc1aa"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -870,10 +879,12 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "72966c1f0f2c21ce827799b0edc0194027cd0cf954b55e01b138ce8a2aa8a73f"
+checksum = "457dfa6223576a823c44be9f9eb10f814323eac9be96083c0288c5a756fd4809"
 dependencies = [
+ "rustix 1.1.6",
+ "same-file",
  "windows-sys 0.61.2",
 ]
 
@@ -2181,6 +2192,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
+name = "same-file"
+version = "1.0.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
+dependencies = [
+ "winapi-util",
+]
+
+[[package]]
 name = "scoped-tls"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3031,6 +3051,15 @@ dependencies = [
  "home",
  "once_cell",
  "rustix 0.38.44",
+]
+
+[[package]]
+name = "winapi-util"
+version = "0.1.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+dependencies = [
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
