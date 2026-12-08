@@ -15,17 +15,35 @@ name = "fs_event_service"
 [[bin]]
 name = "fs-event-service"
 path = "src/main.rs"
+required-features = ["service"]
+
+[features]
+default = ["service", "maker"]
+# `maker()` and `EventMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
+maker = []
+# The service binary: it asks the module person for the owner. A program that links the module in leaves it off.
+service = ["dep:fs-person-service"]
+
+[[test]]
+name = "maker"
+required-features = ["maker"]
+
+[[test]]
+name = "packed_texts"
+required-features = ["maker"]
 
 [dependencies]
-fs-event = { path = "../fs-event", version = "0.3.0", registry = "freesynergy" }
+fs-event = { path = "../fs-event", version = "0.4.0", registry = "freesynergy" }
 # The port and the sample (FakeAppointments) of fs-interfaces.
 fs-events = { version = "0.5.4", registry = "freesynergy" }
 fs-interfaces = { version = "0.5.4", registry = "freesynergy" }
 fs-rpc = { version = "0.5", registry = "freesynergy" }
 fs-objects = { version = "0.1", registry = "freesynergy", features = ["v5"] }
 fs-types = { version = "0.1", registry = "freesynergy" }
+# The reader of the embedded `data/commands.json` and the `Declaration` the wrapper asks.
+fs-module = { version = "0.5.4", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up (as planning does).
-fs-person-service = { version = "0.4", registry = "freesynergy", features = ["client"] }
+fs-person-service = { version = "0.4", registry = "freesynergy", features = ["client"], optional = true }
 form_urlencoded = "1"
 capnp = "0.27"
 capnp-rpc = "0.27"
@@ -35,8 +53,13 @@ chrono-tz = "0.10"
 tokio = { version = "1", features = ["rt", "net", "sync", "time"] }
 
 [dev-dependencies]
-# The reader of `catalog/commands.json` the host uses and the suite of the contract (same version as every other crate of fs-interfaces).
-fs-module = { version = "0.5.4", registry = "freesynergy" }
+# The suite of the contract (tests/conformance.rs), same version as every other crate of fs-interfaces.
+fs-module = { version = "0.5.4", registry = "freesynergy", features = ["conformance"] }
+# tests/packed_texts.rs: the packer of `fs-blueprint package module` and the loader a linked program reads the words with.
+fs-texts-pack = { git = "https://github.com/FreeSynergy-Net/fs-tool-release", rev = "d4eb70c626d126e06057d2fd66dd697a3b1e840e" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "777256ff4c00ecdc749a7ca67257786a845875a7", default-features = false }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "777256ff4c00ecdc749a7ca67257786a845875a7" }
+fs-types = { version = "0.1", registry = "freesynergy" }
 fs-interfaces = { version = "0.5.4", registry = "freesynergy", features = ["fake"] }
 serde_json = "1"
 tempfile = "3"

@@ -12,6 +12,7 @@
     <value key="fs:needs">person@~0.0.3</value>
   </custom>
   <releases>
+    <release version="0.4.0"/>
     <release version="0.3.0"/>
     <release version="0.1.0"/>
   </releases>

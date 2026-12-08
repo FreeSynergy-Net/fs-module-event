@@ -11,22 +11,15 @@ use std::io::{self, Write};
 use std::sync::Arc;
 use std::time::Duration;
 
-use fs_event::{Clock, LocalAppointments};
-use fs_events::draft::Appointments;
 use fs_interfaces::owner::LocalOwner;
 use fs_rpc::{
-    ServerIdentity, ServerOptions, Serving, default_data_dir, prepare_data_dir,
-    run_until_signal_serving,
+    FixedPerson, OsUserIsPerson, Ports, ServerIdentity, ServerOptions, Serving, Start,
+    default_data_dir, run_until_signal_serving,
 };
-use fs_types::PersonRef;
 
-use crate::calendar::ensure_own_calendar;
-use crate::core::EventCore;
-use crate::errors::refusal_of;
-use crate::rules::EventRules;
-use crate::service::EventService;
+use crate::build::{NAME, build, build_over};
 use crate::wait_me::{OWNER_RETRY_EVERY, OWNER_RETRY_FOR, no_me_message, wait_for_owner};
-use crate::zone::{DefaultZone, FixedZone, SystemZone};
+use crate::zone::{FixedZone, SystemZone};
 
 /// The name of the module for the socket (`$XDG_RUNTIME_DIR/freesynergy/event.sock`), for `Control.version` and for the data folder
 /// `modules/event`: the module name is the contract name.
@@ -34,7 +27,6 @@ pub const PROGRAM: &str = crate::forms::PROVIDER;
 /// The name of the sample service for its socket (`event-sample.sock`): never the file of the real module.
 pub const SAMPLE_PROGRAM: &str = "event-sample";
 
-const NAME: &str = "fs-event-service";
 const USAGE: &str = "fs-event-service [serve] [--socket PATH] [--data DIR] [--instance DOMAIN] [--sample]\nDefaults: $XDG_RUNTIME_DIR/freesynergy/event.sock (event-sample.sock with --sample), $XDG_DATA_HOME/freesynergy/modules/event\nServes the form source of the module event (forms bars-in-time, single-record; commands event.create, event.update, event.delete); the actor of a request is the user of the connection.\n--sample serves the fixed sample appointments (read only, nothing is written; hello says fake; its own socket). Without --sample the service waits up to 30 s for the person \"me\" of the module person.";
 
 /// The socket name of the service: the real one, or the sample one.
@@ -113,7 +105,8 @@ pub fn serve_waiting(
             let sample = fs_events::sample();
             let me = sample.calendars[0].owner.clone();
             let fixed = FixedZone(fs_events::zone::iana("Europe/Berlin"));
-            start(Arc::new(sample.fake()), me, Box::new(fixed), true).await
+            let ports = Ports::new(OsUserIsPerson, FixedPerson(me.clone()));
+            build_over(Arc::new(sample.fake()), me, Box::new(fixed), ports, true).await
         })
     } else {
         // Without a "me" the service does not start: no anonymous owner, no placeholder. The module person makes "me" at its first start.
@@ -124,16 +117,9 @@ pub fn serve_waiting(
                 return 1;
             }
         };
+        let start = Start::new(data, OsUserIsPerson).with_owner(me);
         run_until_signal_serving(&socket, serving, || async move {
-            let data = prepare_data_dir(&data)?;
-            let file = data.join("objects.db");
-            let path = file
-                .to_str()
-                .ok_or_else(|| io::Error::other("the data folder has no text name"))?;
-            let store = LocalAppointments::open(path, me.clone(), Clock::system())
-                .await
-                .map_err(|e| io::Error::other(refusal_of(&e).detail))?;
-            start(Arc::new(store), me, Box::new(SystemZone), false).await
+            build(&start, Box::new(SystemZone)).await
         })
     };
     match served {
@@ -147,39 +133,4 @@ pub fn serve_waiting(
             1
         }
     }
-}
-
-/// The one start of the service over a provider: say the default zone, make sure the own calendar is there (told in the log), build
-/// the guarded core. A zone that is not known is told, not guessed: new times are then refused.
-async fn start<A: Appointments + 'static>(
-    appointments: Arc<A>,
-    me: PersonRef,
-    zone: Box<dyn DefaultZone>,
-    sample: bool,
-) -> io::Result<EventService<A>> {
-    let log = |m: &str| eprintln!("{NAME}: {m}");
-    let known = match zone.zone() {
-        Ok(z) => {
-            log(&format!("default zone {} from {}", z.id(), zone.source()));
-            Some(z)
-        }
-        Err(why) => {
-            log(&format!("no default zone, new times are refused: {why}"));
-            None
-        }
-    };
-    let (calendar, _) = ensure_own_calendar(&*appointments, &me, known.as_ref(), &log)
-        .await
-        .map_err(|e| io::Error::other(refusal_of(&e).detail))?;
-    let rules = Box::new(EventRules::new(me.clone()));
-    let mut core = EventCore::new(appointments, calendar.id, zone, rules);
-    if sample {
-        core = core.as_sample();
-    }
-    let service = EventService::new(core, me, |why| log_dropped(&format!("{why:?}")));
-    Ok(service)
-}
-
-fn log_dropped(why: &str) {
-    eprintln!("{NAME}: connection dropped, the system did not say who it is: {why}");
 }

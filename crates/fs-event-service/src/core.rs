@@ -3,7 +3,8 @@
 //!
 //! Pattern: Adapter – binds `FormSource` (`page`, `invoke`) to the port `Appointments` (generic, so the sample data with
 //! `FakeAppointments` runs the very same core). The order check -> change -> report stands once in `Guarded<EventCore>`.
-//! Deviation: `revert` answers `not-revertible` and `changes` is empty (the taking back of a delete comes with the trash view); the
+//! Deviation: nothing can be taken back yet (the taking back of a delete comes with the trash view): `changes` is empty and
+//! `command_of` names nothing, so the door answers `unknown-change` to every revert; the
 //! actor is the provider's (the owner, read once at the start), never an argument. Rights are asked by `Guarded` (`rules.rs`) and,
 //! once more before any read of the store, by `page`.
 
@@ -14,9 +15,12 @@ use std::sync::Arc;
 
 use fs_events::draft::{Appointment, Appointments, ObjectId, Place, Trash, Zone};
 use fs_interfaces::module::{
-    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, Context, Invocation, ModuleCore, Page,
-    PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
+    Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
+    ModuleCore, ModuleRead, Page, PageQuery, Refusal, RightsRules, SAMPLE_PROVIDER, StepRef,
 };
+use fs_interfaces::object::Stamped;
+use fs_module::{CommandKind, declaration, read_commands};
+use fs_types::Utc;
 
 use crate::calendar_cmds::{COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_LIST};
 use crate::calendar_edit::{COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_RENAME};
@@ -35,7 +39,16 @@ pub struct EventCore<A> {
     pub(crate) calendar: ObjectId,
     zone: Box<dyn DefaultZone>,
     rules: Box<dyn RightsRules>,
+    declared: Declaration,
     sample: bool,
+}
+
+/// What `catalog/commands.json` declares, from the copy the crate embeds (a test holds the two equal).
+fn declared() -> Declaration {
+    // `declaration` reads the key, kind, activity and the flags; record or set plays no part in it
+    let commands = read_commands(include_str!("../data/commands.json"), |_| CommandKind::Set)
+        .expect("the embedded commands.json reads");
+    declaration(&commands).expect("the embedded commands.json declares every command completely")
 }
 
 impl<A: Appointments + 'static> EventCore<A> {
@@ -52,6 +65,7 @@ impl<A: Appointments + 'static> EventCore<A> {
             calendar,
             zone,
             rules,
+            declared: declared(),
             sample: false,
         }
     }
@@ -170,7 +184,7 @@ impl<A: Appointments + 'static> EventCore<A> {
     }
 }
 
-impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
+impl<A: Appointments + 'static> ModuleRead for EventCore<A> {
     fn level(&self) -> u32 {
         LEVEL
     }
@@ -186,6 +200,10 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
 
     fn rules(&self) -> &dyn RightsRules {
         self.rules.as_ref()
+    }
+
+    fn declared(&self) -> &Declaration {
+        &self.declared
     }
 
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
@@ -214,18 +232,29 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
         ))
     }
 
-    async fn apply(&self, _cx: &Context, c: Invocation) -> Result<Applied, Refusal> {
+    async fn changes(&self, _cx: &Context, _q: ChangesQuery) -> Result<ChangePage, Refusal> {
+        Ok(ChangePage::default())
+    }
+
+    fn feed(&self, _sink: ChangeFeed) {
+        // No change feed yet: the answer of a command tells the new record.
+    }
+}
+
+impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
+    async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
+        let c = &sent.command().what;
         match c.command.as_str() {
-            COMMAND_CREATE => self.create(&c).await,
-            COMMAND_UPDATE => self.update(&c).await,
-            COMMAND_DELETE => self.delete(&c).await,
-            COMMAND_GET => self.get(&c).await,
-            COMMAND_LIST => self.list(&c).await,
-            COMMAND_SEARCH => self.search(&c).await,
-            COMMAND_CALENDAR_CREATE => self.create_calendar(&c).await,
-            COMMAND_CALENDAR_LIST => self.list_calendars(&c).await,
-            COMMAND_CALENDAR_RENAME => self.rename_calendar(&c).await,
-            COMMAND_CALENDAR_DELETE => self.delete_calendar_cmd(&c).await,
+            COMMAND_CREATE => self.create(c).await,
+            COMMAND_UPDATE => self.update(c).await,
+            COMMAND_DELETE => self.delete(c).await,
+            COMMAND_GET => self.get(c).await,
+            COMMAND_LIST => self.list(c).await,
+            COMMAND_SEARCH => self.search(c).await,
+            COMMAND_CALENDAR_CREATE => self.create_calendar(c).await,
+            COMMAND_CALENDAR_LIST => self.list_calendars(c).await,
+            COMMAND_CALENDAR_RENAME => self.rename_calendar(c).await,
+            COMMAND_CALENDAR_DELETE => self.delete_calendar_cmd(c).await,
             other => Err(refuse(
                 "unknown-command",
                 404,
@@ -234,11 +263,12 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
         }
     }
 
+    /// No command of this module can be taken back yet. The door gets no further than `command_of`, which names nothing.
     async fn revert(
         &self,
-        _cx: &Context,
-        _change: &str,
+        _cleared: ClearedRevert<'_>,
         _step: StepRef,
+        _at: Utc,
     ) -> Result<Applied, Refusal> {
         Err(refuse(
             "not-revertible",
@@ -247,11 +277,8 @@ impl<A: Appointments + 'static> ModuleCore for EventCore<A> {
         ))
     }
 
-    async fn changes(&self, _cx: &Context, _q: ChangesQuery) -> Result<ChangePage, Refusal> {
-        Ok(ChangePage::default())
-    }
-
-    fn feed(&self, _sink: ChangeFeed) {
-        // No change feed yet: the answer of a command tells the new record.
+    /// No change is recorded with its command (`changes` is empty): `None` for every change and every caller.
+    async fn command_of(&self, _cx: &Context, _change: &str) -> Result<Option<String>, Refusal> {
+        Ok(None)
     }
 }

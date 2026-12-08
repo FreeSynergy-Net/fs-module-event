@@ -38,16 +38,15 @@ impl FormSourceFixture for Events {
     fn forms(&self) -> Vec<DeclaredForm> {
         let forms: serde_json::Value =
             serde_json::from_str(include_str!("../../../catalog/forms.json")).unwrap();
-        vec![DeclaredForm {
-            key: BARS.into(),
-            scope: "all".into(),
-            fields: forms[0]["fields"]
-                .as_object()
-                .unwrap()
-                .keys()
-                .cloned()
-                .collect(),
-        }]
+        let fields: Vec<String> = forms[0]["fields"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        let mut form = DeclaredForm::new(BARS, fields);
+        form.scope = "all".into();
+        vec![form]
     }
 
     fn commands(&self) -> Vec<DeclaredCommand> {
@@ -69,35 +68,31 @@ impl FormSourceFixture for Events {
             path: path.into(),
             text: text.into(),
         };
+        let call =
+            |command: &str, record: &str, args: Vec<(String, String)>, makes: bool, verify| {
+                let mut sample = Sample::new(command, record);
+                (sample.args, sample.makes_record, sample.verify) = (args, makes, verify);
+                sample
+            };
+        let made = vec![
+            a("title", "Made"),
+            a("start", "2026-12-03T09:00:00"),
+            a("end", "2026-12-03T10:00:00"),
+        ];
+        let gone = Verify::Gone {
+            form: BARS.into(),
+            record: self.ids[1].clone(),
+        };
         vec![
-            Sample {
-                command: "event.create".into(),
-                record: String::new(),
-                args: vec![
-                    a("title", "Made"),
-                    a("start", "2026-12-03T09:00:00"),
-                    a("end", "2026-12-03T10:00:00"),
-                ],
-                makes_record: true,
-                verify: value("title", "Made"),
-            },
-            Sample {
-                command: "event.update".into(),
-                record: self.ids[0].clone(),
-                args: vec![a("title", "Edited")],
-                makes_record: true,
-                verify: value("title", "Edited"),
-            },
-            Sample {
-                command: "event.delete".into(),
-                record: self.ids[1].clone(),
-                args: vec![],
-                makes_record: false,
-                verify: Verify::Gone {
-                    form: BARS.into(),
-                    record: self.ids[1].clone(),
-                },
-            },
+            call("event.create", "", made, true, value("title", "Made")),
+            call(
+                "event.update",
+                &self.ids[0],
+                vec![a("title", "Edited")],
+                true,
+                value("title", "Edited"),
+            ),
+            call("event.delete", &self.ids[1], vec![], false, gone),
         ]
     }
 

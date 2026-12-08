@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.4.0
+
+Break: follows the contract 0.6.0 (not tagged yet: the pins and `requires` person come with a separate pin commit). Every command declares `object` and `activity` in `catalog/commands.json`; a command that is not declared is `unknown-command`. SECURITY: `EventRules` allow only a person in person (`Context::in_person`): a run on the person's own seat now gets what a bot gets. A revert is `unknown-change` 404 for every change (before: `not-revertible` 422); nothing could be taken back before either. New: `maker()` and `EventMaker` (feature `maker`), `build`, `build_over`, `EventService::guarding`; the service binary needs the feature `service` (both are default). Written with AI help (Claude Sonnet 5.5, worker).
+
+- Auf Deutsch: Bruch: folgt dem Vertrag 0.6.0 (noch ohne Tag: Pins und `requires` person kommen mit einem eigenen Pin-Commit). Jeder Befehl deklariert `object` und `activity`. SICHERHEIT: `EventRules` erlauben nur noch eine Person selbst: ein Lauf auf dem eigenen Platz der Person bekommt, was ein Bot bekommt. Ein Rückgängig ist für jede Änderung `unknown-change` 404 (vorher `not-revertible` 422); zurücknehmen ließ sich auch vorher nichts. Neu: `maker()` (Feature `maker`), damit das Modul in ein Programm eingelinkt werden kann.
+
 ## 0.3.0
 
 Break (scheme 0.N.x): built on `fs-rpc` 0.5 and `fs-person-service` 0.4 from the registry `freesynergy`, with `fs-interfaces`, `fs-events` and `fs-module` 0.5.4. `catalog/commands.json` requires the module person at least 0.4.0; `metainfo.xml` needs `person@~0.0.3` (the contract of the module person; it said `~0.1.0`, which no version of person provides). Both crates are 0.3.0. fs-rpc 0.5 refuses a bot without a run at the door, before `EventRules` are asked; the tests assert that first lock and prove the rules separately (`tests/rights_module.rs`). Goes into the channel only together with person 0.4.0 and the starter that reads `contract_version`. Written with AI help (Claude Sonnet 5.5, worker).

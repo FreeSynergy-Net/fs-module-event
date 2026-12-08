@@ -27,7 +27,7 @@ use fs_events::draft::{AppointmentQuery, Appointments, ObjectId};
 use fs_events::ids::person;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::{
-    Actor, Ask, Caller, Connection, Context, ModuleCore, PageQuery, Verdict,
+    Actor, Ask, Caller, Connection, Context, ModuleCore, ModuleRead, PageQuery, Verdict,
 };
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
@@ -151,9 +151,8 @@ async fn serve_run(
     core: EventCore<LocalAppointments>,
 ) -> (std::path::PathBuf, oneshot::Sender<()>) {
     let starter = Ports::new(OsUserIsPerson, FixedPerson(me()));
-    let by = starter
-        .seat(&fs_rpc::Caller::new("owner", None), None)
-        .expect("a person");
+    let own = fs_rpc::Caller::new(fs_rpc::own_user_id().expect("own user id"), None);
+    let by = starter.seat(&own, None).expect("a person");
     let run = starter
         .start_run(
             &by,
@@ -208,6 +207,38 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
             let shown = page_with(s, FORM_BARS, "all", "", 100).await.unwrap();
             assert!(shown.rows.is_empty() && shown.may.is_empty());
             assert_eq!((shown.total, shown.next.as_str()), (None, ""));
+        })
+        .await;
+}
+
+/// A run on the owner's own seat carries the person, but nobody typed it: the module treats it like a bot.
+#[tokio::test(flavor = "current_thread")]
+async fn a_run_on_the_owners_seat_gets_no_owner_rules() {
+    LocalSet::new()
+        .run_until(async {
+            let (a, cal, _) = with_one_appointment().await;
+            let core = core(a, cal);
+            let (seat, _a) = context(Actor::Person, me());
+            let run = seat.in_run(ProfileRef::named("test").expect("a name"));
+            for command in KEYS {
+                assert_eq!(reason(&core, &run, command).as_deref(), Some(NOT_A_PERSON));
+            }
+            assert_eq!(rows(&core, &run).await, 0, "a run read the appointments");
+        })
+        .await;
+}
+
+/// Nothing can be taken back: no change is named, so the door cannot let a revert through, not even for the owner.
+#[tokio::test(flavor = "current_thread")]
+async fn no_change_has_a_command_to_take_back() {
+    LocalSet::new()
+        .run_until(async {
+            let (a, cal, made) = with_one_appointment().await;
+            let core = core(a, cal);
+            let (owner, _a) = context(Actor::Person, me());
+            for change in [made.as_str(), "", "no-change"] {
+                assert_eq!(core.command_of(&owner, change).await.unwrap(), None);
+            }
         })
         .await;
 }

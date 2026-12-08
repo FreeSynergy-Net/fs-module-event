@@ -1,12 +1,11 @@
 //! The rights of the event module, for `fs_rpc::Guarded`.
 //!
 //! Pattern: Strategy – the `RightsRules` of the data kind Appointment: writing and reading only the owner (the person "me" of
-//! this installation), on a living connection, as a person; a bot or an AI is refused, every actor that is not proven a person is
-//! refused (`!=`, never `== Bot`). Honest: the transport admits only the OS user of the service, so these rules are the second
-//! lock. Deviation from "unknown is Deny": a command that is not one of this module is not refused for the owner, the core answers
-//! `unknown-command` 404 (as the suite of the contract wants); for everybody else it is refused like every command.
+//! this installation), on a living connection, as a person themselves (`Context::in_person`): a bot, an AI, a run on the person's
+//! seat and every actor that is not proven a person are refused. Honest: the transport admits only the OS user of the service, so these rules are the second
+//! lock. A command that is not declared never gets here: the door answers `unknown-command` 404 from the declaration.
 
-use fs_interfaces::module::{Actor, Ask, Caller, Context, HiddenReason, RightsRules, Verdict};
+use fs_interfaces::module::{Ask, Caller, Context, HiddenReason, RightsRules, Verdict};
 use fs_types::PersonRef;
 
 /// The reason when the caller is not proven a person.
@@ -31,13 +30,13 @@ impl EventRules {
 
     /// Why `who` may not, or `None` if `who` is the owner.
     fn refusal(&self, who: &Context) -> Option<&'static str> {
-        if who.actor != Actor::Person {
+        if !who.in_person() {
             return Some(NOT_A_PERSON);
         }
-        if !matches!(who.caller, Caller::Connection { .. }) {
+        if !matches!(who.caller(), Caller::Connection { .. }) {
             return Some(NO_CONNECTION);
         }
-        (who.person != self.owner).then_some(NOT_THE_OWNER)
+        (who.person() != &self.owner).then_some(NOT_THE_OWNER)
     }
 }
 

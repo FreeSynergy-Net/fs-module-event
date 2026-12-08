@@ -47,8 +47,20 @@ impl<A: Appointments + 'static> EventService<A> {
         owner: PersonRef,
         refused: impl Fn(&CallerError) + 'static,
     ) -> Self {
+        Self::guarding(core, Ports::new(actor, FixedPerson(owner)), refused)
+    }
+
+    /// Serve `core` behind the wrapper with the `ports` of a composition root (the one way `FormSource` leaves this module).
+    ///
+    /// # Panics
+    /// As [`new`](Self::new).
+    pub fn guarding(
+        core: EventCore<A>,
+        ports: Ports,
+        refused: impl Fn(&CallerError) + 'static,
+    ) -> Self {
         Self {
-            guarded: Guarded::new(core, Ports::new(actor, FixedPerson(owner))),
+            guarded: Guarded::new(core, ports),
             refused: Rc::new(refused),
             keep: Vec::new(),
         }
