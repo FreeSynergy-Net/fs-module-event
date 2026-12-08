@@ -9,7 +9,7 @@
   <url type="homepage">https://github.com/FreeSynergy-Net/fs-module-event</url>
   <custom>
     <value key="fs:provides">event@0.2.0</value>
-    <value key="fs:needs">person@~0.0.3</value>
+    <value key="fs:needs">person@~0.0.4</value>
   </custom>
   <releases>
     <release version="0.4.0"/>
