@@ -19,7 +19,7 @@ jobs:
       cargo-package: fs-event-service
       # One binary only (the sample data is the flag `--sample` of the one service). Linux only for now (see README).
       macos: false
-      windows-targets: ""
+      windows-targets: "x86_64"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
