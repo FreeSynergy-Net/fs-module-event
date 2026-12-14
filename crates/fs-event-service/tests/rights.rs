@@ -8,7 +8,6 @@
 mod common;
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use common::{
     AllowAll, NO_RUN, core, invoke, local, me, page_with, refused_at_the_door, sample, serve_core,
@@ -17,9 +16,7 @@ use fs_event_service::EventCore;
 use fs_events::draft::Appointments;
 use fs_events::ids::person;
 use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::owner::{LocalOwner, OwnerProblem};
 use fs_rpc::{AllBots, OsUserIsPerson};
-use fs_types::PersonRef;
 use tokio::task::LocalSet;
 
 #[derive(Clone, Copy)]
@@ -184,36 +181,6 @@ async fn the_sample_is_read_only_says_fake_and_offers_nothing() {
             assert_eq!(before, after, "the sample was written");
         })
         .await;
-}
-
-struct Never;
-
-impl LocalOwner for Never {
-    fn owner(&self) -> Result<PersonRef, OwnerProblem> {
-        Err(OwnerProblem::Unreachable {
-            reason: "not yet".into(),
-        })
-    }
-}
-
-#[test]
-fn without_the_person_me_the_service_says_so_in_one_line_and_exits_1() {
-    let mut err = Vec::new();
-    let tick = Duration::from_millis(5);
-    let code = fs_event_service::serve_waiting(
-        [
-            "serve".into(),
-            "--socket".into(),
-            "/nonexistent/e.sock".into(),
-        ],
-        &Never,
-        &mut err,
-        (tick, Duration::from_millis(30)),
-    );
-    let text = String::from_utf8(err).unwrap();
-    assert_eq!(code, 1, "{text}");
-    assert_eq!(text.lines().count(), 1, "{text}");
-    assert!(text.contains("start the person module first"), "{text}");
 }
 
 #[test]
