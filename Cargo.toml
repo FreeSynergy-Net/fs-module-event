@@ -9,3 +9,8 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-event"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
+
+# DEV-ONLY: person 0.6.6 is not published yet (branch unreviewed/person-066 2e8a9b35). Remove before any merge or tag.
+[patch.freesynergy]
+fs-person-service = { path = "/srv/FreeSynergy/.scratch/c2/person066/crates/fs-person-service" }
+fs-person = { path = "/srv/FreeSynergy/.scratch/c2/person066/crates/fs-person" }
