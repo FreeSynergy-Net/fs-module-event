@@ -2,7 +2,7 @@
 
 Version = tag.
 
-## 0.5.0 (not released)
+## 0.5.0
 
 The service starts through the shell of every module service, `fs_kernel_service_shell::serve_late` (fs-kernel-service-shell 0.6.7, fs-rpc 0.6.7, fs-person-service 0.6.6 `installation_source`): it no longer exits after 30 s without the person "me" but stays up, answers pages empty with the notice `not-set-up-yet` and every other call `not-set-up-yet` 503 (`unavailable` 503 for any other owner problem), and opens its own doors when "me" comes, with no restart. The own start (`serve.rs`, `wait_me.rs`, `person_owner.rs`) is deleted; the lib has `EventModule` (feature `service`). `tests/waits_for_me.rs` runs the rows NS1-NS11 of the shell kit; the heartbeat rows of the old `tests/heartbeat.rs` are the shell's now. Breaking for the command line: `--sample` (the shell has no async sample door yet), `--instance` and `--actor` (the shell refuses them) are no longer taken. Breaking for the library: `serve_command`, `serve_with`, `serve_waiting`, `person_owner`, `wait_for_owner`, `no_me_message`, `OWNER_RETRY_EVERY` and `OWNER_RETRY_FOR` are gone; `build`, `build_over`, `maker`, `PROGRAM`, `SAMPLE_PROGRAM` and `socket_program` are unchanged. `catalog/types.bin` (and its copy in the crate) is renewed: the type description is written by fs-interfaces 0.6.17, which the shell needs (the file grows from 736 to 864 bytes). The version number is raised with the release commit. Written with AI help (Claude Sonnet 5.5, worker).
 
