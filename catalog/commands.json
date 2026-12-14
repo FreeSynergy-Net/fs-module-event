@@ -1,6 +1,6 @@
 {
   "module": "event",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "contract": "event",
   "contract_version": "0.2.0",
   "scope": "own-contract",

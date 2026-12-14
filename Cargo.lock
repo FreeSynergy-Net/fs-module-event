@@ -801,7 +801,7 @@ checksum = "c909c7b143cc35ee4b0ea06e97e8ad8adc646566f77bd29aa78713f7b7ad3986"
 
 [[package]]
 name = "fs-event"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -816,7 +816,7 @@ dependencies = [
 
 [[package]]
 name = "fs-event-service"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "async-trait",
  "capnp",
