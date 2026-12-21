@@ -1,0 +1,64 @@
+# Open work – fs-module-event
+
+Open items for this repo. Done = tick the line in the same commit that does the work.
+
+- [ ] 21.12. "All events in a city" search · answer by place id through stored link rows, and include events at places inside the city once the place module can answer "within"
+- [ ] 21.12. Acceptance test for the place field · Type a place, pick it as a chip, add text, delete the chip in one step, create a new place by name, show a hidden place to readers without rights
+- [ ] 21.12. All-day end date: the forms note that full-date-end is the last day (inclusive) is not yet written down · open
+- [ ] 21.12. API break from the event fix; next version must be 0.3.0 · version and pins not changed
+- [ ] 21.12. Attendee kinds as objects · Actor, Resource and Location are matched in 4 files (row_values, query, jscal output, freebusy); one AttendeeKind object each (key, word, JSCalendar name)
+- [ ] 21.12. Bind the move channel so month drag works · The event module's catalog binds no move channel; it must bind move to event.update and accept the calendar field, because the module maps lane to calendar which event.update does not declare
+- [ ] 21.12. calendar.select is a host card (not in the module) · open
+- [ ] 21.12. Card EV-K2 premise is wrong (resource and location are already carried); only a test and comment remain · open
+- [ ] 21.12. Enum match candidates to objects · 12 kind-A, 1 kind-C, 1 duplicate block (38 lines equal to fs-objects codec); time forms, recurrence end, trigger and attendee kinds
+- [ ] 21.12. Event apply matches over more than nine string keys · The event module's apply is a match over string keys with more than nine arms
+- [ ] 21.12. Event check-system red · the probe reads rows with scope "" while the module wants "calendars"; verify on a real window before publishing
+- [ ] 21.12. Event command keys, forms, activity and value mirrors, origin words and codec copy · each new command, form, value kind or sync source adds arms in several places; the codec copy remains (planned cleanup)
+- [ ] 21.12. Event dropped words are cards · Words for sample, instance and actor are dropped from the shipped path; they are cards; the catalog types file was re-blessed and needs a reviewer check
+- [ ] 21.12. Event export of places · main place becomes the first location entry with coordinates, other places become further entries, a line-based calendar location carries the drawn text
+- [ ] 21.12. Event module cannot use a newer person service · Built against an older service; cannot restart the person service; must be released on the same rpc and service step as the person module
+- [ ] 21.12. Event module purpose-signed release · the event module needs a purpose-signed pin-only release before packages 0.3.0
+- [ ] 21.12. Event module reviewer confirmation · the event catalog and type binary were regenerated because the lock moved interfaces; a reviewer must confirm, and the library API break is noted in the changelog
+- [ ] 21.12. Event service maker missing on main · The fs_event_service maker function is not on main; the workflow fails at cargo check until it lands
+- [ ] 21.12. Event stores the place as a mention with links · Location becomes mention text with links to places; export and import mapped; full security review
+- [ ] 21.12. Event switch to the person lookup · event owner's job
+- [ ] 21.12. Event time zone read from a clock object instead of the process · card, not in stage one
+- [ ] 21.12. Event-side cards from earlier waves: metainfo without a 0.2.0 entry; pin-project-lite 0.2.18 yanked; no-connection path without a test; int_to_local and int_to_date bug card · open
+- [ ] 21.12. Failed release v0.2.0 · The release run failed at the finalize and sign steps and locks an older person service; the failed release must be cleared
+- [ ] 21.12. Imported name-only places need a choice · Imported locations show as not linked to a place and the person chooses one later
+- [ ] 21.12. Main place of an event · the first place mention is the main place unless the person picks another; no mention means no place, no pin, not found by place
+- [ ] 21.12. Module declares filters only after OM-4e (open filters work) · no module declares a filters key before that (decision needed)
+- [ ] 21.12. Own calendar name is stored in English (bug) · The first calendar is written with the English string "Calendar" as data, so a German window shows "Calendar"; the fix is a reference to a text object plus a migration for calendars never renamed by a person
+- [ ] 21.12. Remaining exchange code to move · The four current import and export shapes (document importer, event exchange, settings format enum, task import and export) move to the one format trait when their modules are opened; not read in this cut
+- [ ] 21.12. Rename fs-event and fs-group and fs-vault crates · Repos stay; only crates get the module prefix (fs-module-event, fs-module-group, fs-module-vault)
+- [ ] 21.12. Test for the all-day start only (Ganztag test) and comment in drag_move.rs:23 naming the forms version that carries the host filter · open
+- [ ] 21.12. Unknown-kind catalog test · the catalog.rs test must check unknown.is_empty() after the next pin
+- [ ] 21.12. Write-side refusal of unknown kind has no test · no unknown value can be built, so the refusal is untested
+- [ ] 21.12. bars-in-time 1.1.0 for events · Colour, create, remove, and move (writes start, end and lane); plus open and the row kind interval with start, end and all-day; not started
+- [ ] 21.12. calendar.list cursor shifts on insert or delete · Bind the cursor to the sort key (name_sort, id) instead of a position
+- [ ] 21.12. calendar.rename overwrites the revision just read · Last writer wins; check the caller's revision as event.update does
+- [ ] 21.12. calendar.restore command missing · restore_calendar has no command; add calendar.restore from the trash and its key to the capability list
+- [ ] 21.12. Colour value not checked at calendar create and rename · The colour is checked nowhere (calendar_cmds.rs:51, calendar_edit.rs:84-87, not in the model); check it as a CSS or JSCalendar colour, first look for an existing crate
+- [ ] 21.12. Event create: series and calendar choice · Series creation and calendar choice at event.create
+- [ ] 21.12. Event front ends and pictures · C-F1 to C-F3 on source event, with planning as a second source, and pictures
+- [ ] 21.12. Event JSON export drops unknown rules silently · An unknown rule kind must be written as a loss entry, not left out silently
+- [ ] 21.12. Event module 0.1.0 blocker: index entry for person service · fs-person and fs-person-service 0.1.0 must be in the index (crates PR 13)
+- [ ] 21.12. Event module 0.1.0 blocker: publish and capability list in interfaces 0.4.1 · fs-events must publish to freesynergy with an allowed-sources line in interfaces 0.4.1; the capability list must include event.get, event.list, event.search, calendar.create and calendar.list, else the host reports command-capability-unknown
+- [ ] 21.12. Event module needed before the calendar tag (fs-module-event v0.0.1) · The calendar tag needs fs-module-event at version 0.0.1 released first; proposed repo: fs-module-event
+- [ ] 21.12. Event module read commands return only range and number · FormSource.invoke carries no list; check the contract for an answer that includes the list
+- [ ] 21.12. Event module release with maker and scaffold floor · Before the patch block for calendars goes, the event release needs the maker (0.4.0) and the scaffold floor · proposed repo: fs-module-event
+- [ ] 21.12. Event module stage 2 · update, move and edit (E4); delete and restore (E5); locations and single record (E6)
+- [ ] 21.12. Event module stage 3 · Search (E7), saved alerts (E8), import of ICS and JSCalendar via calcard (E9)
+- [ ] 21.12. Event module V1 conformance · Basic rules create, read, window and zone move into the shared conformance suite (from tests/crud.rs and window.rs); docs say that an own calendar creates the module
+- [ ] 21.12. fs-module-event Cargo.toml comment still says fs-interfaces 0.4 · Stale comment; fix with the next change.
+- [ ] 21.12. fs-module-event writes unknown person kind as "person" · art_word in codec.rs writes an unknown person kind as "person"; fix before the event 0.3.0 tag.
+- [ ] 21.12. fs-module-event: metainfo version and fs:needs range need a decision · metainfo.xml lags behind in every module; event needs person ~0.1.0 or at_least 0.1.0, client uses person-service 0.2 and rpc 0.3, so the lower bound may need to be 0.2. (decision needed)
+- [ ] 21.12. fs-module-event: remove deprecated Beating and start_beat wrapper · The wrapper stays only because the semver gate needs a one-time pass; remove it in the next breaking bundle of event.
+- [ ] 21.12. Group calendar once the group module and access rule exist
+- [ ] 21.12. Header of core.rs does not name rename and delete · crates/fs-event-service/src/core.rs:2 does not name calendar.rename and calendar.delete
+- [ ] 21.12. KI reading of calendars only with invitation · EventRules deny today; remove the special case once invitations and fs-access exist
+- [ ] 21.12. Module event: windows-targets x86_64 with its next tag, after WIN-FINALIZE and the MSI proof
+- [ ] 21.12. Own calendar name as text reference (TX-CAL) · The German calendars window shows "Calendar"; the own calendar becomes a text reference plus name map in the event module, after TX-1 and TX-4 · proposed repo: fs-module-event
+- [ ] 21.12. Remove duplicate FakePeople in events tests · fs-events FakePeople next to FakeDirectory is a duplicate; remove
+- [ ] 21.12. Replace events.capnp only when a second program needs it · Clarifies line 1066; the contract is replaced only when a second program needs it
+- [ ] 21.12. Unknown activity kind in event history · One foreign history entry (an activity kind without a word in the trait, e.g. Add, Remove, Join, Leave, Move) makes the whole history of an object unreadable; honest but permanent; the fix with OM-10 (one AS2 verb list: unknown verb stays visible as text); plus E2: two spellings in history.kind words
