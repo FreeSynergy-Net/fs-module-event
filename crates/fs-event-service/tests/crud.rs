@@ -214,8 +214,8 @@ async fn invalid_calls_are_refused_with_field_and_reason_and_write_nothing() {
 #[tokio::test(flavor = "current_thread")]
 async fn the_reason_names_the_field_in_the_detail() {
     // `Answer` has the kind; the detail is read through the core in `crud_core.rs`-style direct calls below
-    use fs_event_service::EventArgs;
     use fs_interfaces::module::{Invocation, Value};
+    use fs_module_event_service::EventArgs;
     let mut c = Invocation::default();
     c.args = vec![
         Value::new("title", "T"),
@@ -223,7 +223,7 @@ async fn the_reason_names_the_field_in_the_detail() {
         Value::new("end", "2026-12-01T09:00:00"),
     ];
     let zone = fs_events::zone::iana("Europe/Berlin");
-    let args = EventArgs::collect(&c, &fs_event_service::CREATE_ARGS).unwrap();
+    let args = EventArgs::collect(&c, &fs_module_event_service::CREATE_ARGS).unwrap();
     let e = args
         .build_draft(fs_events::ids::object_id(1), Some(&zone))
         .unwrap_err();

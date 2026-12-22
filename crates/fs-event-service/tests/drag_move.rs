@@ -8,9 +8,9 @@
 mod common;
 
 use common::{field, invoke, local, page_with, serve};
-use fs_event_service::UPDATE_ARGS;
 use fs_interfaces::forms::find_key;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_module_event_service::UPDATE_ARGS;
 use tokio::task::LocalSet;
 
 async fn bars(s: &form_source::Client) -> Vec<common::Row> {

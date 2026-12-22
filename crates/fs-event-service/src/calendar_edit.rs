@@ -31,13 +31,15 @@ pub const CALENDAR_DELETE_ARGS: [&str; 1] = ["id"];
 fn named(c: &Invocation, id: Option<&String>) -> Result<ObjectId, Refusal> {
     let of = |t: &str| {
         let t = t.trim();
-        fs_event::codec::parse_id(t.strip_prefix("urn:uuid:").unwrap_or(t)).ok_or_else(|| {
-            refuse(
-                "unknown-record",
-                404,
-                format!("no calendar {t:?} (an id is urn:uuid:...)"),
-            )
-        })
+        fs_module_event::codec::parse_id(t.strip_prefix("urn:uuid:").unwrap_or(t)).ok_or_else(
+            || {
+                refuse(
+                    "unknown-record",
+                    404,
+                    format!("no calendar {t:?} (an id is urn:uuid:...)"),
+                )
+            },
+        )
     };
     let given = |t: Option<&str>| t.filter(|t| !t.trim().is_empty()).map(of).transpose();
     match (given(c.record.as_deref())?, given(id.map(String::as_str))?) {

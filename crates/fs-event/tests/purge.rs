@@ -15,7 +15,7 @@ use turso::Value;
 async fn purge_functions_keep_and_remove_what_the_adr_says() {
     let f = fx().await;
     let a = f.make_berlin("a", 2, 9).await;
-    let id = fs_event::codec::id_text(a.id);
+    let id = fs_module_event::codec::id_text(a.id);
     let high = f
         .rows("SELECT value FROM meta WHERE key = 'activity_high'")
         .await;
@@ -155,7 +155,7 @@ async fn the_period_run_forgets_expired_cuts_and_their_hidden_exceptions() {
     f.set_now(end_of(d.restorable).unwrap().millis() - 1);
     assert_eq!(
         f.p.sweep_expired().await.unwrap(),
-        fs_event::sweep::Swept::default(),
+        fs_module_event::sweep::Swept::default(),
         "not over yet"
     );
     f.set_now(end_of(d.restorable).unwrap().millis());

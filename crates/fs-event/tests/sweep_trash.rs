@@ -6,9 +6,9 @@
 mod common;
 
 use common::fx;
-use fs_event::codec::id_text;
 use fs_events::draft::{Appointments, Error, SeriesScope};
 use fs_events::ids::end_of;
+use fs_module_event::codec::id_text;
 
 #[tokio::test]
 async fn a_trashed_object_goes_for_good_exactly_when_its_period_ends() {

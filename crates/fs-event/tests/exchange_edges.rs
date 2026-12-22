@@ -6,8 +6,8 @@
 mod common;
 
 use common::exchange::{ICS_TYPE, JSCAL_TYPE, ex, import_text, media};
-use fs_event::files::{FileStore, MemoryFiles};
 use fs_events::draft::Error;
+use fs_module_event::files::{FileStore, MemoryFiles};
 
 const ONE: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//self-written//edge//EN\r\nBEGIN:VEVENT\r\nUID:edge-1@example.org\r\nDTSTAMP:20261116T080000Z\r\nDTSTART;TZID=Europe/Berlin:20261201T090000\r\nDTEND;TZID=Europe/Berlin:20261201T100000\r\nSUMMARY:Mit Fremden\r\nATTENDEE;CN=Neu Person;PARTSTAT=ACCEPTED:mailto:neu.person@example.org\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 

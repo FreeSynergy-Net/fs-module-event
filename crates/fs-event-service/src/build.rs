@@ -9,8 +9,8 @@
 use std::io;
 use std::sync::Arc;
 
-use fs_event::{Clock, LocalAppointments};
 use fs_events::draft::Appointments;
+use fs_module_event::{Clock, LocalAppointments};
 use fs_rpc::{Ports, Start, prepare_data_dir};
 use fs_types::PersonRef;
 

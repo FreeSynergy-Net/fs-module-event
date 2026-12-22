@@ -12,10 +12,10 @@ use std::sync::Arc;
 use common::{
     AllowAll, NO_RUN, core, invoke, local, me, page_with, refused_at_the_door, sample, serve_core,
 };
-use fs_event_service::EventCore;
 use fs_events::draft::Appointments;
 use fs_events::ids::person;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_module_event_service::EventCore;
 use fs_rpc::{AllBots, OsUserIsPerson};
 use tokio::task::LocalSet;
 
@@ -48,7 +48,7 @@ async fn stranger_runs(stranger: Stranger, lax: bool) -> ([bool; 3], bool, usize
     let rules: Box<dyn fs_interfaces::module::RightsRules> = if lax {
         Box::new(AllowAll)
     } else {
-        Box::new(fs_event_service::EventRules::new(me()))
+        Box::new(fs_module_event_service::EventRules::new(me()))
     };
     let core = EventCore::new(a.clone(), cal, Box::new(common::berlin()), rules);
     let (socket, _stop) = match stranger {
@@ -193,11 +193,12 @@ fn the_own_calendar_is_made_once_and_found_after() {
         let (a, first) = local().await;
         let zone = fs_events::zone::iana("Europe/Berlin");
         let lines = std::cell::RefCell::new(Vec::new());
-        let (again, made) = fs_event_service::ensure_own_calendar(&*a, &me(), Some(&zone), &|m| {
-            lines.borrow_mut().push(m.to_owned());
-        })
-        .await
-        .unwrap();
+        let (again, made) =
+            fs_module_event_service::ensure_own_calendar(&*a, &me(), Some(&zone), &|m| {
+                lines.borrow_mut().push(m.to_owned());
+            })
+            .await
+            .unwrap();
         assert!(!made && again.id == first, "a second start writes nothing");
         assert!(lines.borrow()[0].contains("found"), "{:?}", lines.borrow());
         let n = a

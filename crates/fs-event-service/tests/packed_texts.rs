@@ -11,7 +11,7 @@ use std::path::PathBuf;
 
 use fs_components_mf2::{Mf2Texts, NoDates, PackedBytes};
 use fs_components_words::{Args, Locale, TextId, Words};
-use fs_event_service::{EventMaker, EventType};
+use fs_module_event_service::{EventMaker, EventType};
 use fs_rpc::Maker as _;
 use fs_types::DescribesType as _;
 

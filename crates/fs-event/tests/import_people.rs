@@ -8,9 +8,9 @@ mod common;
 use std::sync::Arc;
 
 use common::exchange::{Ex, ICS_TYPE, ctx, ex, import_text, media};
-use fs_event::exchange::LocalExchange;
 use fs_events::draft::{Appointments, Error, Exchange, FileRef, Trash};
 use fs_events::sample::sample;
+use fs_module_event::exchange::LocalExchange;
 
 const TWO: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//self-written//people//EN\r\nBEGIN:VEVENT\r\nUID:two@example.org\r\nDTSTAMP:20261116T080000Z\r\nDTSTART;TZID=Europe/Berlin:20261201T090000\r\nDTEND;TZID=Europe/Berlin:20261201T100000\r\nSUMMARY:Zwei Fremde\r\nATTENDEE;CN=Neu Eins;PARTSTAT=ACCEPTED:mailto:neu.eins@example.org\r\nATTENDEE;CN=Neu Zwei;PARTSTAT=ACCEPTED:mailto:neu.zwei@example.org\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 

@@ -7,13 +7,13 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use fs_event_service::{
-    CALENDAR_CREATE_ARGS, CALENDAR_DELETE_ARGS, CALENDAR_LIST_ARGS, CALENDAR_RENAME_ARGS,
-    CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
-};
 use fs_interfaces::capabilities::{is_known, is_well_formed};
 use fs_interfaces::forms::{Art, find_key};
 use fs_module::{Access, CommandKind, read_commands};
+use fs_module_event_service::{
+    CALENDAR_CREATE_ARGS, CALENDAR_DELETE_ARGS, CALENDAR_LIST_ARGS, CALENDAR_RENAME_ARGS,
+    CREATE_ARGS, DELETE_ARGS, EventType, UPDATE_ARGS, read_type_catalog, type_catalog_bytes,
+};
 use fs_types::DescribesType as _;
 use serde_json::Value;
 

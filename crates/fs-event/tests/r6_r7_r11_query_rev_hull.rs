@@ -67,7 +67,10 @@ async fn r6_a_thousand_rows_page_in_the_same_order_as_a_full_sort() {
             }
         })
         .collect();
-    let got: Vec<String> = all.iter().map(|s| fs_event::codec::id_text(s.id)).collect();
+    let got: Vec<String> = all
+        .iter()
+        .map(|s| fs_module_event::codec::id_text(s.id))
+        .collect();
     assert_eq!(got, ids, "pages = one full sort");
 }
 
@@ -177,7 +180,7 @@ async fn r11_the_hull_is_exact_for_timed_and_widened_for_floating_and_all_day() 
     let hull = |id| {
         format!(
             "SELECT when_utc_min, when_utc_max FROM calendar_appointment WHERE id = '{}'",
-            fs_event::codec::id_text(id)
+            fs_module_event::codec::id_text(id)
         )
     };
     let h = f.rows(&hull(t.id)).await;

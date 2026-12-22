@@ -4,8 +4,8 @@
 
 use std::collections::BTreeSet;
 
-use fs_event_service::{DefaultZone, EventMaker, FixedZone, PROVIDER, build, maker};
 use fs_events::ids::person;
+use fs_module_event_service::{DefaultZone, EventMaker, FixedZone, PROVIDER, build, maker};
 use fs_rpc::{AllBots, Maker as _, Start};
 use tokio::task::LocalSet;
 

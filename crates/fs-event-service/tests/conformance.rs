@@ -28,7 +28,7 @@ impl FormSourceFixture for Events {
     }
 
     fn level(&self) -> u32 {
-        fs_event_service::LEVEL
+        fs_module_event_service::LEVEL
     }
 
     fn provider(&self) -> Option<&str> {

@@ -7,10 +7,10 @@
 mod common;
 
 use common::{field, invoke, local, me, page_with, serve};
-use fs_event::{Clock, LocalAppointments};
-use fs_event_service::ensure_own_calendar;
 use fs_events::draft::{Appointments, CalendarPatch, ObjectId, Trash};
 use fs_interfaces::formsource_capnp::form_source;
+use fs_module_event::{Clock, LocalAppointments};
+use fs_module_event_service::ensure_own_calendar;
 use std::sync::Arc;
 use tokio::task::LocalSet;
 

@@ -35,7 +35,7 @@ impl ModuleService for EventModule {
 }
 
 impl DoorStart for EventModule {
-    type Doors = EventService<fs_event::LocalAppointments>;
+    type Doors = EventService<fs_module_event::LocalAppointments>;
 
     async fn doors(&self, start: &Start) -> io::Result<Self::Doors> {
         build(start, Box::new(SystemZone)).await

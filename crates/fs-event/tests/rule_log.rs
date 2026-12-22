@@ -12,7 +12,6 @@ mod common;
 
 use common::fx;
 use common::series::{title, weekly};
-use fs_event::fields::{diff, flatten};
 use fs_events::draft::Recurrence;
 use fs_events::draft::{
     AppointmentPatch, Appointments, ByMonth, Frequency, NDay, RecurrenceRule, RuleEnd, SeriesScope,
@@ -20,6 +19,7 @@ use fs_events::draft::{
 };
 use fs_events::sample::rule;
 use fs_events::state::blank;
+use fs_module_event::fields::{diff, flatten};
 
 fn with(f: impl FnOnce(&mut RecurrenceRule)) -> AppointmentPatch {
     let mut r = rule(Frequency::Weekly);

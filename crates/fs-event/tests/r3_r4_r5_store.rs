@@ -159,7 +159,7 @@ async fn r4_final_delete_cascades_through_every_table_and_log_purge_keeps_the_ob
     let f = fx().await;
     let a = full(&f).await;
     let b = f.make_berlin("bleibt", 3, 9).await;
-    let id = fs_event::codec::id_text(a.id);
+    let id = fs_module_event::codec::id_text(a.id);
     f.p.update(
         a.id,
         a.revision,
@@ -245,9 +245,9 @@ async fn r5_check_and_partial_unique_indexes_refuse_violations() {
     let b = f.make_berlin("b", 3, 9).await;
     let c = f.make_berlin("c", 4, 9).await;
     let (ia, ib, ic) = (
-        fs_event::codec::id_text(a.id),
-        fs_event::codec::id_text(b.id),
-        fs_event::codec::id_text(c.id),
+        fs_module_event::codec::id_text(a.id),
+        fs_module_event::codec::id_text(b.id),
+        fs_module_event::codec::id_text(c.id),
     );
     assert!(
         matches!(

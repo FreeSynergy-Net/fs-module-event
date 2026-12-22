@@ -7,13 +7,13 @@ pub mod series;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use fs_event::{Clock, LocalAppointments};
 use fs_events::draft::{
     Appointment, AppointmentDraft, AppointmentPatch, Appointments, Error, ObjectId, PersonRef, Utc,
     When,
 };
 use fs_events::ids::person;
 use fs_events::sample::{at, timed};
+use fs_module_event::{Clock, LocalAppointments};
 use turso::Value;
 
 pub const DAY: i64 = 86_400_000;

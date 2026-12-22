@@ -3,17 +3,17 @@
 
 use std::sync::Arc;
 
-use fs_event::exchange::{ICS, JSCAL, LocalExchange};
-use fs_event::files::{FileStore, MemoryFiles};
 use fs_events::draft::{Exchange, FileRef, ImportContext, ImportReport, MediaType, ZoneSource};
 use fs_events::sample::{Sample, sample};
 use fs_events::zone::iana;
+use fs_module_event::exchange::{ICS, JSCAL, LocalExchange};
+use fs_module_event::files::{FileStore, MemoryFiles};
 
 use super::{Fx, fx};
 
 pub struct Ex {
     pub fx: Fx,
-    pub local: Arc<fs_event::LocalAppointments>,
+    pub local: Arc<fs_module_event::LocalAppointments>,
     pub files: Arc<MemoryFiles>,
     pub people: Arc<fs_events::FakePeople>,
     pub ex: LocalExchange,
@@ -23,10 +23,10 @@ pub async fn ex() -> Ex {
     let f = fx().await;
     let clock = f.clock.clone();
     let local = Arc::new(
-        fs_event::LocalAppointments::open(
+        fs_module_event::LocalAppointments::open(
             ":memory:",
             super::actor(),
-            fs_event::Clock::from_counter(clock),
+            fs_module_event::Clock::from_counter(clock),
         )
         .await
         .unwrap(),

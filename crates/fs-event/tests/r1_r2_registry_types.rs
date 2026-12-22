@@ -4,9 +4,9 @@
 
 #![allow(clippy::many_single_char_names, clippy::assert_is_empty)]
 
-use fs_event::Store;
-use fs_event::typed::check_zones;
 use fs_events::draft::Error;
+use fs_module_event::Store;
+use fs_module_event::typed::check_zones;
 use fs_objects::v5::Step;
 use fs_objects::v5::registry::Domain;
 use fs_objects::v5::spec::{

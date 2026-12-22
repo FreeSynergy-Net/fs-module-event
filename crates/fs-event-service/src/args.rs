@@ -11,11 +11,11 @@
 use std::collections::BTreeMap;
 
 use chrono::Duration;
-use fs_event::codec::parse_id;
 use fs_events::draft::{
     Appointment, AppointmentDraft, AppointmentPatch, ObjectId, Span, TextType, When, Zone,
 };
 use fs_interfaces::module::{Invocation, Refusal, Value};
+use fs_module_event::codec::parse_id;
 
 use crate::args_parts::{calendar_of, old_span, place};
 use crate::forms::refuse;

@@ -3,8 +3,8 @@
 mod common;
 
 use common::fx;
-use fs_event::codec::{art_of, art_word};
 use fs_events::draft::{Appointments, Error, PersonArt};
+use fs_module_event::codec::{art_of, art_word};
 
 #[tokio::test]
 async fn a_kind_of_person_is_read_from_its_own_word_and_a_foreign_word_is_refused() {

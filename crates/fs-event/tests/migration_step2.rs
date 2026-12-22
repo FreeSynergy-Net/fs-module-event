@@ -4,11 +4,11 @@
 
 #![allow(clippy::many_single_char_names, clippy::assert_is_empty)]
 
-use fs_event::calendar_tables::{PREFIX, STEP1};
-use fs_event::codec::id_value;
-use fs_event::{Clock, LocalAppointments, Store};
 use fs_events::draft::{Appointments, BasicValue, Trash};
 use fs_events::ids::{object_id, person};
+use fs_module_event::calendar_tables::{PREFIX, STEP1};
+use fs_module_event::codec::id_value;
+use fs_module_event::{Clock, LocalAppointments, Store};
 use fs_objects::v5::Step;
 use fs_objects::v5::registry::Domain;
 use turso::Value;

@@ -200,7 +200,7 @@ async fn an_unknown_scope_of_the_bars_is_refused() {
 
 #[test]
 fn the_read_argument_lists_are_the_parameters_of_the_file() {
-    use fs_event_service::{GET_ARGS, LIST_ARGS, SEARCH_ARGS};
+    use fs_module_event_service::{GET_ARGS, LIST_ARGS, SEARCH_ARGS};
     let file: serde_json::Value =
         serde_json::from_str(include_str!("../../../catalog/commands.json")).unwrap();
     let names = |k: &str| -> Vec<String> {

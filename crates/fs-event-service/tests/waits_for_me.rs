@@ -3,8 +3,8 @@
 //!
 //! Pattern: Template Method (`fs_kernel_service_shell::kit::late_rows`) - the kit holds the rows, the module gives its own data.
 
-use fs_event_service::{EventModule, FORM_BARS, FORM_RECORD, FORM_ROWS, LEVEL, PROVIDER};
 use fs_kernel_service_shell::kit::{OwnHello, late_rows};
+use fs_module_event_service::{EventModule, FORM_BARS, FORM_RECORD, FORM_ROWS, LEVEL, PROVIDER};
 
 /// The commands the module declares (`data/commands.json`, read from the file the module ships, never copied here).
 fn declared_commands() -> Vec<String> {

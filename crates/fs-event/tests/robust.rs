@@ -83,13 +83,13 @@ async fn a_damaged_row_costs_only_itself_in_the_window() {
     let bad = f.make_berlin("kaputt", 20, 10).await;
     f.exec(&format!(
         "UPDATE calendar_appointment SET when_zone = 'Mars/Base' WHERE id = '{}'",
-        fs_event::codec::id_text(bad.id)
+        fs_module_event::codec::id_text(bad.id)
     ))
     .await
     .unwrap();
     f.exec(&format!(
         "UPDATE calendar_appointment SET status = 'weird' WHERE id = '{}'",
-        fs_event::codec::id_text(good.id)
+        fs_module_event::codec::id_text(good.id)
     ))
     .await
     .unwrap_err();

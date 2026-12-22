@@ -69,7 +69,7 @@ pub(crate) fn calendar_of(text: Option<&str>) -> Result<Option<ObjectId>, Refusa
     let Some(t) = text.map(str::trim).filter(|t| !t.is_empty()) else {
         return Ok(None);
     };
-    fs_event::codec::parse_id(t.strip_prefix("urn:uuid:").unwrap_or(t))
+    fs_module_event::codec::parse_id(t.strip_prefix("urn:uuid:").unwrap_or(t))
         .map(Some)
         .ok_or_else(|| crate::args::bad("calendar", "is no id (urn:uuid:...)"))
 }

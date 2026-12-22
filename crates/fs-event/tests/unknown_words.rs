@@ -4,12 +4,12 @@ mod common;
 
 use common::exchange::{ICS_TYPE, JSCAL_TYPE, ex, import_text};
 use common::fx;
-use fs_event::jscal_out::{People, event_json};
-use fs_event::words::{STATUS, word};
 use fs_events::draft::{
     Appointments, Attendee, Error, Participant, ParticipationStatus, PersonArt, Roles, Status,
 };
 use fs_events::ids::person;
+use fs_module_event::jscal_out::{People, event_json};
+use fs_module_event::words::{STATUS, word};
 
 #[test]
 fn a_value_that_is_not_in_its_table_is_refused_and_not_an_empty_word() {

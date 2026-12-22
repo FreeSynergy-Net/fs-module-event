@@ -8,14 +8,14 @@ mod common;
 use std::sync::Arc;
 
 use common::exchange::{JSCAL_TYPE, ex, import_text, media};
-use fs_event::files::FileStore;
-use fs_event::{Clock, LocalAppointments};
 use fs_events::draft::{
     AppointmentDraft, AppointmentPatch, Appointments, Error, Exchange, ExportTarget, Location,
     SeriesScope,
 };
 use fs_events::ids::person;
 use fs_events::sample::{at, timed};
+use fs_module_event::files::FileStore;
+use fs_module_event::{Clock, LocalAppointments};
 
 fn place(key: &str, name: &str) -> Location {
     Location {

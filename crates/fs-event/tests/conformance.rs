@@ -44,13 +44,13 @@ impl ConformanceFixture for LocalFx {
                 match up.await {
                     Ok(_) => hold::set_trash_auto(c.inner(), true)
                         .await
-                        .map_err(fs_event::convert::adapt),
+                        .map_err(fs_module_event::convert::adapt),
                     Err(e) => Err(e),
                 }
             }
             None => hold::set_trash_auto(c.inner(), false)
                 .await
-                .map_err(fs_event::convert::adapt),
+                .map_err(fs_module_event::convert::adapt),
         };
         c.finish(r).await.is_ok()
     }
@@ -60,7 +60,7 @@ impl ConformanceFixture for LocalFx {
         };
         let r = hold::hold(c.inner(), id, end.map(|t| t.millis()))
             .await
-            .map_err(fs_event::convert::adapt);
+            .map_err(fs_module_event::convert::adapt);
         c.finish(r).await.is_ok()
     }
 }

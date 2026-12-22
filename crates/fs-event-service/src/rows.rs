@@ -8,9 +8,9 @@
 
 use std::collections::HashMap;
 
-use fs_event::codec::id_text;
 use fs_events::draft::{Appointment, AppointmentSummary, BasicValue as _, ObjectId, When, Zone};
 use fs_interfaces::module::{RecordView, Value};
+use fs_module_event::codec::id_text;
 
 use crate::wall::rfc3339;
 

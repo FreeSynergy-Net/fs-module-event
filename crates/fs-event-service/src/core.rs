@@ -159,7 +159,7 @@ impl<A: Appointments + 'static> EventCore<A> {
 
     async fn record_page(&self, scope: &str) -> Result<Page, Refusal> {
         let bare = scope.strip_prefix("urn:uuid:").unwrap_or(scope);
-        let Some(id) = fs_event::codec::parse_id(bare) else {
+        let Some(id) = fs_module_event::codec::parse_id(bare) else {
             return Err(refuse(
                 "unknown-scope",
                 404,

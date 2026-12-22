@@ -9,8 +9,8 @@
 use std::io;
 use std::pin::Pin;
 
-use fs_event::LocalAppointments;
 use fs_interfaces::object::Keyed;
+use fs_module_event::LocalAppointments;
 use fs_rpc::{CatalogFile, Made, Maker, Start};
 
 use crate::build::build;

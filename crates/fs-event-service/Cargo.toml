@@ -1,5 +1,5 @@
 [package]
-name = "fs-event-service"
+name = "fs-module-event-service"
 description = "The event module as a service of FreeSynergy: one process per person, serving the form source of the module event (calendar appointments)"
 version.workspace = true
 edition.workspace = true
@@ -10,7 +10,7 @@ rust-version.workspace = true
 publish = ["freesynergy"]
 
 [lib]
-name = "fs_event_service"
+name = "fs_module_event_service"
 
 [[bin]]
 name = "fs-event-service"
@@ -37,7 +37,7 @@ name = "waits_for_me"
 required-features = ["service"]
 
 [dependencies]
-fs-event = { path = "../fs-event", version = "0.5.1", registry = "freesynergy" }
+fs-module-event = { path = "../fs-event", version = "0.5.1", registry = "freesynergy" }
 # The port and the sample (FakeAppointments) of fs-interfaces.
 fs-events = { version = "0.6.1", registry = "freesynergy" }
 fs-interfaces = { version = "0.6.1", registry = "freesynergy" }

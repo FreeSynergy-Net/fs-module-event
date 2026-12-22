@@ -18,12 +18,6 @@ mod common;
 use std::sync::Arc;
 
 use common::{AllowAll, berlin, core, invoke, local, me, page_with};
-use fs_event::LocalAppointments;
-use fs_event_service::{
-    COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_LIST,
-    COMMAND_CALENDAR_RENAME, COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST,
-    COMMAND_SEARCH, COMMAND_UPDATE, EventCore, FORM_BARS, NOT_A_PERSON, NOT_THE_OWNER,
-};
 use fs_events::draft::{AppointmentQuery, Appointments, ObjectId, Trash};
 use fs_events::ids::person;
 use fs_interfaces::formsource_capnp::form_source;
@@ -31,6 +25,12 @@ use fs_interfaces::module::{
     Actor, Ask, Caller, Connection, Context, ModuleCore, ModuleRead, PageQuery, Verdict,
 };
 use fs_interfaces::object::{Budget, Frame, Permit, Permits, ProfileRef, Reply, SECONDS, STEPS};
+use fs_module_event::LocalAppointments;
+use fs_module_event_service::{
+    COMMAND_CALENDAR_CREATE, COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_LIST,
+    COMMAND_CALENDAR_RENAME, COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST,
+    COMMAND_SEARCH, COMMAND_UPDATE, EventCore, FORM_BARS, NOT_A_PERSON, NOT_THE_OWNER,
+};
 use fs_rpc::{AllBots, FixedPerson, Guarded, OsUserIsPerson, Ports, READ_COMMAND};
 use fs_types::{PersonRef, Utc};
 use tokio::sync::oneshot;
@@ -202,7 +202,7 @@ async fn a_bot_whose_run_permits_the_command_is_refused_by_the_module() {
                 .await
                 .unwrap();
             let s = &c.client;
-            let own = fs_event_service::record_id(cal);
+            let own = fs_module_event_service::record_id(cal);
             let before = a.calendars(Trash::Include).await.unwrap();
             for answer in [
                 invoke(s, COMMAND_CREATE, "", &MEET).await,

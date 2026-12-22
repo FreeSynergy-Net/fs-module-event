@@ -3,13 +3,15 @@
 
 use std::sync::Arc;
 
-use fs_event::{Clock, LocalAppointments};
-use fs_event_service::{EventCore, EventRules, EventService, FixedZone, ensure_own_calendar};
 use fs_events::FakeAppointments;
 use fs_events::draft::{Appointments, ObjectId, PersonRef};
 use fs_events::ids::person;
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::RightsRules;
+use fs_module_event::{Clock, LocalAppointments};
+use fs_module_event_service::{
+    EventCore, EventRules, EventService, FixedZone, ensure_own_calendar,
+};
 use fs_rpc::ActorOfConnection;
 use tokio::sync::oneshot;
 

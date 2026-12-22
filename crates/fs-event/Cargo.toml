@@ -1,5 +1,5 @@
 [package]
-name = "fs-event"
+name = "fs-module-event"
 description = "FreeSynergy module event: LocalAppointments, the provider of the Appointments port (fs-events of fs-interfaces) over typed fs-objects v5 tables"
 version.workspace = true
 authors.workspace = true
