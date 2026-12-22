@@ -800,48 +800,6 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "c909c7b143cc35ee4b0ea06e97e8ad8adc646566f77bd29aa78713f7b7ad3986"
 
 [[package]]
-name = "fs-event"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "chrono",
- "fs-events",
- "fs-jscalendar",
- "fs-objects",
- "fs-types",
- "serde_json",
- "tokio",
- "turso",
-]
-
-[[package]]
-name = "fs-event-service"
-version = "0.5.1"
-dependencies = [
- "async-trait",
- "capnp",
- "capnp-rpc",
- "chrono",
- "chrono-tz",
- "form_urlencoded",
- "fs-components-mf2",
- "fs-components-words",
- "fs-event",
- "fs-events",
- "fs-interfaces",
- "fs-kernel-service-shell",
- "fs-module",
- "fs-objects",
- "fs-person-service",
- "fs-rpc",
- "fs-texts-pack",
- "fs-types",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
 name = "fs-events"
 version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -979,6 +937,48 @@ dependencies = [
  "serde_json",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "fs-module-event"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "chrono",
+ "fs-events",
+ "fs-jscalendar",
+ "fs-objects",
+ "fs-types",
+ "serde_json",
+ "tokio",
+ "turso",
+]
+
+[[package]]
+name = "fs-module-event-service"
+version = "0.5.1"
+dependencies = [
+ "async-trait",
+ "capnp",
+ "capnp-rpc",
+ "chrono",
+ "chrono-tz",
+ "form_urlencoded",
+ "fs-components-mf2",
+ "fs-components-words",
+ "fs-events",
+ "fs-interfaces",
+ "fs-kernel-service-shell",
+ "fs-module",
+ "fs-module-event",
+ "fs-objects",
+ "fs-person-service",
+ "fs-rpc",
+ "fs-texts-pack",
+ "fs-types",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
