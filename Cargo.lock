@@ -941,7 +941,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-event"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "async-trait",
  "chrono",
@@ -956,7 +956,7 @@ dependencies = [
 
 [[package]]
 name = "fs-module-event-service"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "async-trait",
  "capnp",
