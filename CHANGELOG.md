@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.5.2
+
+- Renamed (name wave, stage 2): `fs-event` is now `fs-module-event`, `fs-event-service` is now `fs-module-event-service`. The version line continues (0.5.1 -> 0.5.2); each old name gets one generated pointer version 0.5.2 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.5.1
 
 Working version, only lightly tested, may change.
