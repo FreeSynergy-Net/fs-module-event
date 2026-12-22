@@ -800,6 +800,20 @@ source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "c909c7b143cc35ee4b0ea06e97e8ad8adc646566f77bd29aa78713f7b7ad3986"
 
 [[package]]
+name = "fs-event"
+version = "0.5.2"
+dependencies = [
+ "fs-module-event",
+]
+
+[[package]]
+name = "fs-event-service"
+version = "0.5.2"
+dependencies = [
+ "fs-module-event-service",
+]
+
+[[package]]
 name = "fs-events"
 version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-event", "crates/fs-event-service"]
+members = ["crates/fs-event", "crates/fs-event-service", "crates/pointers/*"]
 
 [workspace.package]
 version = "0.5.2"

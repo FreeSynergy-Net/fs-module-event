@@ -1,0 +1,13 @@
+# generated - do not edit. Written by `fs-release check-pointers --write` from data/rename-stage2-map.toml; removed again when the old name is retired.
+[package]
+name = "fs-event"
+version.workspace = true
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Moved to fs-module-event. This crate only re-exports it; switch your dependency to fs-module-event."
+readme = "README.md"
+repository = "https://github.com/FreeSynergy-Net/fs-module-event"
+publish = ["freesynergy"]
+
+[dependencies]
+fs-module-event = { path = "../../../crates/fs-event", version = "0.5.2", registry = "freesynergy" }
