@@ -14,7 +14,8 @@
 use fs_events::draft::{Appointments, ObjectId};
 use fs_interfaces::module::{Applied, Invocation, Page, PageQuery, RecordView, Refusal, Value};
 
-use crate::args::{bad, collect};
+use crate::args::bad;
+use crate::args_parts::collect;
 use crate::calendar_edit::{COMMAND_CALENDAR_DELETE, COMMAND_CALENDAR_RENAME};
 use crate::core::EventCore;
 use crate::errors::{no_expect, refusal_of};

@@ -8,74 +8,43 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use std::collections::BTreeMap;
-
 use chrono::Duration;
 use fs_events::draft::{
     Appointment, AppointmentDraft, AppointmentPatch, ObjectId, Span, TextType, When, Zone,
 };
-use fs_interfaces::module::{Invocation, Refusal, Value};
-use fs_module_event::codec::parse_id;
+use fs_interfaces::module::{Invocation, Refusal};
 
-use crate::args_parts::{calendar_of, old_span, place};
+use crate::args_parts::{calendar_of, collect, old_span, place, target};
 use crate::forms::refuse;
 use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of, whole_day_of};
 
 /// The arguments `event.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
-pub const CREATE_ARGS: [&str; 7] = [
-    "title", "start", "end", "all-day", "location", "note", "calendar",
+pub const CREATE_ARGS: [&str; 8] = [
+    "title",
+    "start",
+    "end",
+    "all-day",
+    "location",
+    "note",
+    "calendar",
+    "participants",
 ];
 /// The arguments `event.update` takes: the appointment and the same fields, all optional.
-pub const UPDATE_ARGS: [&str; 7] = ["id", "title", "start", "end", "all-day", "location", "note"];
+pub const UPDATE_ARGS: [&str; 8] = [
+    "id",
+    "title",
+    "start",
+    "end",
+    "all-day",
+    "location",
+    "note",
+    "participants",
+];
 /// The arguments `event.delete` takes.
 pub const DELETE_ARGS: [&str; 1] = ["id"];
 
 pub(crate) fn bad(field: &str, why: impl std::fmt::Display) -> Refusal {
     refuse("bad-arguments", 400, format!("{field}: {why}"))
-}
-
-/// The text values by path; a path that is not in `allowed` or that comes twice is refused with the reason, never dropped.
-pub(crate) fn collect(
-    args: &[Value],
-    allowed: &[&str],
-) -> Result<BTreeMap<String, String>, Refusal> {
-    let mut got = BTreeMap::new();
-    for a in args {
-        if !allowed.contains(&a.path.as_str()) {
-            return Err(bad(
-                &a.path,
-                format!("unknown argument (allowed: {})", allowed.join(", ")),
-            ));
-        }
-        if got.insert(a.path.clone(), a.text.clone()).is_some() {
-            return Err(bad(&a.path, "given twice"));
-        }
-    }
-    Ok(got)
-}
-
-/// The appointment `record` or the argument `id` names (the same one, bare uuid or `urn:uuid:`); none is `None`.
-///
-/// # Errors
-/// Both name different appointments, or one is no id.
-pub fn target(c: &Invocation, id: Option<&String>) -> Result<Option<ObjectId>, Refusal> {
-    let of = |t: &str| {
-        let bare = t.strip_prefix("urn:uuid:").unwrap_or(t);
-        parse_id(bare).ok_or_else(|| {
-            refuse(
-                "unknown-record",
-                404,
-                format!("no appointment {t:?} (an id is urn:uuid:...)"),
-            )
-        })
-    };
-    let given = |t: Option<&str>| t.filter(|t| !t.is_empty()).map(of).transpose();
-    match (given(c.record.as_deref())?, given(id.map(String::as_str))?) {
-        (Some(r), Some(a)) if r != a => {
-            Err(bad("id", "`record` and `id` name different appointments"))
-        }
-        (r, a) => Ok(r.or(a)),
-    }
 }
 
 /// What a call gave: the values by name (`None` = the field is not given), checked by `build_*`.
@@ -90,6 +59,7 @@ pub struct EventArgs {
     location: Option<String>,
     note: Option<String>,
     calendar: Option<String>,
+    participants: Option<String>,
 }
 
 impl EventArgs {
@@ -109,6 +79,7 @@ impl EventArgs {
             location: got.remove("location"),
             note: got.remove("note"),
             calendar: got.remove("calendar"),
+            participants: got.remove("participants"),
         })
     }
 
@@ -122,6 +93,7 @@ impl EventArgs {
             &self.all_day,
             &self.location,
             &self.note,
+            &self.participants,
         ]
         .iter()
         .all(|v| v.is_none())
@@ -239,6 +211,7 @@ impl EventArgs {
             .ok_or_else(|| bad("start", "is missing"))?;
         let mut rest = AppointmentPatch::default();
         self.fill(&mut rest);
+        self.fill_participants(&mut rest)?;
         Ok(AppointmentDraft {
             calendar,
             uid: None,
@@ -261,7 +234,7 @@ impl EventArgs {
             return Err(refuse(
                 "bad-arguments",
                 400,
-                "the change names no field (title, start, end, all-day, location, note)",
+                "the change names no field (title, start, end, all-day, location, note, participants)",
             ));
         }
         let mut patch = AppointmentPatch {
@@ -270,6 +243,7 @@ impl EventArgs {
             ..AppointmentPatch::default()
         };
         self.fill(&mut patch);
+        self.fill_participants(&mut patch)?;
         Ok(patch)
     }
 
@@ -285,5 +259,13 @@ impl EventArgs {
         if let Some(note) = &self.note {
             patch.description = Some((note.clone(), TextType::Plain));
         }
+    }
+
+    /// The participants the call names (an empty text removes them all); none given leaves them as they are.
+    fn fill_participants(&self, patch: &mut AppointmentPatch) -> Result<(), Refusal> {
+        if let Some(text) = &self.participants {
+            patch.participants = Some(crate::args_people::participants_of(text)?);
+        }
+        Ok(())
     }
 }

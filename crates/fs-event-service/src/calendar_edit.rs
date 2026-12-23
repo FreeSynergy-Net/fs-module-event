@@ -12,7 +12,8 @@
 use fs_events::draft::{Appointments, CalendarInfo, CalendarPatch, ObjectId, Trash};
 use fs_interfaces::module::{Applied, Invocation, Refusal};
 
-use crate::args::{bad, collect};
+use crate::args::bad;
+use crate::args_parts::collect;
 use crate::core::EventCore;
 use crate::errors::{no_expect, refusal_of};
 use crate::forms::refuse;

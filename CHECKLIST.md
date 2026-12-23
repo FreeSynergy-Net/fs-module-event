@@ -2,6 +2,10 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
+- [ ] 23.12. Card B of the attendee cut: the event form description gets a repeating group {person, role} as data (person picker over the person directory); the components layer proves the repeating person field first.
+- [ ] 23.12. Card C: `event.cancel` (and delete) set status cancelled, bump the schedule sequence of each participant and emit the observable `event.cancelled` with an optional reason.
+- [ ] 23.12. Card D: the cancel message to each attendee through the message module (a conversation with the person, then a message with the finished text); needs a fan-out command in the message module or a for-each in the flow format, neither exists yet.
+- [ ] 23.12. Card E: the same message for a moved time or place, with the sequence number so nothing is sent twice.
 - [ ] 21.12. "All events in a city" search · answer by place id through stored link rows, and include events at places inside the city once the place module can answer "within"
 - [ ] 21.12. Acceptance test for the place field · Type a place, pick it as a chip, add text, delete the chip in one step, create a new place by name, show a hidden place to readers without rights
 - [ ] 21.12. All-day end date: the forms note that full-date-end is the last day (inclusive) is not yet written down · open

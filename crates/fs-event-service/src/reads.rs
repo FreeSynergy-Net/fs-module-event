@@ -13,7 +13,8 @@
 use fs_events::draft::{AppointmentQuery, Appointments, Place, Trash, Utc};
 use fs_interfaces::module::{Applied, Invocation, Refusal};
 
-use crate::args::{bad, collect, target};
+use crate::args::bad;
+use crate::args_parts::{collect, target};
 use crate::core::EventCore;
 use crate::errors::{no_expect, refusal_of};
 use crate::forms::{PAGE_MAX, SCOPE_ALL, refuse};

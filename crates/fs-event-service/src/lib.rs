@@ -19,6 +19,7 @@
 
 mod args;
 mod args_parts;
+mod args_people;
 mod beat;
 mod build;
 mod calendar;

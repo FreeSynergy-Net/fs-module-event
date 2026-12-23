@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.5.3 (unreleased)
+
+- Added (AI help, Claude Sonnet 5.5; additive): who we meet. `event.create` and `event.update` take the text argument `participants`: one person per line, `<kind>:<id> <roles>` (kinds person, profile, group, organization; roles owner, attendee, optional, informational, chair, contact; none given = attendee; a new participant has not answered). An update that names no people keeps them, an empty text removes them all, a bad line (no kind, unknown kind or role, no reference, the same person twice) is refused with its line and nothing is written. The single record shows `participants` in the same form, so an edit dialog starts with them. Texts `event.participants` and hints in English and German, group `event.group.people`. Tests: `crud_people.rs` (stored, read back, kept, replaced, removed; bad lines). The cancel message to the people is a flow and comes with the next cards.
+- Moved (no behaviour change): `collect` and `target` of the arguments are in `args_parts.rs` (the 300-line rule).
+
 ## 0.5.2
 
 - Renamed (name wave, stage 2): `fs-event` is now `fs-module-event`, `fs-event-service` is now `fs-module-event-service`. The version line continues (0.5.1 -> 0.5.2); each old name gets one generated pointer version 0.5.2 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).

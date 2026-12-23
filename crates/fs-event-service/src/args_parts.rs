@@ -8,7 +8,10 @@ use chrono::{Duration, NaiveDateTime};
 
 use crate::wall::wall_after;
 use fs_events::draft::{Location, ObjectId, When};
-use fs_interfaces::module::Refusal;
+use std::collections::BTreeMap;
+
+use crate::forms::refuse;
+use fs_interfaces::module::{Invocation, Refusal, Value};
 
 /// The start and the end of an appointment as wall times (an all-day one: midnight of the first day and of the day after the last).
 pub(crate) type Span2 = (NaiveDateTime, NaiveDateTime);
@@ -72,4 +75,49 @@ pub(crate) fn calendar_of(text: Option<&str>) -> Result<Option<ObjectId>, Refusa
     fs_module_event::codec::parse_id(t.strip_prefix("urn:uuid:").unwrap_or(t))
         .map(Some)
         .ok_or_else(|| crate::args::bad("calendar", "is no id (urn:uuid:...)"))
+}
+
+/// The text values by path; a path that is not in `allowed` or that comes twice is refused with the reason, never dropped.
+pub(crate) fn collect(
+    args: &[Value],
+    allowed: &[&str],
+) -> Result<BTreeMap<String, String>, Refusal> {
+    let mut got = BTreeMap::new();
+    for a in args {
+        if !allowed.contains(&a.path.as_str()) {
+            return Err(crate::args::bad(
+                &a.path,
+                format!("unknown argument (allowed: {})", allowed.join(", ")),
+            ));
+        }
+        if got.insert(a.path.clone(), a.text.clone()).is_some() {
+            return Err(crate::args::bad(&a.path, "given twice"));
+        }
+    }
+    Ok(got)
+}
+
+/// The appointment `record` or the argument `id` names (the same one, bare uuid or `urn:uuid:`); none is `None`.
+///
+/// # Errors
+/// Both name different appointments, or one is no id.
+pub fn target(c: &Invocation, id: Option<&String>) -> Result<Option<ObjectId>, Refusal> {
+    let of = |t: &str| {
+        let bare = t.strip_prefix("urn:uuid:").unwrap_or(t);
+        fs_module_event::codec::parse_id(bare).ok_or_else(|| {
+            refuse(
+                "unknown-record",
+                404,
+                format!("no appointment {t:?} (an id is urn:uuid:...)"),
+            )
+        })
+    };
+    let given = |t: Option<&str>| t.filter(|t| !t.is_empty()).map(of).transpose();
+    match (given(c.record.as_deref())?, given(id.map(String::as_str))?) {
+        (Some(r), Some(a)) if r != a => Err(crate::args::bad(
+            "id",
+            "`record` and `id` name different appointments",
+        )),
+        (r, a) => Ok(r.or(a)),
+    }
 }

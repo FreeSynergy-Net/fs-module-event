@@ -99,6 +99,10 @@ pub fn whole(a: &Appointment, calendars: &CalendarNames, view: Option<&Zone>) ->
     if !a.description.is_empty() {
         values.push(value("note", &a.description));
     }
+    let people = crate::args_people::participants_text(&a.participants);
+    if !people.is_empty() {
+        values.push(value("participants", people));
+    }
     if let Some(name) = calendars.get(&a.calendar) {
         values.push(value("calendar", name));
     }
