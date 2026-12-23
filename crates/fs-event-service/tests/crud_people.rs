@@ -101,3 +101,29 @@ async fn a_bad_people_line_is_refused_with_its_line_and_nothing_is_written() {
         assert!(bars(s).await.is_empty(), "a refusal writes nothing");
     });
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn sending_the_list_again_keeps_the_answers_and_two_references_with_one_tail_are_two_people()
+{
+    connected!(s, {
+        // the same list twice: nothing is reset (the module has no answer yet, so the visible proof is that the line stays the same)
+        let list = format!("{ANNA} chair\n{BEN}");
+        let mut args = MEET.to_vec();
+        args.push(("participants", &list));
+        let made = invoke(s, "event.create", "", &args).await;
+        assert!(!made.failed, "{made:?}");
+        let again = invoke(s, "event.update", &made.record, &[("participants", &list)]).await;
+        assert!(!again.failed, "{again:?}");
+        assert_eq!(
+            people(s, &made.record).await,
+            format!("{ANNA} chair\n{BEN} attendee")
+        );
+        // two different references that end in the same text are two people, not "the same person twice"
+        let a = "person:urn:uuid:00000000-0000-7000-8000-000000000001";
+        let b = "person:https://example.org/people/urn:uuid:00000000-0000-7000-8000-000000000001";
+        let two = format!("{a}\n{b}");
+        let r = invoke(s, "event.update", &made.record, &[("participants", &two)]).await;
+        assert!(!r.failed, "{r:?}");
+        assert_eq!(people(s, &made.record).await.lines().count(), 2);
+    });
+}

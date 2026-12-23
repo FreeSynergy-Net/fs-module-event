@@ -211,7 +211,7 @@ impl EventArgs {
             .ok_or_else(|| bad("start", "is missing"))?;
         let mut rest = AppointmentPatch::default();
         self.fill(&mut rest);
-        self.fill_participants(&mut rest)?;
+        self.fill_participants(&mut rest, &[])?;
         Ok(AppointmentDraft {
             calendar,
             uid: None,
@@ -243,7 +243,7 @@ impl EventArgs {
             ..AppointmentPatch::default()
         };
         self.fill(&mut patch);
-        self.fill_participants(&mut patch)?;
+        self.fill_participants(&mut patch, &old.participants)?;
         Ok(patch)
     }
 
@@ -262,9 +262,16 @@ impl EventArgs {
     }
 
     /// The participants the call names (an empty text removes them all); none given leaves them as they are.
-    fn fill_participants(&self, patch: &mut AppointmentPatch) -> Result<(), Refusal> {
+    fn fill_participants(
+        &self,
+        patch: &mut AppointmentPatch,
+        old: &[fs_events::draft::Participant],
+    ) -> Result<(), Refusal> {
         if let Some(text) = &self.participants {
-            patch.participants = Some(crate::args_people::participants_of(text)?);
+            patch.participants = Some(crate::args_people::merged(
+                old,
+                crate::args_people::participants_of(text)?,
+            ));
         }
         Ok(())
     }

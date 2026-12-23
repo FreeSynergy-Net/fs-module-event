@@ -58,16 +58,18 @@ fn roles_of(text: &str, line: usize) -> Result<Roles, Refusal> {
     Ok(roles)
 }
 
-/// The key of a participant inside the appointment: stable for one person (`p-` and the tail of the reference), so a second send of the same list changes nothing.
+/// The key of a participant inside the appointment: `p-` and the whole reference, every byte that is not a letter, a digit or `-` written as `_` and two hex digits, so two different references never share a key and one person always has the same key.
 fn key_of(id: &str) -> String {
-    let tail: String = id
-        .rsplit(['/', ':'])
-        .next()
-        .unwrap_or(id)
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
-        .collect();
-    format!("p-{tail}")
+    use std::fmt::Write as _;
+    let mut key = String::from("p-");
+    for b in id.bytes() {
+        if b.is_ascii_alphanumeric() || b == b'-' {
+            key.push(char::from(b));
+        } else {
+            let _ = write!(key, "_{b:02x}");
+        }
+    }
+    key
 }
 
 /// The participants a text names.
@@ -96,7 +98,7 @@ pub fn participants_of(text: &str) -> Result<Vec<Participant>, Refusal> {
                 format!("line {line}: unknown kind {kind:?} (allowed: person, profile, group, organization)"),
             )
         })?;
-        let key = key_of(id);
+        let key = key_of(id.trim());
         let id = Reference::parse(id).map_err(|e| {
             bad(
                 "participants",
@@ -160,4 +162,59 @@ pub fn participants_text(list: &[Participant]) -> String {
         })
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// The list `new` as the change of an appointment that has `old`: a person that is in both keeps what the appointment knows (answer, comment, who invited, schedule sequence and time); only the roles come from the text. A person that is not in `new` is gone.
+#[must_use]
+pub fn merged(old: &[Participant], new: Vec<Participant>) -> Vec<Participant> {
+    new.into_iter()
+        .map(|n| match old.iter().find(|o| o.key == n.key) {
+            Some(o) => Participant {
+                roles: n.roles,
+                ..o.clone()
+            },
+            None => n,
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ID: &str = "person:urn:uuid:00000000-0000-7000-8000-000000000001";
+
+    #[test]
+    fn a_person_in_both_lists_keeps_the_answer_and_takes_only_the_roles() {
+        let mut old = participants_of(ID).unwrap();
+        old[0].status = ParticipationStatus::Accepted;
+        old[0].comment = Some("I bring cake".into());
+        old[0].schedule_sequence = 3;
+        let new = participants_of(&format!("{ID} chair")).unwrap();
+        let got = merged(&old, new);
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].status, ParticipationStatus::Accepted);
+        assert_eq!(got[0].comment.as_deref(), Some("I bring cake"));
+        assert_eq!(got[0].schedule_sequence, 3);
+        assert!(
+            got[0].roles.chair && !got[0].roles.attendee,
+            "the roles are the new ones"
+        );
+    }
+
+    #[test]
+    fn a_person_who_is_new_starts_unanswered_and_one_who_is_gone_is_gone() {
+        let old = participants_of(ID).unwrap();
+        let other = "person:urn:uuid:00000000-0000-7000-8000-00000000000a";
+        let got = merged(&old, participants_of(other).unwrap());
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].status, ParticipationStatus::NeedsAction);
+    }
+
+    #[test]
+    fn keys_never_collide_and_one_person_has_one_key() {
+        assert_ne!(key_of("urn:uuid:a-b"), key_of("urn:uuid:a_b"));
+        assert_ne!(key_of("https://x/u1"), key_of("urn:uuid:u1"));
+        assert_eq!(key_of("urn:uuid:u1"), key_of("urn:uuid:u1"));
+    }
 }
