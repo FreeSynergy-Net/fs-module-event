@@ -3,6 +3,9 @@
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
 - [ ] 23.12. K4: the `participants` argument checks a person link only as a reference. Check in the command that the person exists in the person directory (the person port), with a refusal row; a call from outside the form (MCP, a workflow) can store a link that points at nobody until then.
+- [ ] 23.12. K6: describe `status` as a choice of the three words (confirmed, tentative, cancelled), not as text.
+- [ ] 23.12. K7: un-cancelling (cancelled to confirmed or tentative) also raises the schedule sequence of the people (RFC 5546 counts it as a significant change).
+- [ ] 23.12. K8: `max_participants()` reads `data/limits.toml` with the toml reader and refuses a file that does not say the limit, instead of a prefix match with a fallback of 0.
 - [ ] 23.12. Card B of the attendee cut: the event form description gets a repeating group {person, role} as data (person picker over the person directory); the components layer proves the repeating person field first.
 - [ ] 23.12. Card C: `event.cancel` (and delete) set status cancelled, bump the schedule sequence of each participant and emit the observable `event.cancelled` with an optional reason.
 - [ ] 23.12. Card D: the cancel message to each attendee through the message module (a conversation with the person, then a message with the finished text); needs a fan-out command in the message module or a for-each in the flow format, neither exists yet.
