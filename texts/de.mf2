@@ -74,3 +74,6 @@ event.ask.calendar-delete = Kalender „{$name}“ samt allen Terminen wirklich 
 event.participants = Wen wir treffen
 event.hint.participants = Eine Person pro Zeile: Art:Id, danach die Rollen, zum Beispiel person:urn:uuid:... attendee. Rollen: owner, attendee, optional, informational, chair, contact.
 event.hint.update-participants = Ersetzt die Liste der Personen (leer entfernt alle). Eine pro Zeile: Art:Id, danach die Rollen.
+event.status = Status
+event.hint.status = confirmed, tentative oder cancelled (Standard confirmed)
+event.hint.update-status = Neuer Status: confirmed, tentative oder cancelled. Absagen benachrichtigt die Personen des Treffens.

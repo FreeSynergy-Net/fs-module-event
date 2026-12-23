@@ -99,6 +99,14 @@ pub fn whole(a: &Appointment, calendars: &CalendarNames, view: Option<&Zone>) ->
     if !a.description.is_empty() {
         values.push(value("note", &a.description));
     }
+    values.push(value(
+        "status",
+        match a.status {
+            fs_events::draft::Status::Confirmed => "confirmed",
+            fs_events::draft::Status::Tentative => "tentative",
+            fs_events::draft::Status::Cancelled => "cancelled",
+        },
+    ));
     let people = crate::args_people::participants_text(&a.participants);
     if !people.is_empty() {
         values.push(value("participants", people));

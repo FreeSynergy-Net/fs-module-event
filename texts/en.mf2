@@ -74,3 +74,6 @@ event.ask.calendar-delete = Delete the calendar “{$name}” with all its appoi
 event.participants = Who we meet
 event.hint.participants = One person per line: kind:id then the roles, for example person:urn:uuid:... attendee. Roles: owner, attendee, optional, informational, chair, contact.
 event.hint.update-participants = Replaces the list of people (empty removes them all). One per line: kind:id then the roles.
+event.status = Status
+event.hint.status = confirmed, tentative or cancelled (default confirmed)
+event.hint.update-status = New status: confirmed, tentative or cancelled. Cancelling tells the people of the meeting.

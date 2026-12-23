@@ -29,6 +29,7 @@ impl DescribesType for EventType {
             .field(field("location", BasicType::Text))
             .field(field("note", BasicType::MultilineText))
             .field(field("participants", BasicType::MultilineText))
+            .field(field("status", BasicType::Text))
             .field(field("calendar", BasicType::Text).read_only())
     }
 }

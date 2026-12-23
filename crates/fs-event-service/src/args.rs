@@ -10,7 +10,7 @@
 
 use chrono::Duration;
 use fs_events::draft::{
-    Appointment, AppointmentDraft, AppointmentPatch, ObjectId, Span, TextType, When, Zone,
+    Appointment, AppointmentDraft, AppointmentPatch, ObjectId, Span, Status, TextType, When, Zone,
 };
 use fs_interfaces::module::{Invocation, Refusal};
 
@@ -19,7 +19,7 @@ use crate::forms::refuse;
 use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of, whole_day_of};
 
 /// The arguments `event.create` takes (the same list is in `catalog/commands.json`, a test holds them equal).
-pub const CREATE_ARGS: [&str; 8] = [
+pub const CREATE_ARGS: [&str; 9] = [
     "title",
     "start",
     "end",
@@ -28,9 +28,10 @@ pub const CREATE_ARGS: [&str; 8] = [
     "note",
     "calendar",
     "participants",
+    "status",
 ];
 /// The arguments `event.update` takes: the appointment and the same fields, all optional.
-pub const UPDATE_ARGS: [&str; 8] = [
+pub const UPDATE_ARGS: [&str; 9] = [
     "id",
     "title",
     "start",
@@ -39,6 +40,7 @@ pub const UPDATE_ARGS: [&str; 8] = [
     "location",
     "note",
     "participants",
+    "status",
 ];
 /// The arguments `event.delete` takes.
 pub const DELETE_ARGS: [&str; 1] = ["id"];
@@ -60,6 +62,7 @@ pub struct EventArgs {
     note: Option<String>,
     calendar: Option<String>,
     participants: Option<String>,
+    status: Option<String>,
 }
 
 impl EventArgs {
@@ -80,6 +83,7 @@ impl EventArgs {
             note: got.remove("note"),
             calendar: got.remove("calendar"),
             participants: got.remove("participants"),
+            status: got.remove("status"),
         })
     }
 
@@ -94,6 +98,7 @@ impl EventArgs {
             &self.location,
             &self.note,
             &self.participants,
+            &self.status,
         ]
         .iter()
         .all(|v| v.is_none())
@@ -211,6 +216,7 @@ impl EventArgs {
             .ok_or_else(|| bad("start", "is missing"))?;
         let mut rest = AppointmentPatch::default();
         self.fill(&mut rest);
+        rest.status = self.status()?;
         self.fill_participants(&mut rest, &[])?;
         Ok(AppointmentDraft {
             calendar,
@@ -234,7 +240,7 @@ impl EventArgs {
             return Err(refuse(
                 "bad-arguments",
                 400,
-                "the change names no field (title, start, end, all-day, location, note, participants)",
+                "the change names no field (title, start, end, all-day, location, note, participants, status)",
             ));
         }
         let mut patch = AppointmentPatch {
@@ -243,7 +249,19 @@ impl EventArgs {
             ..AppointmentPatch::default()
         };
         self.fill(&mut patch);
+        patch.status = self.status()?;
         self.fill_participants(&mut patch, &old.participants)?;
+        if patch.status == Some(Status::Cancelled) && old.status != Status::Cancelled {
+            // the people are told by the sequence: every participant's schedule sequence goes one up (RFC 5546 SEQUENCE), once, at the change to cancelled
+            let mut people = patch
+                .participants
+                .take()
+                .unwrap_or_else(|| old.participants.clone());
+            for p in &mut people {
+                p.schedule_sequence += 1;
+            }
+            patch.participants = Some(people);
+        }
         Ok(patch)
     }
 
@@ -258,6 +276,17 @@ impl EventArgs {
         }
         if let Some(note) = &self.note {
             patch.description = Some((note.clone(), TextType::Plain));
+        }
+    }
+
+    /// The status the call names: `confirmed`, `tentative` or `cancelled`; none given leaves it as it is.
+    fn status(&self) -> Result<Option<Status>, Refusal> {
+        match self.status.as_deref().map(str::trim) {
+            None => Ok(None),
+            Some("confirmed") => Ok(Some(Status::Confirmed)),
+            Some("tentative") => Ok(Some(Status::Tentative)),
+            Some("cancelled") => Ok(Some(Status::Cancelled)),
+            Some(_) => Err(bad("status", "is confirmed, tentative or cancelled")),
         }
     }
 

@@ -29,6 +29,11 @@ async fn people(s: &form_source::Client, record: &str) -> String {
     field(&one.rows[0], "participants").to_string()
 }
 
+async fn status_of(s: &form_source::Client, record: &str) -> String {
+    let r = page_with(s, ONE, record, "", 10).await.unwrap();
+    field(&r.rows[0], "status").to_string()
+}
+
 const ANNA: &str = "person:urn:uuid:00000000-0000-7000-8000-000000000001";
 const BEN: &str = "person:urn:uuid:00000000-0000-7000-8000-00000000000a";
 
@@ -125,5 +130,29 @@ async fn sending_the_list_again_keeps_the_answers_and_two_references_with_one_ta
         let r = invoke(s, "event.update", &made.record, &[("participants", &two)]).await;
         assert!(!r.failed, "{r:?}");
         assert_eq!(people(s, &made.record).await.lines().count(), 2);
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_meeting_can_be_cancelled_by_its_status_and_a_bad_status_is_refused() {
+    connected!(s, {
+        let mut args = MEET.to_vec();
+        args.push(("participants", ANNA));
+        let made = invoke(s, "event.create", "", &args).await;
+        assert!(!made.failed, "{made:?}");
+        assert_eq!(
+            status_of(s, &made.record).await,
+            "confirmed",
+            "a new meeting is confirmed"
+        );
+        let bad = invoke(s, "event.update", &made.record, &[("status", "maybe")]).await;
+        assert!(bad.failed, "an unknown status is refused");
+        let cancelled = invoke(s, "event.update", &made.record, &[("status", "cancelled")]).await;
+        assert!(!cancelled.failed, "{cancelled:?}");
+        assert_eq!(status_of(s, &made.record).await, "cancelled");
+        assert!(
+            people(s, &made.record).await.contains(ANNA),
+            "the people stay on a cancelled meeting"
+        );
     });
 }
