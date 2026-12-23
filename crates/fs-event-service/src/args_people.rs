@@ -98,13 +98,13 @@ pub fn participants_of(text: &str) -> Result<Vec<Participant>, Refusal> {
                 format!("line {line}: unknown kind {kind:?} (allowed: person, profile, group, organization)"),
             )
         })?;
-        let key = key_of(id.trim());
-        let id = Reference::parse(id).map_err(|e| {
+        let id = Reference::parse(id.trim()).map_err(|e| {
             bad(
                 "participants",
                 format!("line {line}: {id:?} is no reference ({e:?})"),
             )
         })?;
+        let key = key_of(&id.canonical());
         if !seen.insert(key.clone()) {
             return Err(bad(
                 "participants",
@@ -164,16 +164,27 @@ pub fn participants_text(list: &[Participant]) -> String {
         .join("\n")
 }
 
-/// The list `new` as the change of an appointment that has `old`: a person that is in both keeps what the appointment knows (answer, comment, who invited, schedule sequence and time); only the roles come from the text. A person that is not in `new` is gone.
+/// The person a participant is, by the canonical text of the reference (`None` for a resource or a place).
+fn person_of(p: &Participant) -> Option<String> {
+    match &p.who {
+        Attendee::Actor(who) => Some(who.id.canonical()),
+        _ => None,
+    }
+}
+
+/// The list `new` as the change of an appointment that has `old`: a person that is in both (matched by the reference, whatever key the appointment gave it, an import keeps the keys of its file) keeps what the appointment knows (its key, answer, comment, who invited, schedule sequence and time); only the roles come from the text. A person that is not in `new` is gone.
 #[must_use]
 pub fn merged(old: &[Participant], new: Vec<Participant>) -> Vec<Participant> {
     new.into_iter()
-        .map(|n| match old.iter().find(|o| o.key == n.key) {
-            Some(o) => Participant {
-                roles: n.roles,
-                ..o.clone()
-            },
-            None => n,
+        .map(|n| {
+            let who = person_of(&n);
+            match old.iter().find(|o| who.is_some() && person_of(o) == who) {
+                Some(o) => Participant {
+                    roles: n.roles,
+                    ..o.clone()
+                },
+                None => n,
+            }
         })
         .collect()
 }
@@ -200,6 +211,19 @@ mod tests {
             got[0].roles.chair && !got[0].roles.attendee,
             "the roles are the new ones"
         );
+    }
+
+    #[test]
+    fn an_imported_person_keeps_its_own_key_and_its_answer() {
+        let mut old = participants_of(ID).unwrap();
+        old[0].key = "1".into(); // the key a file brought
+        old[0].status = ParticipationStatus::Declined;
+        let got = merged(&old, participants_of(&format!("{ID} optional")).unwrap());
+        assert_eq!(
+            (got[0].key.as_str(), got[0].status),
+            ("1", ParticipationStatus::Declined)
+        );
+        assert!(got[0].roles.optional);
     }
 
     #[test]
