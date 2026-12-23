@@ -14,7 +14,7 @@ use fs_events::draft::{
 };
 use fs_interfaces::module::{Invocation, Refusal};
 
-use crate::args_parts::{calendar_of, collect, old_span, place, target};
+use crate::args_parts::{calendar_of, collect, old_span, place, status_of, target};
 use crate::forms::refuse;
 use crate::wall::{date_of, day_of, exists, local_of, seconds_between, wall_of, whole_day_of};
 
@@ -216,7 +216,7 @@ impl EventArgs {
             .ok_or_else(|| bad("start", "is missing"))?;
         let mut rest = AppointmentPatch::default();
         self.fill(&mut rest);
-        rest.status = self.status()?;
+        rest.status = status_of(self.status.as_deref())?;
         self.fill_participants(&mut rest, &[])?;
         Ok(AppointmentDraft {
             calendar,
@@ -249,7 +249,7 @@ impl EventArgs {
             ..AppointmentPatch::default()
         };
         self.fill(&mut patch);
-        patch.status = self.status()?;
+        patch.status = status_of(self.status.as_deref())?;
         self.fill_participants(&mut patch, &old.participants)?;
         if patch.status == Some(Status::Cancelled) && old.status != Status::Cancelled {
             // the people are told by the sequence: every participant's schedule sequence goes one up (RFC 5546 SEQUENCE), once, at the change to cancelled
@@ -276,17 +276,6 @@ impl EventArgs {
         }
         if let Some(note) = &self.note {
             patch.description = Some((note.clone(), TextType::Plain));
-        }
-    }
-
-    /// The status the call names: `confirmed`, `tentative` or `cancelled`; none given leaves it as it is.
-    fn status(&self) -> Result<Option<Status>, Refusal> {
-        match self.status.as_deref().map(str::trim) {
-            None => Ok(None),
-            Some("confirmed") => Ok(Some(Status::Confirmed)),
-            Some("tentative") => Ok(Some(Status::Tentative)),
-            Some("cancelled") => Ok(Some(Status::Cancelled)),
-            Some(_) => Err(bad("status", "is confirmed, tentative or cancelled")),
         }
     }
 

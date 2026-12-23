@@ -121,3 +121,21 @@ pub fn target(c: &Invocation, id: Option<&String>) -> Result<Option<ObjectId>, R
         (r, a) => Ok(r.or(a)),
     }
 }
+
+/// The status a text names: `confirmed`, `tentative` or `cancelled`; none given leaves it as it is.
+///
+/// # Errors
+/// Any other word.
+pub(crate) fn status_of(text: Option<&str>) -> Result<Option<fs_events::draft::Status>, Refusal> {
+    use fs_events::draft::Status;
+    match text.map(str::trim) {
+        None => Ok(None),
+        Some("confirmed") => Ok(Some(Status::Confirmed)),
+        Some("tentative") => Ok(Some(Status::Tentative)),
+        Some("cancelled") => Ok(Some(Status::Cancelled)),
+        Some(_) => Err(crate::args::bad(
+            "status",
+            "is confirmed, tentative or cancelled",
+        )),
+    }
+}
