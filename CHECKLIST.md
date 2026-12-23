@@ -2,6 +2,7 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
+- [ ] 23.12. K4: the `participants` argument checks a person link only as a reference. Check in the command that the person exists in the person directory (the person port), with a refusal row; a call from outside the form (MCP, a workflow) can store a link that points at nobody until then.
 - [ ] 23.12. Card B of the attendee cut: the event form description gets a repeating group {person, role} as data (person picker over the person directory); the components layer proves the repeating person field first.
 - [ ] 23.12. Card C: `event.cancel` (and delete) set status cancelled, bump the schedule sequence of each participant and emit the observable `event.cancelled` with an optional reason.
 - [ ] 23.12. Card D: the cancel message to each attendee through the message module (a conversation with the person, then a message with the finished text); needs a fan-out command in the message module or a for-each in the flow format, neither exists yet.
