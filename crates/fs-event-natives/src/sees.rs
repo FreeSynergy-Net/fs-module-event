@@ -10,12 +10,13 @@
 //! empty, a page is empty; nothing tells a hidden one from a missing one. Participants are persons and are read only inside an
 //! appointment, so they are hidden with it.
 //!
-//! Write (`may_write`): the owner in person only, on a living connection (`Context::in_person`): a run on the owner's seat, an AI, a
-//! bot and every other person are refused `forbidden` 403 with the reason, as the rules of the old service did.
+//! Write (`may_write`): the owner in person only, on a living connection (`Context::in_person`, started by the person themselves): a run
+//! on the owner's seat, a bot and every other person are refused `forbidden` 403 with the reason, as the rules of the old service did.
+//! An AI seat (`Initiator::Ai`, a caller the old contract did not know) is refused alike with `not-a-person`.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract
 
-use fs_kernel_interfaces::module::{Caller, Context, Refusal};
+use fs_kernel_interfaces::module::{Caller, Context, Initiator, Refusal};
 use fs_object_host::{Reader, Seat};
 use fs_types::{BasicValue as _, PersonRef};
 
@@ -40,7 +41,7 @@ pub fn sees(cx: &Context, owner: &PersonRef) -> bool {
 /// # Errors
 /// `forbidden` 403 with `not-a-person`, `no-connection` or `not-the-owner`.
 pub fn may_write(cx: &Context, owner: &PersonRef) -> Result<(), Refusal> {
-    let why = if !cx.in_person() {
+    let why = if !cx.in_person() || cx.initiator() != Initiator::Person {
         Some(NOT_A_PERSON)
     } else if !matches!(cx.caller(), Caller::Connection(_)) {
         Some(NO_CONNECTION)
