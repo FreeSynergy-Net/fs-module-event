@@ -5,7 +5,6 @@
 use std::collections::BTreeSet;
 
 use fs_events::ids::person;
-use fs_kernel_interfaces::object::Keyed as _;
 use fs_module_event_natives::{EventMaker, PROVIDER, STORE_FILE, maker};
 use fs_rpc::{AllBots, Maker as _, PrivateDataDir, Start};
 use tokio::task::LocalSet;

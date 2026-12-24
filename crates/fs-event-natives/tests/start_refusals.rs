@@ -37,7 +37,7 @@ fn all_but(
 struct Stray;
 
 impl Keyed for Stray {
-    fn key(&self) -> &str {
+    fn key(&self) -> &'static str {
         "event.cancel"
     }
 }

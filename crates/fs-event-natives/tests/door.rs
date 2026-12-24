@@ -33,7 +33,7 @@ async fn the_owner_writes_and_reads_through_the_door() {
                 .list(&AppointmentQuery::default(), None, 10)
                 .await
                 .unwrap();
-            assert!(left.items.is_empty());
+            assert_eq!(left.items.len(), 0);
             let nope = wire_invoke(&s, "event.nope", "", &[]).await;
             assert!(
                 nope.failed && nope.kind.ends_with("unknown-command"),

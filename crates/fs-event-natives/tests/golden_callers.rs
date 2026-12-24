@@ -3,7 +3,7 @@
 //!
 //! Pattern: Conformance kit (one table, one row per caller; a change of a cell is a change of this text).
 //!
-//! The old core (fs-event-service, EventRules behind Guarded) answered: the owner everything; every other caller `forbidden` for
+//! The old core (`fs-event-service`, `EventRules` behind `Guarded`) answered: the owner everything; every other caller `forbidden` for
 //! EVERY command, the reads included (`not-a-person` for a run and a bot, `not-the-owner` for another person), and an empty page.
 //! The cells below that differ from it are "Changed (behaviour)" of the conversion, on purpose:
 //! 1. the reads (`event.get`, `event.list`, `event.search`, `calendar.list`) go through the ONE rule `sees`: a reader who does not see
