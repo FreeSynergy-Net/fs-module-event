@@ -1,0 +1,54 @@
+[package]
+name = "fs-module-event-natives"
+description = "The event module as sheet plus natives: the object host serves the sheet (catalog/commands.json), the words of the appointments and calendars are the natives of this crate over the provider LocalAppointments"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[lib]
+name = "fs_module_event_natives"
+
+# The program keeps its name: packaging, the launcher and the socket know it as `fs-event-service`.
+[[bin]]
+name = "fs-event-service"
+path = "src/bin/fs-event-service.rs"
+
+[features]
+default = ["maker"]
+# `maker()` and `EventMaker`, for a program that links the module in (`default-features = false, features = ["maker"]`).
+maker = []
+
+[dependencies]
+fs-module-event = { path = "../fs-event", version = "0.5.2", registry = "freesynergy" }
+# The port (Appointments, the draft types, zones, ids): the kernel line of the retired fs-events.
+fs-events = { package = "fs-kernel-events", version = "0.9.0", registry = "freesynergy" }
+fs-types = { package = "fs-kernel-types", version = "0.2.6", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy" }
+# The typed reader of catalog/commands.json and the declaration made of it (one source, never filled by hand).
+fs-kernel-module = { version = "0.9.0", registry = "freesynergy" }
+# The host the natives register into (`Natives`, `ObjectHost::start_with`: the shared handlers plus these, one check of declared = handled).
+fs-object-host = { version = "0.5.1", registry = "freesynergy", default-features = false }
+fs-kernel-rights = { version = "0.16.0", registry = "freesynergy" }
+fs-kernel-service-shell = { version = "0.16.2", registry = "freesynergy" }
+fs-rpc = { version = "0.17.0", registry = "freesynergy" }
+# The host's own store: the sheet declares no kind, so it holds nothing; in memory.
+fs-objects = { version = "0.5.1", registry = "freesynergy" }
+form_urlencoded = "1"
+capnp = "0.27"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+chrono-tz = "0.10"
+futures-executor = "0.3"
+
+[dev-dependencies]
+# Callers made up by hand for the golden table per caller (feature `fake`: tests only).
+fs-kernel-way = { version = "0.15.1", registry = "freesynergy", features = ["fake"] }
+fs-kernel-service-shell = { version = "0.16.2", registry = "freesynergy", features = ["kit"] }
+fs-kernel-module = { version = "0.9.0", registry = "freesynergy", features = ["conformance"] }
+fs-kernel-interfaces = { version = "0.9.0", registry = "freesynergy", features = ["fake"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "net", "sync", "time", "macros"] }

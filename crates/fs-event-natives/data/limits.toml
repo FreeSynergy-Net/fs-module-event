@@ -1,0 +1,2 @@
+# Limits of the event module (data, not code).
+max-participants = 200
