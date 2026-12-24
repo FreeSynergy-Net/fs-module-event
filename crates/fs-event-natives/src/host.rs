@@ -27,6 +27,9 @@ use crate::core::EventCore;
 use crate::forms::{refuse, served};
 use crate::sees::sees;
 
+/// The level of `FormSource` the module says (as the old core: page and invoke).
+pub const LEVEL: u32 = 1;
+
 /// The host of the event module: the object host plus the appointments it pages.
 pub struct EventHost<A> {
     host: ObjectHost,
@@ -48,8 +51,10 @@ impl<A: Appointments + 'static> EventHost<A> {
 }
 
 impl<A: Appointments + 'static> ModuleRead for EventHost<A> {
+    /// The level the old core said: 1 = page and invoke. Nothing is recorded for taking back and no change is named, so the rules of
+    /// level 2 (`invokeIf` with a change, the change feed) are not claimed; the wrapper answers the levels above.
     fn level(&self) -> u32 {
-        self.host.level()
+        LEVEL
     }
 
     /// `event`, or `fake` (`SAMPLE_PROVIDER`) for the sample data: a host shows it as sample data, never as real.

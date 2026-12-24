@@ -56,7 +56,7 @@ pub use forms::{
     COMMAND_CREATE, COMMAND_DELETE, COMMAND_GET, COMMAND_LIST, COMMAND_SEARCH, COMMAND_UPDATE,
     FORM_BARS, FORM_RECORD, FORM_ROWS, PAGE_MAX, PROVIDER, SCOPE_ALL, SCOPE_CALENDARS,
 };
-pub use host::EventHost;
+pub use host::{EventHost, LEVEL};
 #[cfg(feature = "maker")]
 pub use maker::{EventMaker, maker};
 pub use names::{PROGRAM, SAMPLE_PROGRAM, socket_program};

@@ -3,9 +3,8 @@
 //!
 //! Pattern: Template Method (`fs_kernel_service_shell::kit::late_rows`) - the kit holds the rows, the module gives its own data.
 
-use fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL;
 use fs_kernel_service_shell::kit::{OwnHello, late_rows};
-use fs_module_event_natives::{EventService, FORM_BARS, FORM_RECORD, FORM_ROWS, PROVIDER};
+use fs_module_event_natives::{EventService, FORM_BARS, FORM_RECORD, FORM_ROWS, LEVEL, PROVIDER};
 
 /// The commands the module declares (`data/commands.json`, read from the file the module ships, never copied here).
 fn declared_commands() -> Vec<String> {
@@ -29,7 +28,7 @@ fn the_module_waits_for_me_and_hands_over_to_its_own_doors() {
         &[FORM_BARS, FORM_RECORD, FORM_ROWS],
         &commands,
         OwnHello {
-            level: FORM_SOURCE_LEVEL,
+            level: LEVEL,
             provider: PROVIDER,
         },
     );
