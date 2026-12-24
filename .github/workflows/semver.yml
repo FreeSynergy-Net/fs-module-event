@@ -28,11 +28,6 @@ jobs:
         with:
           package: fs-module-event
           version: "0.5.2"
-      - name: semver fs-event-service
-        uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d4eb70c626d126e06057d2fd66dd697a3b1e840e
-        with:
-          package: fs-module-event-service
-          version: "0.5.2"
       - name: pointer probe (T2, every pointer member compiles against the old public API)
         uses: FreeSynergy-Net/fs-tool-release/actions/pointer-probe@1784dac791d64527ac885ef7167a63de67a3558a
         with:

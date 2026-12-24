@@ -16,7 +16,7 @@ jobs:
       # `name` is the HOST module name (RPM = fs-module-event), not the repo name; `binaries` is exactly the one service.
       name: event
       binaries: fs-event-service
-      cargo-package: fs-module-event-service
+      cargo-package: fs-module-event-natives
       # One binary only. Linux only for now (see README).
       macos: false
       windows-targets: "x86_64"
