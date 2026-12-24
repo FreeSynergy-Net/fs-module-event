@@ -1,0 +1,426 @@
+# Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-event-natives/data/commands.json is the embedded copy.
+# The module is sheet plus natives: every command below is a NATIVE word of the crate fs-module-event-natives (one handler per key; the
+# host starts only when these keys and the handlers are the same set). The sheet declares no kind: the appointments live in the typed
+# tables of the provider LocalAppointments. `rights` names the one rule of the whole package (the host refuses a sheet without one).
+module = "event"
+contract = "event"
+contract_version = "0.2.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["events"]
+rights = "owner-only"
+
+[[requires]]
+module = "person"
+required = true
+at_least = "0.5.0"
+
+[[commands]]
+capability = "event.create"
+object = "Event"
+activity = "Create"
+call = "FormSource.invoke"
+label = "event.cmd.create"
+access = "write"
+help = { topic = "event-create", text = "event.help.event-create" }
+
+[[commands.params]]
+path = "title"
+type = "text"
+label = "event.title"
+required = true
+group = "event.group.basic"
+hint = "event.hint.title"
+order = 1
+
+[[commands.params]]
+path = "start"
+type = "time"
+label = "event.start"
+required = true
+group = "event.group.when"
+hint = "event.hint.start"
+order = 2
+
+[[commands.params]]
+path = "end"
+type = "time"
+label = "event.end"
+required = true
+group = "event.group.when"
+hint = "event.hint.end"
+order = 3
+
+[[commands.params]]
+path = "all-day"
+type = "flag"
+label = "event.all-day"
+group = "event.group.when"
+hint = "event.hint.all-day"
+order = 4
+
+[[commands.params]]
+path = "location"
+type = "text"
+label = "event.location"
+group = "event.group.where"
+hint = "event.hint.location"
+order = 5
+
+[[commands.params]]
+path = "note"
+type = "multiline"
+label = "event.note"
+group = "event.group.note"
+hint = "event.hint.note"
+order = 6
+
+[[commands.params]]
+path = "calendar"
+type = "text"
+label = "event.param.calendar"
+group = "event.group.where"
+hint = "event.hint.calendar"
+order = 7
+context = "calendars"
+
+[[commands.params]]
+path = "participants"
+type = "multiline"
+label = "event.participants"
+group = "event.group.people"
+hint = "event.hint.participants"
+order = 8
+
+[[commands.params]]
+path = "status"
+type = "text"
+label = "event.status"
+group = "event.group.basic"
+hint = "event.hint.status"
+order = 9
+
+[[commands]]
+capability = "event.update"
+object = "Event"
+activity = "Update"
+call = "FormSource.invoke"
+label = "event.cmd.update"
+access = "write"
+one_of = [["id", "record"]]
+help = { topic = "event-update", text = "event.help.event-update" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "event.param.id"
+hint = "event.hint.id"
+order = 1
+
+[[commands.params]]
+path = "title"
+type = "text"
+label = "event.title"
+group = "event.group.basic"
+hint = "event.hint.update-title"
+order = 2
+
+[[commands.params]]
+path = "start"
+type = "time"
+label = "event.start"
+group = "event.group.when"
+hint = "event.hint.update-start"
+order = 3
+
+[[commands.params]]
+path = "end"
+type = "time"
+label = "event.end"
+group = "event.group.when"
+hint = "event.hint.update-end"
+order = 4
+
+[[commands.params]]
+path = "all-day"
+type = "flag"
+label = "event.all-day"
+group = "event.group.when"
+hint = "event.hint.update-all-day"
+order = 5
+
+[[commands.params]]
+path = "location"
+type = "text"
+label = "event.location"
+group = "event.group.where"
+hint = "event.hint.update-location"
+order = 6
+
+[[commands.params]]
+path = "note"
+type = "multiline"
+label = "event.note"
+group = "event.group.note"
+hint = "event.hint.update-note"
+order = 7
+
+[[commands.params]]
+path = "participants"
+type = "multiline"
+label = "event.participants"
+group = "event.group.people"
+hint = "event.hint.update-participants"
+order = 8
+
+[[commands.params]]
+path = "status"
+type = "text"
+label = "event.status"
+group = "event.group.basic"
+hint = "event.hint.update-status"
+order = 9
+
+[[commands]]
+capability = "event.delete"
+object = "Event"
+activity = "Delete"
+call = "FormSource.invoke"
+label = "event.cmd.delete"
+access = "delete"
+question = "event.ask.delete"
+one_of = [["id", "record"]]
+help = { topic = "event-delete", text = "event.help.event-delete" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "event.param.id"
+hint = "event.hint.delete-id"
+order = 1
+
+[[commands]]
+capability = "event.get"
+object = "Event"
+activity = "Read"
+call = "FormSource.invoke"
+label = "event.cmd.get"
+access = "read"
+one_of = [["id", "record"]]
+help = { topic = "event-get", text = "event.help.event-get" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "event.param.id"
+hint = "event.hint.get-id"
+order = 1
+
+[[commands]]
+capability = "event.list"
+object = "Event"
+activity = "Read"
+call = "FormSource.invoke"
+label = "event.cmd.list"
+access = "read"
+help = { topic = "event-list", text = "event.help.event-list" }
+
+[[commands.params]]
+path = "from"
+type = "time"
+label = "event.param.from"
+group = "event.group.when"
+hint = "event.hint.from"
+order = 1
+
+[[commands.params]]
+path = "to"
+type = "time"
+label = "event.param.to"
+group = "event.group.when"
+hint = "event.hint.to"
+order = 2
+
+[[commands.params]]
+path = "trash"
+type = "text"
+label = "event.param.trash"
+hint = "event.hint.trash"
+order = 3
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+label = "event.param.cursor"
+hint = "event.hint.cursor"
+order = 4
+
+[[commands.params]]
+path = "limit"
+type = "number"
+label = "event.param.limit"
+min = 1
+max = 500
+hint = "event.hint.limit"
+order = 5
+
+[[commands]]
+capability = "event.search"
+object = "Event"
+activity = "Read"
+call = "FormSource.invoke"
+label = "event.cmd.search"
+access = "read"
+help = { topic = "event-search", text = "event.help.event-search" }
+
+[[commands.params]]
+path = "text"
+type = "text"
+label = "event.param.text"
+required = true
+hint = "event.hint.text"
+order = 1
+
+[[commands.params]]
+path = "from"
+type = "time"
+label = "event.param.from"
+group = "event.group.when"
+hint = "event.hint.from"
+order = 2
+
+[[commands.params]]
+path = "to"
+type = "time"
+label = "event.param.to"
+group = "event.group.when"
+hint = "event.hint.to"
+order = 3
+
+[[commands.params]]
+path = "trash"
+type = "text"
+label = "event.param.trash"
+hint = "event.hint.trash"
+order = 4
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+label = "event.param.cursor"
+hint = "event.hint.cursor"
+order = 5
+
+[[commands.params]]
+path = "limit"
+type = "number"
+label = "event.param.limit"
+min = 1
+max = 500
+hint = "event.hint.limit"
+order = 6
+
+[[commands]]
+capability = "calendar.create"
+object = "Calendar"
+activity = "Create"
+call = "FormSource.invoke"
+label = "event.cmd.calendar-create"
+access = "write"
+help = { topic = "calendar-create", text = "event.help.calendar-create" }
+
+[[commands.params]]
+path = "title"
+type = "text"
+label = "event.title"
+required = true
+hint = "event.hint.calendar-title"
+order = 1
+
+[[commands.params]]
+path = "color"
+type = "text"
+label = "event.param.color"
+hint = "event.hint.color"
+order = 2
+
+[[commands]]
+capability = "calendar.list"
+object = "Calendar"
+activity = "Read"
+call = "FormSource.invoke"
+label = "event.cmd.calendar-list"
+access = "read"
+help = { topic = "calendar-list", text = "event.help.calendar-list" }
+
+[[commands.params]]
+path = "trash"
+type = "text"
+label = "event.param.trash"
+hint = "event.hint.trash"
+order = 1
+
+[[commands.params]]
+path = "cursor"
+type = "text"
+label = "event.param.cursor"
+hint = "event.hint.cursor"
+order = 2
+
+[[commands.params]]
+path = "limit"
+type = "number"
+label = "event.param.limit"
+min = 1
+max = 500
+hint = "event.hint.limit"
+order = 3
+
+[[commands]]
+capability = "calendar.rename"
+object = "Calendar"
+activity = "Update"
+call = "FormSource.invoke"
+label = "event.cmd.calendar-rename"
+access = "write"
+one_of = [["id", "record"]]
+help = { topic = "calendar-rename", text = "event.help.calendar-rename" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "event.param.calendar-id"
+hint = "event.hint.calendar-id"
+order = 1
+
+[[commands.params]]
+path = "title"
+type = "text"
+label = "event.title"
+hint = "event.hint.calendar-rename-title"
+order = 2
+
+[[commands.params]]
+path = "color"
+type = "text"
+label = "event.param.color"
+hint = "event.hint.calendar-rename-color"
+order = 3
+
+[[commands]]
+capability = "calendar.delete"
+object = "Calendar"
+activity = "Delete"
+call = "FormSource.invoke"
+label = "event.cmd.calendar-delete"
+access = "delete"
+question = "event.ask.calendar-delete"
+one_of = [["id", "record"]]
+help = { topic = "calendar-delete", text = "event.help.calendar-delete" }
+
+[[commands.params]]
+path = "id"
+type = "text"
+label = "event.param.calendar-id"
+hint = "event.hint.calendar-delete-id"
+order = 1
