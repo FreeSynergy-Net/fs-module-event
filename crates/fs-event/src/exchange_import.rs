@@ -2,11 +2,12 @@
 //!
 //! Pattern: Adapter (second `impl` block of `LocalExchange`).
 
+use crate::people_error::people_error;
 use fs_events::draft::{
     Attendee, BasicValue, ContactAddress, Error, FileRef, ImportContext, ImportReport, Loss,
     MediaType, ObjectId, OriginChannel, Participant, Reference, Result, Roles,
 };
-use fs_events::people::{Directory, ProposeEntry};
+use fs_kernel_person_directory::{PersonDirectory as Directory, ProposeEntry};
 use serde_json::Value;
 
 use crate::exchange::{ICS, LocalExchange};
@@ -72,8 +73,13 @@ impl LocalExchange {
                     // Known limit: if the directory fails only AFTER the first proposals, the batch they opened stays
                     // in the directory (the `Directory` trait has no way to discard a batch); the proposals are only
                     // "proposed", nobody confirmed them, and the people can reject the batch there.
-                    let found = self.people.find_by_address(&address).await?;
-                    Attendee::Actor(if let Some(r) = found.into_iter().next() {
+                    let found = self
+                        .people
+                        .find_by_address(&address)
+                        .await
+                        .and_then(|m| m.existing_for(&address))
+                        .map_err(people_error)?;
+                    Attendee::Actor(if let Some(r) = found {
                         r
                     } else {
                         let entry = ProposeEntry {
@@ -82,7 +88,10 @@ impl LocalExchange {
                             origin: Some(batch.origin.clone()),
                         };
                         let id = batch.open(self.people.as_ref()).await?;
-                        self.people.propose(&entry, Some(id)).await?
+                        self.people
+                            .propose_in(&entry, Some(id))
+                            .await
+                            .map_err(people_error)?
                     })
                 }
             };
@@ -216,7 +225,10 @@ impl Batch<'_> {
         if let Some(id) = self.id {
             return Ok(id);
         }
-        let id = people.open_batch(&self.origin).await?;
+        let id = people
+            .open_batch(&self.origin)
+            .await
+            .map_err(people_error)?;
         self.id = Some(id);
         Ok(id)
     }

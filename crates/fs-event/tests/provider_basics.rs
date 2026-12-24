@@ -75,7 +75,7 @@ async fn create_get_roundtrip_with_every_when_kind() {
         assert_eq!(a.when, w);
         let got = f.p.get(a.id).await.unwrap().unwrap();
         assert_eq!(got, a, "{t}");
-        assert_eq!(got.revision.0, 1);
+        assert_eq!(got.revision.number(), 1);
         assert_eq!(got.created, utc(ms(2026, 11, 16, 10, 0)));
     }
 }

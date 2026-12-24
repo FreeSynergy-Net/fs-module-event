@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 pub mod exchange;
+pub mod people;
 pub mod series;
 
 use std::sync::Arc;
@@ -13,7 +14,7 @@ use fs_events::draft::{
 };
 use fs_events::ids::person;
 use fs_events::sample::{at, timed};
-use fs_module_event::{Clock, LocalAppointments};
+use fs_module_event::LocalAppointments;
 use turso::Value;
 
 pub const DAY: i64 = 86_400_000;
@@ -38,10 +39,24 @@ pub fn actor() -> PersonRef {
     person(1)
 }
 
+/// A clock a test moves by hand: the milliseconds are the value of the counter.
+pub struct CounterClock(pub Arc<AtomicI64>);
+
+impl fs_types::Clock for CounterClock {
+    fn now(&self) -> fs_types::Utc {
+        fs_types::Utc::from_millis(self.0.load(Ordering::SeqCst))
+    }
+}
+
+/// The counter as the clock the provider takes.
+pub fn counter_clock(counter: Arc<AtomicI64>) -> Arc<dyn fs_types::Clock> {
+    Arc::new(CounterClock(counter))
+}
+
 /// An in-memory provider, the clock at 2026-11-16 10:00 UTC, one calendar.
 pub async fn fx() -> Fx {
     let clock = Arc::new(AtomicI64::new(ms(2026, 11, 16, 10, 0)));
-    let p = LocalAppointments::open(":memory:", actor(), Clock::from_counter(clock.clone()))
+    let p = LocalAppointments::open(":memory:", actor(), counter_clock(clock.clone()))
         .await
         .unwrap();
     let cal = p

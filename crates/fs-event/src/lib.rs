@@ -37,6 +37,7 @@ pub mod jscal_time;
 pub mod jscal_util;
 pub mod ops;
 pub mod origin;
+mod people_error;
 pub mod provider;
 pub mod provider_admin;
 pub mod provider_open;
@@ -59,6 +60,6 @@ pub mod typed;
 pub mod words;
 pub mod write;
 
-pub use clock::Clock;
+pub use clock::{Clock, FixedClock, SystemClock};
 pub use provider::LocalAppointments;
 pub use store::Store;

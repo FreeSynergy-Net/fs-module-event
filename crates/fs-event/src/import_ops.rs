@@ -81,7 +81,7 @@ pub async fn import_one(
     if read.unread_rule {
         set_unread(c, a.id, "recurrence").await?;
     }
-    record(c, a.id, origin, Revision(a.revision.0), now).await?;
+    record(c, a.id, origin, Revision::read(a.revision.number()), now).await?;
     let appointment = current(c, a.id).await?;
     Ok(Imported {
         appointment,

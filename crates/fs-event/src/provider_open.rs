@@ -4,6 +4,8 @@
 
 use fs_events::draft::{PersonRef, Result};
 
+use std::sync::Arc;
+
 use crate::clock::Clock;
 use crate::codec::text;
 use crate::provider::LocalAppointments;
@@ -14,8 +16,8 @@ impl LocalAppointments {
     ///
     /// # Errors
     /// `Unavailable` when the engine cannot open the file; `Invalid` on a clash in the registry.
-    pub async fn open(path: &str, actor: PersonRef, clock: Clock) -> Result<Self> {
-        let now = clock.now();
+    pub async fn open(path: &str, actor: PersonRef, clock: Arc<dyn Clock>) -> Result<Self> {
+        let now = clock.now().millis();
         let store = Store::open(path, now).await?;
         Ok(Self {
             store,

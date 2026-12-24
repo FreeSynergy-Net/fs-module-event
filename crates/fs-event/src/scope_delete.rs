@@ -81,7 +81,7 @@ pub async fn delete_partial(
             rid,
             true,
             until,
-            i64::try_from(rev.0).unwrap_or(0),
+            i64::try_from(rev.number()).unwrap_or(0),
             &ends,
         )
         .await?;
@@ -104,7 +104,7 @@ pub async fn delete_partial(
             rid,
             false,
             until,
-            i64::try_from(rev.0).unwrap_or(0),
+            i64::try_from(rev.number()).unwrap_or(0),
             &[],
         )
         .await?;
@@ -150,7 +150,7 @@ pub async fn restore_partial(
         return Err(Error::NotFound(id));
     }
     if following {
-        if i64::try_from(cur.revision.0).unwrap_or(-1) != cut.rev_after {
+        if i64::try_from(cur.revision.number()).unwrap_or(-1) != cut.rev_after {
             return Err(Error::Changed {
                 current: cur.revision,
             });

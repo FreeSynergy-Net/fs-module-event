@@ -211,8 +211,8 @@ async fn trash_period_restore_and_the_setting() {
     f.set_now(ms(2026, 11, 16, 10, 0) + 3 * DAY);
     let back = f.p.restore(a.id, SeriesScope::Whole).await.unwrap();
     assert_eq!(
-        back.revision.0,
-        a.revision.0 + 2,
+        back.revision.number(),
+        a.revision.number() + 2,
         "delete and restore each count"
     );
     assert_eq!(f.p.get(a.id).await.unwrap().unwrap().title, "a");

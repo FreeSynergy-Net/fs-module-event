@@ -8,7 +8,7 @@ use fs_events::draft::{Appointments, BasicValue, Trash};
 use fs_events::ids::{object_id, person};
 use fs_module_event::calendar_tables::{PREFIX, STEP1};
 use fs_module_event::codec::id_value;
-use fs_module_event::{Clock, LocalAppointments, Store};
+use fs_module_event::{LocalAppointments, Store};
 use fs_objects::v5::Step;
 use fs_objects::v5::registry::Domain;
 use turso::Value;
@@ -57,7 +57,7 @@ async fn a_store_of_stand_1_is_migrated_to_stand_3_and_keeps_its_calendar() {
     let local = LocalAppointments::open(
         p,
         person(1),
-        Clock::from_counter(std::sync::Arc::new(1.into())),
+        std::sync::Arc::new(fs_types::FixedClock::at(fs_types::Utc::from_millis(1))),
     )
     .await
     .unwrap();

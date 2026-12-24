@@ -120,7 +120,7 @@ async fn this_changes_one_occurrence_through_an_exception_row() {
         ..AppointmentPatch::default()
     };
     let u = f.p.update(a.id, a.revision, moved, this(9)).await.unwrap();
-    assert_eq!(u.revision.0, a.revision.0 + 1);
+    assert_eq!(u.revision.number(), a.revision.number() + 1);
     assert_eq!(
         u.overrides.len(),
         1,

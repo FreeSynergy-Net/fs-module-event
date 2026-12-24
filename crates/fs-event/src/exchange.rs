@@ -7,13 +7,14 @@
 
 use std::sync::Arc;
 
+use crate::people_error::people_error;
 use async_trait::async_trait;
 use fs_events::draft::{
     Attendee, BasicValue, Error, Exchange, ExportReport, ExportTarget, FileRef, FormatSupport,
     ImportContext, ImportReport, Level, MediaType, ObjectId, Result,
 };
-use fs_events::people::Directory;
 use fs_jscalendar::ical::{Component, parse_entries, split_ics, write_ics};
+use fs_kernel_person_directory::PersonDirectory as Directory;
 use serde_json::Value;
 
 use crate::codec::invalid;
@@ -56,8 +57,14 @@ impl LocalExchange {
             let mut people = People::new();
             for p in &src.appointment.participants {
                 if let Attendee::Actor(r) = &p.who {
-                    if let Some((name, addr)) = self.people.display(r).await? {
-                        people.insert(p.key.clone(), (Some(name), addr));
+                    if let Some(shown) = self.people.display(r).await.map_err(people_error)? {
+                        people.insert(
+                            p.key.clone(),
+                            (
+                                Some(shown.name().to_owned()),
+                                shown.second_line().map(str::to_owned),
+                            ),
+                        );
                     }
                 } else if let Attendee::Resource(r) | Attendee::Location(r) = &p.who {
                     people.insert(

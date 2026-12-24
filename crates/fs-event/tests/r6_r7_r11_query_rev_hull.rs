@@ -143,7 +143,7 @@ async fn r7_the_second_writer_gets_changed_and_a_no_op_writes_nothing() {
         f.p.update(a.id, a.revision, title("neu"), SeriesScope::Whole)
             .await
             .unwrap();
-    assert_eq!(first.revision.0, a.revision.0 + 1);
+    assert_eq!(first.revision.number(), a.revision.number() + 1);
     let second =
         f.p.update(a.id, a.revision, title("anders"), SeriesScope::Whole)
             .await;

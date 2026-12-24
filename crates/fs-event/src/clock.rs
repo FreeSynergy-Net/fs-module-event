@@ -1,9 +1,23 @@
 //! Time and ids: the clock and the `UUIDv7` ids of the shared layer, the id in the trait's type.
 //!
-//! Pattern: Adapter (`Clock` is the layer's; `new_id` maps the layer's id and error to the stand-ins of the trait).
+//! Pattern: Adapter (`Clock` is the one of `fs-kernel-types`, a trait the program hands in; `new_id` maps the layer's id and error to the stand-ins of the trait).
 
 use fs_events::draft::{ObjectId, Result};
-pub use fs_objects::v5::Clock;
+use std::sync::Arc;
+
+pub use fs_types::{Clock, FixedClock, SystemClock};
+
+/// The clock of the store as the milliseconds its tables count in.
+pub(crate) trait Millis {
+    /// Now, in Unix milliseconds.
+    fn now_ms(&self) -> i64;
+}
+
+impl Millis for Arc<dyn Clock> {
+    fn now_ms(&self) -> i64 {
+        self.now().millis()
+    }
+}
 
 use crate::convert::adapt;
 

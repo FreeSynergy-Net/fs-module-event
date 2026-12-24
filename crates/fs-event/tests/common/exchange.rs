@@ -15,7 +15,7 @@ pub struct Ex {
     pub fx: Fx,
     pub local: Arc<fs_module_event::LocalAppointments>,
     pub files: Arc<MemoryFiles>,
-    pub people: Arc<fs_events::FakePeople>,
+    pub people: Arc<super::people::RecordingPeople>,
     pub ex: LocalExchange,
 }
 
@@ -26,7 +26,7 @@ pub async fn ex() -> Ex {
         fs_module_event::LocalAppointments::open(
             ":memory:",
             super::actor(),
-            fs_module_event::Clock::from_counter(clock),
+            super::counter_clock(clock),
         )
         .await
         .unwrap(),
@@ -38,7 +38,7 @@ pub async fn ex() -> Ex {
         .id;
     let files = Arc::new(MemoryFiles::default());
     let s: Sample = sample();
-    let people = Arc::new(s.directory());
+    let people = Arc::new(super::people::RecordingPeople::new(s.directory()));
     let ex = LocalExchange::new(local.clone(), people.clone(), files.clone());
     let mut f = f;
     f.cal = cal;

@@ -81,10 +81,24 @@ async fn an_edited_import_exports_new_ics_that_reads_back_equal() {
     assert_eq!(back.created.len(), 1, "{back:?}");
     let b = only(&other, &edited.uid).await;
     let (b, edited) = (same(b), same(edited));
-    assert_eq!(b.participants, edited.participants, "participants");
+    // The kernel fake mints a NEW person id for a proposal (the old one derived it from the address), so two directories give two
+    // ids for the same stranger: compare everything but the person.
+    let facts = |v: &[fs_events::draft::Participant]| {
+        v.iter()
+            .map(|p| (p.key.clone(), p.roles, p.status, p.expect_reply))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        facts(&b.participants),
+        facts(&edited.participants),
+        "participants"
+    );
     assert_eq!(b.alerts, edited.alerts, "alerts");
     assert_eq!(b.overrides, edited.overrides, "overrides");
     assert_eq!(b.recurrence, edited.recurrence, "recurrence");
+    let (mut b, mut edited) = (b, edited);
+    b.participants.clear();
+    edited.participants.clear();
     assert_eq!(b, edited);
 }
 

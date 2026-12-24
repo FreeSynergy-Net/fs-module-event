@@ -6,6 +6,8 @@
 //! than the ones in `scope_ops`/`scope_delete`. An asking AI is not known to the local provider yet: the AI rules of
 //! the trait are not enforced here (the conformance rules skip them).
 
+use std::sync::Arc;
+
 use async_trait::async_trait;
 use fs_events::draft::{
     Answer, Appointment, AppointmentDraft, AppointmentPatch, AppointmentQuery, AppointmentSummary,
@@ -15,7 +17,7 @@ use fs_events::draft::{
     Zone, not_possible,
 };
 
-use crate::clock::Clock;
+use crate::clock::{Clock, Millis};
 use crate::codec::{id_value, text};
 use crate::read::load;
 use crate::store::Store;
@@ -25,7 +27,7 @@ use crate::{calendar_ops, calendar_trash, calendar_update, history, ops, query};
 pub struct LocalAppointments {
     pub(crate) store: Store,
     pub(crate) actor: PersonRef,
-    pub(crate) clock: Clock,
+    pub(crate) clock: Arc<dyn Clock>,
 }
 
 /// The capabilities this slice offers.
@@ -55,7 +57,7 @@ impl Appointments for LocalAppointments {
         )
     }
     async fn calendars(&self, trash: Trash) -> Result<Vec<CalendarInfo>> {
-        calendar_ops::calendars(&self.store.read().await, trash, self.clock.now()).await
+        calendar_ops::calendars(&self.store.read().await, trash, self.clock.now_ms()).await
     }
     async fn create_calendar(
         &self,
@@ -67,7 +69,7 @@ impl Appointments for LocalAppointments {
         calendar_ops::create_calendar(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             (name, color, default_zone, owner),
         )
         .await
@@ -81,7 +83,7 @@ impl Appointments for LocalAppointments {
         calendar_update::update_calendar(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             id,
             expected,
             &change,
@@ -92,7 +94,7 @@ impl Appointments for LocalAppointments {
         calendar_trash::delete_calendar(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             id,
             expected,
         )
@@ -102,7 +104,7 @@ impl Appointments for LocalAppointments {
         calendar_trash::restore_calendar(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             id,
         )
         .await
@@ -145,7 +147,14 @@ impl Appointments for LocalAppointments {
         after: Option<&Place>,
         size: usize,
     ) -> Result<Page<AppointmentSummary>> {
-        query::list(&self.store.read().await, q, after, size, self.clock.now()).await
+        query::list(
+            &self.store.read().await,
+            q,
+            after,
+            size,
+            self.clock.now_ms(),
+        )
+        .await
     }
     async fn window(
         &self,
@@ -185,7 +194,7 @@ impl Appointments for LocalAppointments {
         ops::create(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             draft,
         )
         .await
@@ -200,7 +209,7 @@ impl Appointments for LocalAppointments {
         ops::update(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             id,
             expected,
             change,
@@ -217,7 +226,7 @@ impl Appointments for LocalAppointments {
         ops::delete(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             id,
             expected,
             scope,
@@ -228,14 +237,14 @@ impl Appointments for LocalAppointments {
         ops::restore(
             self.store.begin().await?,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             id,
             scope,
         )
         .await
     }
     async fn purge(&self, id: ObjectId) -> Result<()> {
-        calendar_trash::purge(self.store.begin().await?, self.clock.now(), id).await
+        calendar_trash::purge(self.store.begin().await?, self.clock.now_ms(), id).await
     }
     async fn invite(
         &self,

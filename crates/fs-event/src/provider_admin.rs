@@ -2,6 +2,7 @@
 //!
 //! Pattern: Adapter (second `impl` block; the trait impl stays in `provider`).
 
+use crate::clock::Millis;
 use fs_events::draft::{Appointment, ObjectId, Result};
 
 use crate::codec::id_value;
@@ -56,7 +57,7 @@ impl LocalAppointments {
     /// The engine's error.
     pub async fn sweep_expired(&self) -> Result<crate::sweep::Swept> {
         let c = self.store.begin().await?;
-        let r = crate::sweep::sweep_expired(&c, self.clock.now(), &self.actor).await;
+        let r = crate::sweep::sweep_expired(&c, self.clock.now_ms(), &self.actor).await;
         c.finish(r).await
     }
 
@@ -76,7 +77,7 @@ impl LocalAppointments {
         let r = crate::import_ops::import_one(
             &c,
             &self.actor,
-            self.clock.now(),
+            self.clock.now_ms(),
             calendar,
             read,
             participants,

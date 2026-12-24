@@ -14,8 +14,8 @@ use fs_events::draft::{
 };
 use fs_events::ids::person;
 use fs_events::sample::{at, timed};
+use fs_module_event::LocalAppointments;
 use fs_module_event::files::FileStore;
-use fs_module_event::{Clock, LocalAppointments};
 
 fn place(key: &str, name: &str) -> Location {
     Location {
@@ -34,7 +34,7 @@ fn place(key: &str, name: &str) -> Location {
 async fn a_location_survives_opening_the_store_again() {
     let path = std::env::temp_dir().join(format!("fs-event-loc-{}.db", std::process::id()));
     let p = path.to_str().unwrap();
-    let clock = || Clock::from_counter(Arc::new(1.into()));
+    let clock = || common::counter_clock(Arc::new(1.into()));
     let (id, cal);
     {
         let local = LocalAppointments::open(p, person(1), clock())

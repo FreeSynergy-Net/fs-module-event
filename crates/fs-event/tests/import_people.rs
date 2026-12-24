@@ -29,7 +29,9 @@ async fn two_unknown_addresses_open_one_batch_and_the_report_names_it() {
 }
 
 async fn ai_import(e: &Ex) -> (Result<(), Error>, usize) {
-    let ai = Arc::new(sample().directory().with_ai());
+    let ai = Arc::new(common::people::RecordingPeople::new(
+        sample().directory().foreign_book(),
+    ));
     let ex_ai = LocalExchange::new(e.local.clone(), ai.clone(), e.files.clone());
     let f: FileRef = e.files.put(TWO.as_bytes(), &media(ICS_TYPE)).unwrap();
     let r = ex_ai.import(f, &media(ICS_TYPE), &ctx(e)).await.map(|_| ());
@@ -41,7 +43,7 @@ async fn an_ai_importing_a_file_with_addresses_is_forbidden_and_nothing_is_writt
     let e = ex().await;
     let (r, people) = ai_import(&e).await;
     assert!(
-        matches!(&r, Err(Error::Forbidden { capability }) if capability == "person.find"),
+        matches!(&r, Err(Error::Forbidden { capability }) if capability == "person.propose"),
         "{r:?}"
     );
     assert_eq!(people, 0, "no batch and no proposal");
