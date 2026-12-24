@@ -34,6 +34,25 @@ pub const CALENDAR_CREATE_ARGS: [&str; 2] = ["title", "color"];
 /// The arguments `calendar.list` takes: the trash filter and paging.
 pub const CALENDAR_LIST_ARGS: [&str; 3] = ["trash", "cursor", "limit"];
 
+/// The trash filter the scope of the calendar rows names: `calendars`, or `calendars?trash=..`. Any other word is no scope of these
+/// rows (a grammar error, the same for every reader): `unknown-scope` 404.
+pub(crate) fn calendars_scope(scope: &str) -> Result<Option<String>, Refusal> {
+    let (head, query) = scope.split_once('?').unwrap_or((scope, ""));
+    let trash = form_urlencoded::parse(query.as_bytes())
+        .find(|(k, _)| k == "trash")
+        .map(|(_, v)| v.into_owned());
+    if head != SCOPE_CALENDARS || (!query.is_empty() && trash.is_none()) {
+        return Err(refuse(
+            "unknown-scope",
+            404,
+            format!(
+                "the rows of this module have the scope {SCOPE_CALENDARS:?} (and ?trash=), not {scope:?}"
+            ),
+        ));
+    }
+    Ok(trash)
+}
+
 impl<A: Appointments + 'static> EventCore<A> {
     /// `calendar.create`: a new own calendar of the owner, in the default zone; also on an empty store.
     pub(crate) async fn create_calendar(&self, c: &Invocation) -> Result<Applied, Refusal> {
@@ -99,20 +118,7 @@ impl<A: Appointments + 'static> EventCore<A> {
 
     /// The form `rows@1.0.0`: the calendars as rows (`name`, `order` = the place in the list), paged by `q.cursor` (a number) and `q.limit`.
     pub(crate) async fn calendar_page(&self, q: &PageQuery) -> Result<Page, Refusal> {
-        let (head, query) = q.scope.split_once('?').unwrap_or((&q.scope, ""));
-        let trash = form_urlencoded::parse(query.as_bytes())
-            .find(|(k, _)| k == "trash")
-            .map(|(_, v)| v.into_owned());
-        if head != SCOPE_CALENDARS || (!query.is_empty() && trash.is_none()) {
-            return Err(refuse(
-                "unknown-scope",
-                404,
-                format!(
-                    "the rows of this module have the scope {SCOPE_CALENDARS:?} (and ?trash=), not {:?}",
-                    q.scope
-                ),
-            ));
-        }
+        let trash = calendars_scope(&q.scope)?;
         let all = self
             .appointments
             .calendars(trash_of(trash.as_deref())?)

@@ -10,19 +10,19 @@ No test uses a socket any more; the transport rows belong to the shell and fs-rp
 | # | Old test file (crates/fs-event-service/tests) | New test file (crates/fs-event-natives/tests) | Notes |
 |---|---|---|---|
 | 1 | common/mod.rs | common/mod.rs | New harness: `world()`, `invoke`/`invoke_as`, `page_with`/`page_as`, the seven callers, `door()` with `wire_invoke`/`wire_page`, the `connected!` macro kept so the bodies port unchanged. |
-| 2 | calendar_cmds.rs | calendar_cmds.rs | All 7 tests. One assertion changed: a scope of another form on `rows@1.0.0` is an empty page (Changed (behaviour) 4). |
+| 2 | calendar_cmds.rs | calendar_cmds.rs | All 7 tests, unchanged in what they assert (an unknown scope word of the rows stays `unknown-scope`). |
 | 3 | catalog.rs | catalog.rs | All tests; plus: embedded copies equal the installed files, the rights rule and no kind; the words now include the help texts; types.bin golden compares BOTH copies. |
 | 4 | catalog_version.rs | catalog_version.rs | Unchanged. |
 | 5 | commands_shape.rs | commands_shape.rs | `read_commands` (gone from fs-kernel-module 0.9) replaced by `ModuleCatalog::parse` + `declared_commands`; the golden text is unchanged. |
-| 6 | conformance.rs | conformance.rs | The suite of fs-kernel-module 0.9 against the real door in process. |
+| 6 | conformance.rs | conformance.rs | The suite of fs-kernel-module 0.9 against the real door in process, `strict_scope` ON (rule 6 is checked, never switched off). |
 | 7 | crud.rs | crud.rs | All 7 tests; the direct refusal reads through the accessors of the 0.9 `Refusal`. |
-| 8 | crud_change.rs | crud_change.rs | All 7 tests. `event.nope` is not a native: proved as "no handler for an undeclared key" (host path) and as `unknown-command` through the door (`door.rs`). Unknown and foreign scopes are an empty page (Changed (behaviour) 4); an unknown form is still refused. |
+| 8 | crud_change.rs | crud_change.rs | All 7 tests. `event.nope` is not a native: proved as "no handler for an undeclared key" (host path) and as `unknown-command` through the door (`door.rs`). An unknown scope word stays `unknown-scope` (rule 6); added: a valid record id that names nothing is an empty page; an unknown form is still refused. |
 | 9 | crud_people.rs | crud_people.rs | All 4 tests (participants, answers kept, keys, status and cancel sequence) unchanged. |
 | 10 | drag_move.rs | drag_move.rs | All 4 tests unchanged. |
 | 11 | maker.rs | maker.rs | All 4 tests; `build` is gone, the rows call `EventMaker.make`; without an owner no store file is made (the data folder itself is made by `PrivateDataDir::prepare` in 0.17, so "the folder does not exist" became "no store file"). |
 | 12 | own_calendar.rs | own_calendar.rs | All 3 tests; plus `the_own_calendar_is_made_once_and_found_after` from rights.rs. |
 | 13 | packed_texts.rs | NOT PORTED | Needs the packer `fs-texts-pack` as a git dev-dependency (fs-tool-release rev d4eb70c6); the frozen guard takes a registry-only manifest and lock in the landing head. Card in CHECKLIST.md. The packed files in data/texts/ are therefore stale against texts/*.mf2 (the ten help texts are new there). |
-| 14 | reads.rs | reads.rs | All 5 tests; `an_unknown_scope_of_the_bars_is_refused` became `..._is_an_empty_page` (Changed (behaviour) 4). |
+| 14 | reads.rs | reads.rs | All 5 tests; `an_unknown_scope_of_the_bars_is_refused` now also checks the kind `unknown-scope`. |
 | 15 | rights.rs | door.rs, golden_callers.rs, own_calendar.rs | Bot refused at the door and writes nothing, the sample read only and offering nothing: door.rs. Another person refused and seeing nothing: golden_callers.rs. The counter-proof with the mutant `AllowAll` rules is NOT PORTED: the natives have no pluggable rules object; the counter-proof is now `rights_module.rs::counter_proof_the_rule_over_another_owner_lets_that_person_in`. |
 | 16 | rights_module.rs | rights_module.rs, golden_callers.rs | Second lock per caller: rights_module.rs and the golden table. `a_bot_whose_run_permits_the_command_is_refused_by_the_module` (a run started through `Ports::start_run` with a permit fake) is covered on the host path by the rows "person run" and "ai run" of golden_callers.rs; the run through the door is NOT PORTED (the run API of fs-rpc 0.17 changed; card). `no_change_has_a_command_to_take_back` ported. |
 | 17 | waits_for_me.rs | waits_for_me.rs | Rows NS1-NS11 of the shell kit 0.16.2 against the real `EventService`. |
@@ -44,3 +44,6 @@ calendar), `golden_callers.rs` (the golden table per caller), `door.rs`.
 | a17eaa2 | status_of moved to args_parts.rs, no behaviour change | covered by the status test above | same |
 
 No test of the seven commits was dropped.
+
+## Scopes (A1 ruling, 24.12.)
+Rule 6 of the contract stays on. An UNKNOWN scope word (a grammar error that reads no data: `zz-no-such`, `all?color=red`, a record scope that is no id, a rows scope other than `calendars[?trash=]`) is `unknown-scope` 404 for every reader in a person seat. A FOREIGN but valid scope (valid, but the reader does not see the appointments, or a valid id that names nothing) is an empty page. Rows: golden_callers.rs (columns 4 to 6), crud_change.rs, reads.rs, calendar_cmds.rs, conformance.rs.

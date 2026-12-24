@@ -80,7 +80,8 @@ impl<A: Appointments + 'static> ModuleRead for EventHost<A> {
 
     /// The three forms. A form this module does not draw is `unknown-form`; a reader the host does not place in a person seat (an AI,
     /// a bot, a neighbour or a module seat) gets the same answer, as for every computed form of the host. A person who does not see
-    /// the appointments gets an EMPTY page: nothing tells them whether there is anything.
+    /// the appointments gets an EMPTY page for a valid scope (nothing tells them whether there is anything); an unknown scope word is
+    /// `unknown-scope` 404 for every reader in a person seat (rule 6 of the contract).
     async fn page(&self, cx: &Context, q: PageQuery) -> Result<Page, Refusal> {
         let Some(form) = served(&q.form) else {
             return Err(refuse(
@@ -92,6 +93,9 @@ impl<A: Appointments + 'static> ModuleRead for EventHost<A> {
         if Reader::of(cx).seat() != Seat::Person {
             return Err(refuse("unknown-form", 404, "unknown-form"));
         }
+        // Rule 6 of the contract: an unknown scope word is refused, the same for every reader (no data is read for it).
+        EventCore::<A>::scope_grammar(form, &q.scope)?;
+        // A valid scope the reader does not see is an empty page: nothing tells whether there is anything.
         if !sees(cx, self.core.owner()) {
             return Ok(Page::default());
         }

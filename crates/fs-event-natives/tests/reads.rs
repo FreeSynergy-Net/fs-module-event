@@ -184,27 +184,17 @@ async fn search_finds_text_without_regard_to_case_and_combines_with_the_span() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn an_unknown_scope_of_the_bars_is_an_empty_page() {
-    // Changed (behaviour): an unknown scope is an EMPTY page in person (the old core refused it `unknown-scope` 404).
+async fn an_unknown_scope_of_the_bars_is_refused() {
+    // An unknown scope word (a grammar error, no data) keeps `unknown-scope` 404 (rule 6 of the contract), as before the conversion.
     connected!(s, {
-        invoke(
-            s,
-            "event.create",
-            "",
-            &[
-                ("title", "A"),
-                ("start", "2026-12-01T09:00"),
-                ("end", "2026-12-01T10:00"),
-            ],
-        )
-        .await;
         for scope in ["nope", "all?color=red"] {
-            assert!(
-                page_with(s, BARS, scope, "", 10)
-                    .await
-                    .unwrap()
-                    .rows
-                    .is_empty(),
+            let r = page_with(s, BARS, scope, "", 10).await;
+            let no = r
+                .err()
+                .unwrap_or_else(|| panic!("scope {scope:?} was not refused"));
+            assert_eq!(
+                fs_kernel_interfaces::object::Keyed::key(no.kind()),
+                "unknown-scope",
                 "scope {scope:?}"
             );
         }

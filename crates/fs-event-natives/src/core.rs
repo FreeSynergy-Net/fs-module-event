@@ -11,11 +11,7 @@ use std::sync::Arc;
 
 use fs_events::draft::{Appointment, Appointments, ObjectId, Place, Trash, Zone};
 use fs_kernel_interfaces::module::{Page, PageQuery, Refusal};
-use fs_kernel_interfaces::object::Keyed as _;
 use fs_types::PersonRef;
-
-/// The word of a scope this module does not know.
-const UNKNOWN_SCOPE: &str = "unknown-scope";
 
 use crate::errors::refusal_of;
 use crate::forms::{COMMAND_CREATE, COMMAND_DELETE, COMMAND_UPDATE, PAGE_MAX, Served, refuse};
@@ -132,18 +128,26 @@ impl<A: Appointments + 'static> EventCore<A> {
         }
     }
 
-    /// The page of one of the three forms, for a reader that sees the appointments (asked before). Changed (behaviour): a scope
-    /// this module does not know (another form's, another module's, a part it has no word for) is an EMPTY page, as in person, not
-    /// `unknown-scope` 404; a bad value inside a known scope (a time, a cursor) is still refused with its reason.
+    /// The page of one of the three forms, for a reader that sees the appointments (asked before).
     pub(crate) async fn page_of(&self, form: Served, q: &PageQuery) -> Result<Page, Refusal> {
-        let answer = match form {
+        match form {
             Served::Bars => self.bars_page(q).await,
             Served::Record => self.record_page(&q.scope).await,
             Served::Rows => self.calendar_page(q).await,
-        };
-        match answer {
-            Err(no) if no.kind().key() == UNKNOWN_SCOPE => Ok(Page::default()),
-            other => other,
+        }
+    }
+
+    /// Whether `scope` is a scope of `form` at all: a grammar check that reads no data, so it answers the same for every reader. An
+    /// UNKNOWN scope word (`zz-no-such`, a part the bars have no word for, a record scope that is no id) is `unknown-scope` 404, as the
+    /// contract's rule 6 asks; a valid scope that names nothing the reader sees is an empty page, decided after this.
+    ///
+    /// # Errors
+    /// `unknown-scope` 404.
+    pub(crate) fn scope_grammar(form: Served, scope: &str) -> Result<(), Refusal> {
+        match form {
+            Served::Bars => Reading::of_scope(scope).map(drop),
+            Served::Record => record_id_of(scope).map(drop),
+            Served::Rows => crate::calendar_cmds::calendars_scope(scope).map(drop),
         }
     }
 
@@ -172,19 +176,15 @@ impl<A: Appointments + 'static> EventCore<A> {
         Ok(page)
     }
 
-    /// One appointment as a whole. Changed (behaviour): a scope that is no id of an appointment (malformed, unknown or another
-    /// module's) is the SAME empty page as an id that is not there, so nothing tells them apart (the old core refused a malformed
-    /// scope with `unknown-scope` 404).
+    /// One appointment as a whole: the scope is its id. An id that names no appointment (or one the reader does not see: asked before)
+    /// is the empty page; a scope that is no id is `unknown-scope`.
     async fn record_page(&self, scope: &str) -> Result<Page, Refusal> {
-        let bare = scope.strip_prefix("urn:uuid:").unwrap_or(scope);
-        let found = match fs_module_event::codec::parse_id(bare) {
-            Some(id) => self
-                .appointments
-                .get(id)
-                .await
-                .map_err(|e| refusal_of(&e))?,
-            None => None,
-        };
+        let id = record_id_of(scope)?;
+        let found = self
+            .appointments
+            .get(id)
+            .await
+            .map_err(|e| refusal_of(&e))?;
         let names = self.names().await?;
         let mut page = Page::default();
         page.records = found
@@ -196,4 +196,19 @@ impl<A: Appointments + 'static> EventCore<A> {
         page.may.clear(); // the set of one record has no new one
         Ok(page)
     }
+}
+
+/// The appointment a record scope names (`urn:uuid:...` or the bare id).
+///
+/// # Errors
+/// `unknown-scope` 404: the scope is no id.
+fn record_id_of(scope: &str) -> Result<ObjectId, Refusal> {
+    let bare = scope.strip_prefix("urn:uuid:").unwrap_or(scope);
+    fs_module_event::codec::parse_id(bare).ok_or_else(|| {
+        refuse(
+            "unknown-scope",
+            404,
+            "the scope of a single appointment is its id (urn:uuid:...)",
+        )
+    })
 }

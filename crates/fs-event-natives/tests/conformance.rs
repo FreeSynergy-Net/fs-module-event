@@ -97,10 +97,8 @@ impl FormSourceFixture for Events {
         ]
     }
 
-    /// Changed (behaviour) of the conversion: an unknown or foreign scope is an EMPTY page in person (as person), so the rule "6 unknown
-    /// scope is an exception" of the suite does not hold any more and is switched off here, on purpose (card in CHECKLIST.md).
     fn strict_scope(&self) -> bool {
-        false
+        true
     }
 
     fn time_fields(&self) -> Vec<(String, String)> {

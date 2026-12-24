@@ -11,7 +11,10 @@
 //! 2. a run the owner started reads as the owner (the host's reader: a person-started run reads as that person), it still may not write;
 //! 3. a reader the host does not place in a person seat (bot, AI seat, AI run, neighbour) gets `unknown-form` for a page, as for every
 //!    computed form of the host; another person gets an empty page as before;
-//! 4. an unknown or foreign scope is an EMPTY page in person (the old core refused it `unknown-scope` 404);
+//! 4. scopes are split (A1 ruling, rule 6 of the contract stays on): an UNKNOWN scope word (a grammar error, no data) is
+//!    `unknown-scope` 404 for every reader in a person seat, as in the old core; a FOREIGN but valid scope (one the reader does not see,
+//!    or a valid id that names nothing) is an EMPTY page. Changed against the old core only for another person: the old core answered
+//!    every page of another person with an empty page, an unknown scope word included; now the scope word is refused first;
 //! 5. the AI seat and the AI run are callers the old contract did not have: refused alike (`not-a-person`), they see nothing.
 
 mod common;
@@ -159,21 +162,44 @@ async fn the_golden_table_per_caller() {
         (
             "owner",
             WORDS_OWNER.iter().map(ToString::to_string).collect(),
-            ["page:1", "page:1", "page:2", "page:0", "page:0", "page:0"]
-                .map(String::from)
-                .to_vec(),
+            [
+                "page:1",
+                "page:1",
+                "page:2",
+                "page:0",
+                "refused:unknown-scope",
+                "refused:unknown-scope",
+            ]
+            .map(String::from)
+            .to_vec(),
         ),
         (
             "person run",
             refused_words("not-a-person", READS),
-            ["page:1", "page:1", "page:2", "page:0", "page:0", "page:0"]
-                .map(String::from)
-                .to_vec(),
+            [
+                "page:1",
+                "page:1",
+                "page:2",
+                "page:0",
+                "refused:unknown-scope",
+                "refused:unknown-scope",
+            ]
+            .map(String::from)
+            .to_vec(),
         ),
         (
             "other person",
             refused_words("not-the-owner", HIDDEN),
-            vec!["page:0".to_owned(); 6],
+            [
+                "page:0",
+                "page:0",
+                "page:0",
+                "page:0",
+                "refused:unknown-scope",
+                "refused:unknown-scope",
+            ]
+            .map(String::from)
+            .to_vec(),
         ),
         (
             "bot",

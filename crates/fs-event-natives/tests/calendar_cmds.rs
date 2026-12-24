@@ -130,7 +130,7 @@ async fn an_event_goes_to_the_named_calendar_else_to_the_own_one() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn the_calendars_are_rows_with_name_and_order_and_an_unknown_scope_is_empty() {
+async fn the_calendars_are_rows_with_name_and_order_and_an_unknown_scope_is_refused() {
     connected!(s, {
         let made = invoke(s, "calendar.create", "", &[("title", "Work")]).await;
         let rows =
@@ -149,9 +149,9 @@ async fn the_calendars_are_rows_with_name_and_order_and_an_unknown_scope_is_empt
         assert_eq!(names.len(), 2, "{names:?}");
         assert_eq!(names[1], (made.record, "Work".to_owned(), "2".to_owned()));
         assert_eq!(rows("calendars?trash=only").await.unwrap().rows.len(), 0);
-        // Changed (behaviour): a scope of another form is an EMPTY page in person, not `unknown-scope`.
+        // An unknown scope word of the rows is refused (`unknown-scope`, rule 6 of the contract), as before the conversion.
         assert!(
-            rows("all").await.unwrap().rows.is_empty(),
+            rows("all").await.is_err(),
             "the scope of the bars is not the scope of the rows"
         );
     });

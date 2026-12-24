@@ -108,17 +108,33 @@ async fn delete_removes_the_bar_and_a_second_delete_is_unknown() {
 
 #[tokio::test(flavor = "current_thread")]
 async fn unknown_forms_and_scopes_are_told() {
-    // Changed (behaviour): an unknown or foreign scope is an EMPTY page in person (the old core refused it `unknown-scope` 404); an
-    // unknown form is still refused.
+    // An unknown scope word is refused `unknown-scope` (rule 6 of the contract), as before the conversion; a VALID record scope that
+    // names nothing is an empty page.
     connected!(s, {
-        invoke(s, "event.create", "", &MEET).await;
-        let empty = |p: Result<common::Shown, _>| p.unwrap().rows.is_empty();
-        assert!(empty(page_with(s, "rows@1.0.0", "all", "", 10).await));
+        let scope_word = |p: Result<common::Shown, fs_kernel_interfaces::module::Refusal>| {
+            p.err().is_some_and(|no| {
+                fs_kernel_interfaces::object::Keyed::key(no.kind()) == "unknown-scope"
+            })
+        };
+        assert!(scope_word(page_with(s, "rows@1.0.0", "all", "", 10).await));
         assert!(
-            empty(page_with(s, BARS, "2026-12", "", 10).await),
+            scope_word(page_with(s, BARS, "2026-12", "", 10).await),
             "the only scope is `all` for now"
         );
-        assert!(empty(page_with(s, ONE, "nonsense", "", 10).await));
+        assert!(scope_word(page_with(s, ONE, "nonsense", "", 10).await));
+        let nothing = page_with(
+            s,
+            ONE,
+            "urn:uuid:00000000-0000-0000-0000-0000000000ee",
+            "",
+            10,
+        )
+        .await
+        .unwrap();
+        assert!(
+            nothing.rows.is_empty(),
+            "a valid id that names nothing is an empty page"
+        );
         assert!(page_with(s, "board@1.0.0", "all", "", 10).await.is_err());
         assert!(
             page_with(s, BARS, "", "", 10).await.is_ok(),
