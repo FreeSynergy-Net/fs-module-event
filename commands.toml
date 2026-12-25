@@ -1,7 +1,7 @@
 # Source of catalog/commands.json (`fs-blueprint commands`); crates/fs-event-service/data/commands.json is the embedded copy.
 module = "event"
 contract = "event"
-contract_version = "0.2.0"
+contract_version = "0.3.0"
 scope = "own-contract"
 form_source_level = 2
 # The rule of the whole package: the owner of the installation, and only the owner (`EventRules`, crates/fs-event-service/src/rules.rs).

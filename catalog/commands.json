@@ -504,7 +504,7 @@
     }
   ],
   "contract": "event",
-  "contract_version": "0.2.0",
+  "contract_version": "0.3.0",
   "form_source_level": 2,
   "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
   "kinds": [
