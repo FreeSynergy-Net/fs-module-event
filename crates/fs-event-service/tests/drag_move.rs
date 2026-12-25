@@ -48,8 +48,8 @@ fn move_is_bound_and_the_command_takes_what_it_must_change() {
 
 const TRIP: [(&str, &str); 4] = [
     ("title", "Trip"),
-    ("start", "2026-12-01"),
-    ("end", "2026-12-03"),
+    ("start", "2026-12-01T00:00:00"),
+    ("end", "2026-12-03T00:00:00"),
     ("all-day", "true"),
 ];
 

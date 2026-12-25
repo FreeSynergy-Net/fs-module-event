@@ -71,5 +71,5 @@ pub use rules::{EventRules, NO_CONNECTION, NOT_A_PERSON, NOT_THE_OWNER};
 pub use service::EventService;
 #[cfg(feature = "service")]
 pub use start::EventModule;
-pub use wall::{date_of, day_of, exists, local_of, rfc3339, wall_of};
+pub use wall::{date_of, day_of, local_of, rfc3339, wall_of, wall_text};
 pub use zone::{DefaultZone, FixedZone, SystemZone};

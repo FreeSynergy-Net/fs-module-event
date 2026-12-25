@@ -59,7 +59,7 @@ async fn a_created_appointment_is_a_bar_with_the_offset_of_its_zone_and_a_record
                 "Café",
                 "bring the plan",
                 "Europe/Berlin",
-                "2026-12-01T09:00:00+01:00"
+                "2026-12-01T09:00:00"
             )
         );
         assert!(
@@ -86,18 +86,20 @@ async fn summer_time_has_its_own_offset() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn a_time_with_an_offset_is_moved_to_the_wall_time_of_the_zone() {
+async fn a_time_with_an_offset_is_refused_with_its_own_code_never_cut_to_wall_time() {
     connected!(s, {
-        let a = [
-            ("title", "Utc"),
-            ("start", "2026-12-01T08:00:00Z"),
-            ("end", "2026-12-01T09:00:00Z"),
-        ];
-        assert!(!invoke(s, "event.create", "", &a).await.failed);
-        assert_eq!(
-            field(&bars(s).await[0], "start"),
-            "2026-12-01T09:00:00+01:00"
-        );
+        for (start, end) in [
+            ("2026-12-01T08:00:00Z", "2026-12-01T09:00:00Z"),
+            ("2026-12-01T09:00:00+01:00", "2026-12-01T10:00:00+01:00"),
+        ] {
+            let a = [("title", "Utc"), ("start", start), ("end", end)];
+            let done = invoke(s, "event.create", "", &a).await;
+            assert!(
+                done.failed && done.kind == "form-source-time-has-offset",
+                "{done:?}"
+            );
+        }
+        assert!(bars(s).await.is_empty(), "a refused call wrote something");
     });
 }
 
@@ -106,8 +108,8 @@ async fn an_all_day_appointment_counts_the_last_day_and_is_never_converted() {
     connected!(s, {
         let a = [
             ("title", "Trip"),
-            ("start", "2026-12-01"),
-            ("end", "2026-12-03"),
+            ("start", "2026-12-01T00:00:00"),
+            ("end", "2026-12-03T00:00:00"),
             ("all-day", "true"),
         ];
         let made = invoke(s, "event.create", "", &a).await;
@@ -121,13 +123,13 @@ async fn an_all_day_appointment_counts_the_last_day_and_is_never_converted() {
         let rec = &page_with(s, ONE, &made.record, "", 10).await.unwrap().rows[0];
         assert_eq!(
             field(rec, "end"),
-            "2026-12-03",
-            "the dialog gets the LAST day back, as the gesture gave it"
+            "2026-12-03T00:00:00",
+            "the dialog gets the LAST day back, at midnight, as the gesture gave it"
         );
         let same = [
             ("title", "One day"),
-            ("start", "2026-12-05"),
-            ("end", "2026-12-05"),
+            ("start", "2026-12-05T00:00:00"),
+            ("end", "2026-12-05T00:00:00"),
             ("all-day", "true"),
         ];
         let one = invoke(s, "event.create", "", &same).await;
@@ -140,8 +142,8 @@ async fn an_all_day_appointment_counts_the_last_day_and_is_never_converted() {
         );
         let back = [
             ("title", "Back"),
-            ("start", "2026-12-05"),
-            ("end", "2026-12-04"),
+            ("start", "2026-12-05T00:00:00"),
+            ("end", "2026-12-04T00:00:00"),
             ("all-day", "true"),
         ];
         assert!(invoke(s, "event.create", "", &back).await.failed);
@@ -163,19 +165,13 @@ async fn invalid_calls_are_refused_with_field_and_reason_and_write_nothing() {
             }
             a
         };
-        let cases: [(&str, &str, &str); 8] = [
+        let cases: [(&str, &str, &str); 7] = [
             ("title", "", "title: must not be empty"),
             ("title", "   ", "title: must not be empty"),
             ("end", "2026-12-01T09:00:00", "end: must be after start"),
             ("end", "2026-12-01T08:00:00", "end: must be after start"),
             ("start", "tomorrow", "start: is a date-time"),
             ("end", "", "end: is missing"),
-            // the clock of Berlin skips 02:00..03:00 on 2026-03-29
-            (
-                "start",
-                "2026-03-29T02:30:00",
-                "start: this time does not exist",
-            ),
             ("end", "2026-12-01T10:00:30", "end: has seconds"),
         ];
         for (k, v, _why) in cases {

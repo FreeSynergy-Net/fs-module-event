@@ -22,13 +22,13 @@ name = "title"
 required = true
 
 [[kinds.field]]
-basic = "dateTime"
+basic = "localDateTime"
 label = "event.start"
 name = "start"
 required = true
 
 [[kinds.field]]
-basic = "dateTime"
+basic = "localDateTime"
 label = "event.end"
 name = "end"
 required = true
@@ -39,10 +39,9 @@ label = "event.all-day"
 name = "allDay"
 
 [[kinds.field]]
-basic = "text"
+basic = "timeZone"
 label = "event.zone"
 name = "zone"
-read_only = true
 
 [[kinds.field]]
 basic = "text"
@@ -107,12 +106,20 @@ hint = "event.hint.end"
 order = 3
 
 [[commands.params]]
+path = "zone"
+type = "text"
+label = "event.zone"
+group = "event.group.when"
+hint = "event.hint.zone"
+order = 4
+
+[[commands.params]]
 path = "all-day"
 type = "flag"
 label = "event.all-day"
 group = "event.group.when"
 hint = "event.hint.all-day"
-order = 4
+order = 5
 
 [[commands.params]]
 path = "location"
@@ -120,7 +127,7 @@ type = "text"
 label = "event.location"
 group = "event.group.where"
 hint = "event.hint.location"
-order = 5
+order = 6
 
 [[commands.params]]
 path = "note"
@@ -128,7 +135,7 @@ type = "multiline"
 label = "event.note"
 group = "event.group.note"
 hint = "event.hint.note"
-order = 6
+order = 7
 
 [[commands.params]]
 path = "calendar"
@@ -136,7 +143,7 @@ type = "text"
 label = "event.param.calendar"
 group = "event.group.where"
 hint = "event.hint.calendar"
-order = 7
+order = 8
 context = "calendars"
 
 [[commands.params]]
@@ -145,7 +152,7 @@ type = "multiline"
 label = "event.participants"
 group = "event.group.people"
 hint = "event.hint.participants"
-order = 8
+order = 9
 
 [[commands.params]]
 path = "status"
@@ -153,7 +160,7 @@ type = "text"
 label = "event.status"
 group = "event.group.basic"
 hint = "event.hint.status"
-order = 9
+order = 10
 
 [[commands]]
 capability = "event.update"
@@ -197,12 +204,20 @@ hint = "event.hint.update-end"
 order = 4
 
 [[commands.params]]
+path = "zone"
+type = "text"
+label = "event.zone"
+group = "event.group.when"
+hint = "event.hint.zone"
+order = 5
+
+[[commands.params]]
 path = "all-day"
 type = "flag"
 label = "event.all-day"
 group = "event.group.when"
 hint = "event.hint.update-all-day"
-order = 5
+order = 6
 
 [[commands.params]]
 path = "location"
@@ -210,7 +225,7 @@ type = "text"
 label = "event.location"
 group = "event.group.where"
 hint = "event.hint.update-location"
-order = 6
+order = 7
 
 [[commands.params]]
 path = "note"
@@ -218,7 +233,7 @@ type = "multiline"
 label = "event.note"
 group = "event.group.note"
 hint = "event.hint.update-note"
-order = 7
+order = 8
 
 [[commands.params]]
 path = "participants"
@@ -226,7 +241,7 @@ type = "multiline"
 label = "event.participants"
 group = "event.group.people"
 hint = "event.hint.update-participants"
-order = 8
+order = 9
 
 [[commands.params]]
 path = "status"
@@ -234,7 +249,7 @@ type = "text"
 label = "event.status"
 group = "event.group.basic"
 hint = "event.hint.update-status"
-order = 9
+order = 10
 
 [[commands]]
 capability = "event.delete"

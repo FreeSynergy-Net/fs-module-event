@@ -1,12 +1,12 @@
 //! The sample file `samples.toml` of the package: the one source of the sample events (generated once, then reviewed as data).
 //!
-//! Pattern: Contract test – the file is read the way the shelf of the host reads it (one `[[event]]` table per kind key, an `id`
+//! Pattern: Contract test – the file is in the shape the shelf of the host reads (one `[[event]]` table per kind key, an `id`
 //! per record, the fields of the kind) and checked against the kind of the sheet: only fields the kind has, the values in the shapes
-//! the module's own model uses (JSCalendar wall time plus an IANA zone; whole days as dates, the last day inclusive).
+//! the kind says (wall time `YYYY-MM-DDTHH:MM:SS` plus an IANA zone; a whole day from midnight to midnight, the last day inclusive).
 
 use std::collections::BTreeSet;
 
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDateTime, NaiveTime};
 use fs_module_event_service::EventType;
 use fs_types::DescribesType as _;
 
@@ -58,37 +58,37 @@ fn every_row_has_a_unique_id_and_only_fields_of_the_kind() {
 }
 
 #[test]
-fn the_dates_have_the_shape_of_the_model() {
+fn the_times_have_the_shape_of_the_kind() {
     for row in rows() {
         let id = text(&row, "id");
         let (start, end) = (text(&row, "start"), text(&row, "end"));
+        // the kind says `localDateTime`: YYYY-MM-DDTHH:MM:SS, no offset, no Z, for every row
+        let wall = |s: &str| {
+            assert_eq!(
+                s.len(),
+                19,
+                "{id}: {s} is YYYY-MM-DDTHH:MM:SS (no offset, no Z)"
+            );
+            NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S").expect(id)
+        };
+        let (first, last) = (wall(start), wall(end));
         if row["allDay"].as_bool().expect("allDay is a flag") {
-            let day = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").expect(id);
-            assert!(
-                day(start) <= day(end),
-                "{id}: the end is the LAST day, inclusive"
-            );
-            assert!(row.get("zone").is_none(), "{id}: a whole day has no zone");
-        } else {
-            let wall = |s: &str| {
+            for at in [first, last] {
                 assert_eq!(
-                    s.len(),
-                    16,
-                    "{id}: {s} is YYYY-MM-DDTHH:MM (no offset, no Z)"
-                );
-                NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M").expect(id)
-            };
-            assert!(
-                wall(start) <= wall(end),
-                "{id}: the end is not before the start"
-            );
-            if let Some(zone) = row.get("zone") {
-                let zone = zone.as_str().expect("zone is a text");
-                assert!(
-                    zone.parse::<chrono_tz::Tz>().is_ok(),
-                    "{id}: {zone} is no IANA zone"
+                    at.time(),
+                    NaiveTime::MIN,
+                    "{id}: a whole day is at midnight"
                 );
             }
+            assert!(first <= last, "{id}: the end is the LAST day, inclusive");
+            assert!(row.get("zone").is_none(), "{id}: a whole day has no zone");
+        } else {
+            assert!(first <= last, "{id}: the end is not before the start");
+            let zone = text(&row, "zone");
+            assert!(
+                zone.parse::<chrono_tz::Tz>().is_ok(),
+                "{id}: {zone} is no IANA zone"
+            );
         }
     }
 }
@@ -101,11 +101,11 @@ fn the_clock_changes_of_2026_are_in_the_set() {
             .any(|r| text(r, "start") == start && text(r, "zone") == "Europe/Berlin")
     };
     assert!(
-        has("2026-03-29T02:30"),
+        has("2026-03-29T02:30:00"),
         "the hour that does not exist (spring)"
     );
     assert!(
-        has("2026-10-25T02:30"),
+        has("2026-10-25T02:30:00"),
         "the hour that happens twice (autumn)"
     );
     assert!(

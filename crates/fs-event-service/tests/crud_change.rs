@@ -161,8 +161,8 @@ async fn switching_an_all_day_appointment_to_a_time_uses_the_default_zone() {
     connected!(s, {
         let days = [
             ("title", "Trip"),
-            ("start", "2026-12-01"),
-            ("end", "2026-12-03"),
+            ("start", "2026-12-01T00:00:00"),
+            ("end", "2026-12-03T00:00:00"),
             ("all-day", "true"),
         ];
         let made = invoke(s, "event.create", "", &days).await;
@@ -218,18 +218,22 @@ async fn an_edit_dialog_filled_by_parameter_name_keeps_an_all_day_appointment() 
     connected!(s, {
         let day = [
             ("title", "Dentist"),
-            ("start", "2026-12-09"),
-            ("end", "2026-12-09"),
+            ("start", "2026-12-09T00:00:00"),
+            ("end", "2026-12-09T00:00:00"),
             ("all-day", "true"),
         ];
         let made = invoke(s, "event.create", "", &day).await;
-        let r = bars(s).await.remove(0);
-        // a host fills the dialog of `event.update` with the row values of the same names; a flag it finds nothing for is off
+        let rec = page_with(s, ONE, &made.record, "", 10)
+            .await
+            .unwrap()
+            .rows
+            .remove(0);
+        // a host fills the dialog of `event.update` with the values of the single record (wall times, `allDay` for the flag)
         let args = [
             ("title", "Dentist Dr X"),
-            ("start", field(&r, "start")),
-            ("end", field(&r, "end")),
-            ("all-day", field(&r, "all-day")),
+            ("start", field(&rec, "start")),
+            ("end", field(&rec, "end")),
+            ("all-day", field(&rec, "allDay")),
         ];
         let done = invoke(s, "event.update", &made.record, &args).await;
         assert!(!done.failed, "{done:?}");

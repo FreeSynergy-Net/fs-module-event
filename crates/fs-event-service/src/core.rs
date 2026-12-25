@@ -173,10 +173,7 @@ impl<A: Appointments + 'static> EventCore<A> {
             .map_err(|e| refusal_of(&e))?;
         let names = self.names().await?;
         let mut page = Page::default();
-        page.records = found
-            .iter()
-            .map(|a| whole(a, &names, self.zone().as_ref()))
-            .collect();
+        page.records = found.iter().map(|a| whole(a, &names)).collect();
         page.total = Some(u64::from(!page.records.is_empty()));
         self.offer(&mut page);
         page.may.clear(); // the set of one record has no new one

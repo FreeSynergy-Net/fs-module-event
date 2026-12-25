@@ -42,9 +42,17 @@
         },
         {
           "group": "event.group.when",
+          "hint": "event.hint.zone",
+          "label": "event.zone",
+          "order": 4,
+          "path": "zone",
+          "type": "text"
+        },
+        {
+          "group": "event.group.when",
           "hint": "event.hint.all-day",
           "label": "event.all-day",
-          "order": 4,
+          "order": 5,
           "path": "all-day",
           "type": "flag"
         },
@@ -52,7 +60,7 @@
           "group": "event.group.where",
           "hint": "event.hint.location",
           "label": "event.location",
-          "order": 5,
+          "order": 6,
           "path": "location",
           "type": "text"
         },
@@ -60,7 +68,7 @@
           "group": "event.group.note",
           "hint": "event.hint.note",
           "label": "event.note",
-          "order": 6,
+          "order": 7,
           "path": "note",
           "type": "multiline"
         },
@@ -69,7 +77,7 @@
           "group": "event.group.where",
           "hint": "event.hint.calendar",
           "label": "event.param.calendar",
-          "order": 7,
+          "order": 8,
           "path": "calendar",
           "type": "text"
         },
@@ -77,7 +85,7 @@
           "group": "event.group.people",
           "hint": "event.hint.participants",
           "label": "event.participants",
-          "order": 8,
+          "order": 9,
           "path": "participants",
           "type": "multiline"
         },
@@ -85,7 +93,7 @@
           "group": "event.group.basic",
           "hint": "event.hint.status",
           "label": "event.status",
-          "order": 9,
+          "order": 10,
           "path": "status",
           "type": "text"
         }
@@ -142,9 +150,17 @@
         },
         {
           "group": "event.group.when",
+          "hint": "event.hint.zone",
+          "label": "event.zone",
+          "order": 5,
+          "path": "zone",
+          "type": "text"
+        },
+        {
+          "group": "event.group.when",
           "hint": "event.hint.update-all-day",
           "label": "event.all-day",
-          "order": 5,
+          "order": 6,
           "path": "all-day",
           "type": "flag"
         },
@@ -152,7 +168,7 @@
           "group": "event.group.where",
           "hint": "event.hint.update-location",
           "label": "event.location",
-          "order": 6,
+          "order": 7,
           "path": "location",
           "type": "text"
         },
@@ -160,7 +176,7 @@
           "group": "event.group.note",
           "hint": "event.hint.update-note",
           "label": "event.note",
-          "order": 7,
+          "order": 8,
           "path": "note",
           "type": "multiline"
         },
@@ -168,7 +184,7 @@
           "group": "event.group.people",
           "hint": "event.hint.update-participants",
           "label": "event.participants",
-          "order": 8,
+          "order": 9,
           "path": "participants",
           "type": "multiline"
         },
@@ -176,7 +192,7 @@
           "group": "event.group.basic",
           "hint": "event.hint.update-status",
           "label": "event.status",
-          "order": 9,
+          "order": 10,
           "path": "status",
           "type": "text"
         }
@@ -503,13 +519,13 @@
           "required": true
         },
         {
-          "basic": "dateTime",
+          "basic": "localDateTime",
           "label": "event.start",
           "name": "start",
           "required": true
         },
         {
-          "basic": "dateTime",
+          "basic": "localDateTime",
           "label": "event.end",
           "name": "end",
           "required": true
@@ -520,10 +536,9 @@
           "name": "allDay"
         },
         {
-          "basic": "text",
+          "basic": "timeZone",
           "label": "event.zone",
-          "name": "zone",
-          "read_only": true
+          "name": "zone"
         },
         {
           "basic": "text",
