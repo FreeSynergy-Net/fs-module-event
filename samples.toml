@@ -1,0 +1,505 @@
+# samples.toml of the events module: ONE source, reviewed as data (no code path keeps the old sample).
+# The everyday set (the busy day of 30 appointments is left out). Window the series were expanded over: first day 2026-03-23, 606 days,
+# zone Europe/Berlin of the view (so it holds the clock changes of 2026-03-29 and 2026-10-25); anchor of the sample 2026-11-24.
+# Timed events: local wall time `YYYY-MM-DDTHH:MM` with their zone; all-day events: dates, `end` is the LAST day.
+source = "event.sample"
+
+[[event]]
+id = "urn:fs-testdata:dst-gap"
+title = "Nachtwache (Lücke)"
+start = "2026-03-29T02:30"
+end = "2026-03-29T03:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-03-31T17:00:00"
+title = "Monatsabschluss"
+start = "2026-03-31T17:00"
+end = "2026-03-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-04-30T17:00:00"
+title = "Monatsabschluss"
+start = "2026-04-30T17:00"
+end = "2026-04-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-05-29T17:00:00"
+title = "Monatsabschluss"
+start = "2026-05-29T17:00"
+end = "2026-05-29T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-06-30T17:00:00"
+title = "Monatsabschluss"
+start = "2026-06-30T17:00"
+end = "2026-06-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-07-31T17:00:00"
+title = "Monatsabschluss"
+start = "2026-07-31T17:00"
+end = "2026-07-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-08-31T17:00:00"
+title = "Monatsabschluss"
+start = "2026-08-31T17:00"
+end = "2026-08-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-09-30T17:00:00"
+title = "Monatsabschluss"
+start = "2026-09-30T17:00"
+end = "2026-09-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:dst-double"
+title = "Nachtwache (Doppelung)"
+start = "2026-10-25T02:30"
+end = "2026-10-25T03:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-10-30T17:00:00"
+title = "Monatsabschluss"
+start = "2026-10-30T17:00"
+end = "2026-10-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-02T10:00:00"
+title = "Teamrunde"
+start = "2026-11-02T10:00"
+end = "2026-11-02T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-04T10:00:00"
+title = "Teamrunde"
+start = "2026-11-04T10:00"
+end = "2026-11-04T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-09T10:00:00"
+title = "Teamrunde"
+start = "2026-11-09T10:00"
+end = "2026-11-09T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-11T10:00:00"
+title = "Teamrunde"
+start = "2026-11-11T10:00"
+end = "2026-11-11T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-16T10:00:00"
+title = "Teamrunde"
+start = "2026-11-16T10:00"
+end = "2026-11-16T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:single-berlin"
+title = "Zahnarzt"
+start = "2026-11-17T09:00"
+end = "2026-11-17T10:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:single-new-york"
+title = "Call New York"
+start = "2026-11-17T09:00"
+end = "2026-11-17T10:00"
+allDay = false
+zone = "America/New_York"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:all-day-1"
+title = "Buß- und Bettag"
+start = "2026-11-18"
+end = "2026-11-18"
+allDay = true
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-18T10:00:00"
+title = "Teamrunde (verlegt)"
+start = "2026-11-18T11:00"
+end = "2026-11-18T11:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:floating-imported"
+title = "Importiert (schwebend)"
+start = "2026-11-19T08:00"
+end = "2026-11-19T09:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:invitation"
+title = "Planung"
+start = "2026-11-19T15:00"
+end = "2026-11-19T16:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:floating"
+title = "Wecker (überall 8 Uhr)"
+start = "2026-11-20T08:00"
+end = "2026-11-20T08:30"
+allDay = false
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:custom-zone"
+title = "Außenstelle"
+start = "2026-11-20T09:30"
+end = "2026-11-20T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:private"
+title = "Privat"
+start = "2026-11-20T20:00"
+end = "2026-11-20T21:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:two-alerts"
+title = "Arzttermin"
+start = "2026-11-21T11:00"
+end = "2026-11-21T11:45"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-25T10:00:00"
+title = "Teamrunde"
+start = "2026-11-25T10:00"
+end = "2026-11-25T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:flight"
+title = "Flug FRA-JFK"
+start = "2026-11-25T10:30"
+end = "2026-11-25T19:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-11-30T10:00:00"
+title = "Teamrunde"
+start = "2026-11-30T10:00"
+end = "2026-11-30T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-11-30T17:00:00"
+title = "Monatsabschluss"
+start = "2026-11-30T17:00"
+end = "2026-11-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-02T10:00:00"
+title = "Teamrunde"
+start = "2026-12-02T10:00"
+end = "2026-12-02T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-07T10:00:00"
+title = "Teamrunde"
+start = "2026-12-07T10:00"
+end = "2026-12-07T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-09T10:00:00"
+title = "Teamrunde"
+start = "2026-12-09T10:00"
+end = "2026-12-09T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-14T10:00:00"
+title = "Teamrunde"
+start = "2026-12-14T10:00"
+end = "2026-12-14T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-16T10:00:00"
+title = "Teamrunde"
+start = "2026-12-16T10:00"
+end = "2026-12-16T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-21T10:00:00"
+title = "Teamrunde"
+start = "2026-12-21T10:00"
+end = "2026-12-21T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-23T10:00:00"
+title = "Teamrunde"
+start = "2026-12-23T10:00"
+end = "2026-12-23T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:all-day-3"
+title = "Urlaub"
+start = "2026-12-24"
+end = "2026-12-26"
+allDay = true
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-28T10:00:00"
+title = "Teamrunde"
+start = "2026-12-28T10:00"
+end = "2026-12-28T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2026-12-30T10:00:00"
+title = "Teamrunde"
+start = "2026-12-30T10:00"
+end = "2026-12-30T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2026-12-31T17:00:00"
+title = "Monatsabschluss"
+start = "2026-12-31T17:00"
+end = "2026-12-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2027-01-04T10:00:00"
+title = "Teamrunde"
+start = "2027-01-04T10:00"
+end = "2027-01-04T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:weekly#2027-01-06T10:00:00"
+title = "Teamrunde"
+start = "2027-01-06T10:00"
+end = "2027-01-06T10:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-01-29T17:00:00"
+title = "Monatsabschluss"
+start = "2027-01-29T17:00"
+end = "2027-01-29T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:account-dentist"
+title = "Hausarzt (Kontrolle)"
+start = "2027-02-09T09:30"
+end = "2027-02-09T10:15"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000004"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-02-26T17:00:00"
+title = "Monatsabschluss"
+start = "2027-02-26T17:00"
+end = "2027-02-26T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-03-31T17:00:00"
+title = "Monatsabschluss"
+start = "2027-03-31T17:00"
+end = "2027-03-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-04-30T17:00:00"
+title = "Monatsabschluss"
+start = "2027-04-30T17:00"
+end = "2027-04-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:original-series#2027-05-17T18:00:00"
+title = "Maifeier-Planung (Regel nur als Text)"
+start = "2027-05-17T18:00"
+end = "2027-05-17T19:30"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000001"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-05-31T17:00:00"
+title = "Monatsabschluss"
+start = "2027-05-31T17:00"
+end = "2027-05-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-06-30T17:00:00"
+title = "Monatsabschluss"
+start = "2027-06-30T17:00"
+end = "2027-06-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-07-30T17:00:00"
+title = "Monatsabschluss"
+start = "2027-07-30T17:00"
+end = "2027-07-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-08-31T17:00:00"
+title = "Monatsabschluss"
+start = "2027-08-31T17:00"
+end = "2027-08-31T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-09-30T17:00:00"
+title = "Monatsabschluss"
+start = "2027-09-30T17:00"
+end = "2027-09-30T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:monthly-last-workday#2027-10-29T17:00:00"
+title = "Monatsabschluss"
+start = "2027-10-29T17:00"
+end = "2027-10-29T18:00"
+allDay = false
+zone = "Europe/Berlin"
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000002"
+
+[[event]]
+id = "urn:fs-testdata:feed-holiday"
+title = "Reformationstag"
+start = "2027-10-31"
+end = "2027-10-31"
+allDay = true
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000003"
+
+[[event]]
+id = "urn:fs-testdata:feed-holiday-2"
+title = "Buß- und Bettag"
+start = "2027-11-17"
+end = "2027-11-17"
+allDay = true
+calendar = "urn:uuid:00000000-0000-7000-a000-000000000003"
+
