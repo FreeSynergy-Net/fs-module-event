@@ -172,6 +172,7 @@ fn the_words_pair_up_and_cover_exactly_the_labels() {
     for c in commands() {
         labels.extend(c["label"].as_str().map(str::to_owned));
         labels.extend(c["question"].as_str().map(str::to_owned));
+        labels.extend(c["help"]["text"].as_str().map(str::to_owned));
         for p in c["params"].as_array().unwrap() {
             for key in ["group", "hint", "label"] {
                 labels.extend(p[key].as_str().map(str::to_owned));
