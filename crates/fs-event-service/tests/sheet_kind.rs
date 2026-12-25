@@ -15,7 +15,12 @@ fn sheet_fields() -> Vec<Value> {
     assert_eq!(kinds.len(), 1, "one kind: event");
     assert_eq!(kinds[0]["kind"], "event");
     assert_eq!(kinds[0]["object"], "Event");
-    assert_eq!(kinds[0]["sets"], Value::Array(Vec::new()));
+    assert!(
+        kinds[0]
+            .get("sets")
+            .is_none_or(|sets| sets.as_array().is_some_and(Vec::is_empty)),
+        "the kind joins no set yet"
+    );
     kinds[0]["fields"].as_array().expect("fields").clone()
 }
 

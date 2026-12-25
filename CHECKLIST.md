@@ -81,4 +81,5 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 25.12. Sample set of the busy day (30 appointments on 2026-11-24, the overflow case of a view): the old source offered it as a second set (`events.busy-day`); a module has one `samples.toml`, so decide whether it becomes a second file or a start option of the shelf.
 - [ ] 25.12. Sample titles are German words of the old contract sample; texts are objects (`{ en = "..", de = ".." }` on a text field): convert the titles when the sample is next touched.
 - [ ] 25.12. A test that reads `catalog/commands.json` with the real reader of the host (`fs_kernel_module::ModuleCatalog::parse`) and an open of the packaged module once with the released starter and the module-package probe, before any TAG of this repository.
+- [ ] 25.12. The sheet has `commands.toml` as its source; a CI step that runs `fs-blueprint commands --check` (the generated copy equals the source) is not in this repository's workflow yet; add it with the next pin of the tool.
 
