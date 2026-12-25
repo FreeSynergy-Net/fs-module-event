@@ -7,6 +7,23 @@
   "form_source_level": 2,
   "provides": ["events"],
   "requires": [ { "module": "person", "required": true, "at_least": "0.5.0" } ],
+  "kinds": [
+    {
+      "kind": "event", "object": "Event", "label": "event", "standard": "RFC 8984 Event", "sets": [],
+      "fields": [
+        { "basic": "text", "label": "event.title", "name": "title", "required": true },
+        { "basic": "dateTime", "label": "event.start", "name": "start", "required": true },
+        { "basic": "dateTime", "label": "event.end", "name": "end", "required": true },
+        { "basic": "flag", "label": "event.all-day", "name": "allDay" },
+        { "basic": "text", "label": "event.zone", "name": "zone", "read_only": true },
+        { "basic": "text", "label": "event.location", "name": "location" },
+        { "basic": "multilineText", "label": "event.note", "name": "note" },
+        { "basic": "multilineText", "label": "event.participants", "name": "participants" },
+        { "basic": "text", "label": "event.status", "name": "status" },
+        { "basic": "text", "label": "event.calendar", "name": "calendar", "read_only": true }
+      ]
+    }
+  ],
   "commands": [
     {
       "capability": "event.create", "object": "Event", "activity": "Create", "call": "FormSource.invoke", "label": "event.cmd.create", "access": "write",
